@@ -1,0 +1,414 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { Subject, Subscription, debounceTime } from 'rxjs';
+import { CartService } from '../cart/cart';
+import { ProductCardComponent, ProductCardView } from '../shared/product-card/product-card';
+import {
+  Product,
+  ProductCatalogService,
+  FilterRanges,
+  buildProductPresentation,
+  ProductPresentation,
+  TYPE_MAP,
+  CHAKRA_MAP,
+  CATEGORY_GROUPS,
+  TYPE_TO_CATEGORY
+} from './product-catalog';
+
+type EnrichedProduct = ProductCardView;
+
+export interface SortOption {
+  value: string;
+  order: 'asc' | 'desc';
+  labelKey: string;
+}
+
+@Component({
+  selector: 'app-products',
+  imports: [CommonModule, FormsModule, TranslateModule, RouterModule, ProductCardComponent],
+  templateUrl: './products.html',
+  styleUrl: './products.css'
+})
+export class ProductsComponent implements OnInit, OnDestroy {
+  typeMap: Record<string, string> = TYPE_MAP;
+  chakraMap = CHAKRA_MAP;
+
+  private readonly categoryGroups: Record<string, string[]> = CATEGORY_GROUPS;
+  private readonly typeToCategory: Record<string, string> = { ...TYPE_TO_CATEGORY };
+
+  chakras = Object.entries(this.chakraMap).map(([value, label]) => ({ value, label }));
+
+  // Sorting
+  sortOptions: SortOption[] = [
+    { value: 'price', order: 'asc', labelKey: 'PRODUCTS.SORT_PRICE_LOW' },
+    { value: 'price', order: 'desc', labelKey: 'PRODUCTS.SORT_PRICE_HIGH' },
+    { value: 'title', order: 'asc', labelKey: 'PRODUCTS.SORT_NAME_AZ' },
+    { value: 'title', order: 'desc', labelKey: 'PRODUCTS.SORT_NAME_ZA' },
+    { value: 'weight', order: 'asc', labelKey: 'PRODUCTS.SORT_WEIGHT_LOW' },
+    { value: 'weight', order: 'desc', labelKey: 'PRODUCTS.SORT_WEIGHT_HIGH' },
+    { value: 'createdAt', order: 'desc', labelKey: 'PRODUCTS.SORT_NEWEST' },
+  ];
+  selectedSortIndex = 0; // Default: price low-to-high
+
+  // Filter ranges from backend
+  filterRanges: FilterRanges = {
+    price: { min: 0, max: 10000 },
+    weight: { min: 0, max: 100 }
+  };
+
+  selectedProduct: EnrichedProduct | null = null;
+  selectedImageIndex = 0;
+  breadcrumbs: Array<{ labelKey?: string; label?: string; link?: any[]; queryParams?: Record<string, string>; isCurrent?: boolean }> = [];
+
+  products: Product[] = [];
+  loading = true;
+  loadingMore = false;
+
+  // Pagination
+  currentPage = 1;
+  pageSize = 20;
+  totalProducts = 0;
+  totalPages = 0;
+  hasMore = false;
+
+  query = '';
+  filters: any = { chakra: '', minWeight: 0, maxWeight: 0, minPrice: 0, maxPrice: 0 };
+  showFilters = false;
+  visible: EnrichedProduct[] = [];
+
+  // Debounced search/filter
+  private filterChanged$ = new Subject<void>();
+  private subscriptions = new Subscription();
+
+  constructor(
+    private route: ActivatedRoute,
+    private cartService: CartService,
+    private catalog: ProductCatalogService
+  ) {}
+
+  ngOnInit(): void {
+    // Load filter ranges from backend
+    this.subscriptions.add(
+      this.catalog.getFilterRanges().subscribe(ranges => {
+        this.filterRanges = ranges;
+        // Convert weight from kg to grams for the slider
+        this.filterRanges.weight.min = Math.floor(ranges.weight.min * 1000);
+        this.filterRanges.weight.max = Math.ceil(ranges.weight.max * 1000);
+        // Set initial slider values to full range
+        this.filters.minPrice = this.filterRanges.price.min;
+        this.filters.maxPrice = this.filterRanges.price.max;
+        this.filters.minWeight = this.filterRanges.weight.min;
+        this.filters.maxWeight = this.filterRanges.weight.max;
+        // Now load products
+        this.loadProducts();
+      })
+    );
+
+    // Debounce filter changes for slider inputs
+    this.subscriptions.add(
+      this.filterChanged$.pipe(debounceTime(400)).subscribe(() => {
+        this.currentPage = 1;
+        this.loadProducts();
+      })
+    );
+
+    // Subscribe to route query params
+    this.subscriptions.add(
+      this.route.queryParamMap.subscribe(qp => {
+        const type = qp.get('type');
+        this.filters.type = type || '';
+        if (!this.loading) {
+          this.currentPage = 1;
+          this.loadProducts();
+        }
+      })
+    );
+
+    // Subscribe to cart changes to update product quantities
+    this.subscriptions.add(
+      this.cartService.cartItems$.subscribe(() => {
+        this.updateProductQuantities();
+      })
+    );
+
+    this.selectedProduct = null;
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
+    this.filterChanged$.complete();
+  }
+
+  private loadProducts(append = false): void {
+    if (!append) {
+      this.loading = true;
+    } else {
+      this.loadingMore = true;
+    }
+
+    const sort = this.sortOptions[this.selectedSortIndex];
+    const backendFilters: any = {
+      page: this.currentPage,
+      limit: this.pageSize,
+      sort: sort.value,
+      order: sort.order,
+    };
+
+    // Apply filters
+    if (this.filters.type) {
+      // Check if it's a category or a type
+      if (this.categoryGroups[this.filters.type]) {
+        backendFilters.category = this.filters.type;
+      } else {
+        backendFilters.type = this.filters.type;
+      }
+    }
+    if (this.filters.chakra) backendFilters.chakra = this.filters.chakra;
+    if (this.query.trim()) backendFilters.search = this.query.trim();
+
+    // Price filter - only send if not at full range
+    if (this.filters.minPrice > this.filterRanges.price.min) {
+      backendFilters.minPrice = this.filters.minPrice;
+    }
+    if (this.filters.maxPrice < this.filterRanges.price.max) {
+      backendFilters.maxPrice = this.filters.maxPrice;
+    }
+
+    // Weight filter - convert grams back to kg for backend, only if not at full range
+    if (this.filters.minWeight > this.filterRanges.weight.min) {
+      backendFilters.minWeight = this.filters.minWeight / 1000;
+    }
+    if (this.filters.maxWeight < this.filterRanges.weight.max) {
+      backendFilters.maxWeight = this.filters.maxWeight / 1000;
+    }
+
+    this.subscriptions.add(
+      this.catalog.getProducts(backendFilters).subscribe({
+        next: (result) => {
+          const enriched = result.products.map(p => this.enrichProduct(p));
+          if (append) {
+            this.products = [...this.products, ...result.products];
+            this.visible = [...this.visible, ...enriched];
+          } else {
+            this.products = result.products;
+            this.visible = enriched;
+          }
+          this.totalProducts = result.total;
+          this.totalPages = result.totalPages;
+          this.hasMore = this.currentPage < result.totalPages;
+          this.loading = false;
+          this.loadingMore = false;
+          this.ensureSelectedProduct();
+          this.updateBreadcrumbs();
+        },
+        error: (error) => {
+          console.error('Error loading products:', error);
+          this.loading = false;
+          this.loadingMore = false;
+          if (!append) {
+            this.products = [];
+            this.visible = [];
+          }
+        }
+      })
+    );
+  }
+
+  loadMore(): void {
+    if (this.hasMore && !this.loadingMore) {
+      this.currentPage++;
+      this.loadProducts(true);
+    }
+  }
+
+  private enrichProduct(p: Product): EnrichedProduct {
+    const presentation = buildProductPresentation(p);
+    return {
+      ...p,
+      ...presentation,
+      quantity: this.getQuantityInCart(p.id)
+    };
+  }
+
+  private updateProductQuantities(): void {
+    this.visible = this.visible.map(product => ({
+      ...product,
+      quantity: this.getQuantityInCart(product.id)
+    }));
+
+    if (this.selectedProduct) {
+      const refreshed = this.visible.find(p => p.id === this.selectedProduct?.id);
+      if (refreshed) {
+        this.selectedProduct = refreshed;
+      }
+    }
+  }
+
+  private getQuantityInCart(productId: string): number {
+    const cartItem = this.cartService.items.find(item => (item.productId || item.id) === productId);
+    return cartItem?.quantity || 0;
+  }
+
+  addToCart(product: Product): void {
+    this.cartService.addToCart(product);
+  }
+
+  updateQuantity(product: Product, newQuantity: number): void {
+    if (newQuantity === 0) {
+      this.cartService.removeItem(product.id);
+    } else {
+      this.cartService.updateQuantity(product.id, newQuantity);
+    }
+  }
+
+  incrementQuantity(product: Product): void {
+    const currentQty = this.getQuantityInCart(product.id);
+    if (currentQty >= product.stockQuantity) return;
+    this.updateQuantity(product, currentQty + 1);
+  }
+
+  decrementQuantity(product: Product): void {
+    const currentQty = this.getQuantityInCart(product.id);
+    if (currentQty > 0) {
+      this.updateQuantity(product, currentQty - 1);
+    }
+  }
+
+  trackByProduct(_index: number, product: EnrichedProduct) {
+    return product.id;
+  }
+
+  // Called on search input
+  onSearchChange(): void {
+    this.filterChanged$.next();
+  }
+
+  // Called on filter slider / dropdown change
+  onFilterChange(): void {
+    this.filterChanged$.next();
+  }
+
+  // Called on immediate filter like select dropdowns
+  onImmediateFilterChange(): void {
+    this.currentPage = 1;
+    this.loadProducts();
+  }
+
+  onSortChange(): void {
+    this.currentPage = 1;
+    this.loadProducts();
+  }
+
+  reset() {
+    this.query = '';
+    this.filters = {
+      type: '',
+      chakra: '',
+      minWeight: this.filterRanges.weight.min,
+      maxWeight: this.filterRanges.weight.max,
+      minPrice: this.filterRanges.price.min,
+      maxPrice: this.filterRanges.price.max
+    };
+    this.selectedSortIndex = 0;
+    this.currentPage = 1;
+    this.loadProducts();
+  }
+
+  toggleFilterPanel() {
+    this.showFilters = !this.showFilters;
+  }
+
+  selectProduct(product: EnrichedProduct, scroll: boolean = true) {
+    this.selectedProduct = product;
+    this.selectedImageIndex = 0;
+    this.updateBreadcrumbs();
+    if (scroll && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  changeSelectedImage(index: number) {
+    this.selectedImageIndex = index;
+  }
+
+  formatWeight(grams: number): string {
+    if (grams >= 1000) {
+      return (grams / 1000).toFixed(1) + ' kg';
+    }
+    return Math.round(grams) + ' g';
+  }
+
+  formatPrice(price: number): string {
+    return '€' + price.toFixed(0);
+  }
+
+  private buildProductMeta(product: Product): ProductPresentation {
+    return buildProductPresentation(product);
+  }
+
+  private ensureSelectedProduct(): void {
+    if (this.visible.length === 0) {
+      this.selectedProduct = null;
+      this.selectedImageIndex = 0;
+      return;
+    }
+
+    if (this.selectedProduct) {
+      const existing = this.visible.find(p => p.id === this.selectedProduct?.id);
+      if (existing) {
+        const preservedIndex = this.selectedImageIndex;
+        this.selectedProduct = existing;
+        if (preservedIndex < existing.gallery.length) {
+          this.selectedImageIndex = preservedIndex;
+        } else {
+          this.selectedImageIndex = 0;
+        }
+        return;
+      } else {
+        this.selectedProduct = null;
+        this.selectedImageIndex = 0;
+      }
+    }
+  }
+
+  private updateBreadcrumbs(): void {
+    const crumbs: Array<{ labelKey?: string; label?: string; link?: any[]; queryParams?: Record<string, string>; isCurrent?: boolean }> = [
+      { labelKey: 'PRODUCTS.BREADCRUMB_HOME', link: ['/'] },
+      { labelKey: 'PRODUCTS.TITLE', link: ['/products'] }
+    ];
+
+    const categoryKey = this.getCurrentCategoryKey();
+    if (categoryKey) {
+      crumbs.push({
+        labelKey: this.typeMap[categoryKey] ?? 'PRODUCTS.TITLE',
+        link: ['/products'],
+        queryParams: { type: categoryKey }
+      });
+    }
+
+    if (this.selectedProduct) {
+      crumbs.push({ label: this.selectedProduct.title, isCurrent: true });
+    }
+
+    this.breadcrumbs = crumbs;
+  }
+
+  private getCurrentCategoryKey(): string | null {
+    const directType = this.filters.type as string;
+    if (directType) {
+      if (this.categoryGroups[directType]) {
+        return directType;
+      }
+      return this.typeToCategory[directType] ?? null;
+    }
+
+    if (this.selectedProduct) {
+      return this.typeToCategory[this.selectedProduct.type] ?? null;
+    }
+
+    return null;
+  }
+}

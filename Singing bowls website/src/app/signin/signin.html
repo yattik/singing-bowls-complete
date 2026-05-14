@@ -1,0 +1,300 @@
+<div class="signin-container">
+  <div class="signin-card">
+    <div class="signin-header" *ngIf="mode === 'signin' || mode === 'signup' || mode === 'forgot-password'">
+      <h1>
+        {{ mode === 'signin' ? ('AUTH.SIGN_IN' | translate) : 
+           mode === 'signup' ? ('AUTH.SIGN_UP' | translate) : 
+           'Reset Password' }}
+      </h1>
+      <p class="subtitle">
+        {{ mode === 'signin' ? ('AUTH.WELCOME_BACK' | translate) : 
+           mode === 'signup' ? ('AUTH.CREATE_ACCOUNT' | translate) : 
+           'Enter your email to receive a reset code' }}
+      </p>
+    </div>
+
+    <!-- Test Credentials Helper -->
+    <div class="test-helper" *ngIf="mode === 'signin'">
+      <button type="button" class="btn-test" (click)="fillTestCredentials()">
+        🧪 {{ 'AUTH.FILL_TEST_CREDENTIALS' | translate }}
+      </button>
+      <p class="test-note">{{ 'AUTH.TEST_NOTE' | translate }}</p>
+    </div>
+
+    <!-- Error Message -->
+    <div class="alert alert-error" *ngIf="errorMessage && mode !== 'otp-verification' && mode !== 'reset-password'">
+      <i class="fas fa-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+
+    <!-- Success Message -->
+    <div class="alert alert-success" *ngIf="successMessage && mode !== 'otp-verification' && mode !== 'reset-password'">
+      <i class="fas fa-check-circle"></i>
+      {{ successMessage }}
+    </div>
+
+    <!-- OTP Verification -->
+    <app-otp-verification
+      *ngIf="mode === 'otp-verification'"
+      [email]="pendingEmail"
+      [verificationType]="'registration'"
+      (otpVerified)="onOtpVerified($event)"
+      (resendOtp)="onResendOtp()"
+      (cancel)="onCancelOtp()"
+    ></app-otp-verification>
+
+    <!-- Forgot Password Form -->
+    <form *ngIf="mode === 'forgot-password'" (ngSubmit)="onForgotPassword()" class="auth-form">
+      <div class="form-group">
+        <label for="forgot-email">{{ 'AUTH.EMAIL' | translate }}</label>
+        <input
+          type="email"
+          id="forgot-email"
+          [(ngModel)]="forgotPasswordEmail"
+          name="email"
+          required
+          [placeholder]="'AUTH.EMAIL_PLACEHOLDER' | translate"
+          autocomplete="email"
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+        <span *ngIf="!isLoading">Send Reset Code</span>
+        <span *ngIf="isLoading">
+          <i class="fas fa-spinner fa-spin"></i> Sending...
+        </span>
+      </button>
+
+      <p class="switch-mode">
+        <a (click)="switchMode('signin')">{{ 'AUTH.BACK_TO_SIGN_IN' | translate }}</a>
+      </p>
+    </form>
+
+    <!-- Reset Password with OTP -->
+    <div *ngIf="mode === 'reset-password'" class="auth-form">
+      <app-otp-verification
+        *ngIf="!showResetPasswordFields"
+        [email]="pendingEmail"
+        [verificationType]="'password-reset'"
+        (otpVerified)="onResetPasswordOtpVerified($event)"
+        (resendOtp)="onResendOtp()"
+        (cancel)="cancelResetPassword()"
+      ></app-otp-verification>
+
+      <form *ngIf="showResetPasswordFields" (ngSubmit)="onResetPasswordSubmit()">
+        <div class="form-group">
+          <label for="new-password">New Password</label>
+          <input
+            type="password"
+            id="new-password"
+            [(ngModel)]="newPassword"
+            name="newPassword"
+            required
+            minlength="6"
+            placeholder="Enter new password"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="confirm-new-password">Confirm New Password</label>
+          <input
+            type="password"
+            id="confirm-new-password"
+            [(ngModel)]="confirmNewPassword"
+            name="confirmNewPassword"
+            required
+            placeholder="Confirm new password"
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+          <span *ngIf="!isLoading">Reset Password</span>
+          <span *ngIf="isLoading">
+            <i class="fas fa-spinner fa-spin"></i> Resetting...
+          </span>
+        </button>
+
+        <p class="switch-mode">
+          <a (click)="cancelResetPassword()">Cancel</a>
+        </p>
+      </form>
+    </div>
+
+    <!-- Sign In Form -->
+    <form *ngIf="mode === 'signin'" (ngSubmit)="onSignIn()" class="auth-form">
+      <div class="form-group">
+        <label for="signin-email">{{ 'AUTH.EMAIL' | translate }}</label>
+        <input
+          type="email"
+          id="signin-email"
+          [(ngModel)]="signInCredentials.email"
+          name="email"
+          required
+          [placeholder]="'AUTH.EMAIL_PLACEHOLDER' | translate"
+          autocomplete="email"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="signin-password">{{ 'AUTH.PASSWORD' | translate }}</label>
+        <div class="password-input-wrapper">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="signin-password"
+            [(ngModel)]="signInCredentials.password"
+            name="password"
+            required
+            [placeholder]="'AUTH.PASSWORD_PLACEHOLDER' | translate"
+            autocomplete="current-password"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword ? ('AUTH.HIDE_PASSWORD' | translate) : ('AUTH.SHOW_PASSWORD' | translate)"
+          >
+            <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+        <span *ngIf="!isLoading">{{ 'AUTH.SIGN_IN' | translate }}</span>
+        <span *ngIf="isLoading">
+          <i class="fas fa-spinner fa-spin"></i> {{ 'AUTH.SIGNING_IN' | translate }}
+        </span>
+      </button>
+
+      <div class="divider">
+        <span>{{ 'AUTH.OR' | translate }}</span>
+      </div>
+
+      <button type="button" class="btn btn-google" (click)="onGoogleSignIn()" [disabled]="isLoading">
+        <i class="fab fa-google"></i>
+        {{ 'AUTH.SIGN_IN_WITH_GOOGLE' | translate }}
+      </button>
+
+      <p class="switch-mode">
+        <a (click)="showForgotPassword()">Forgot Password?</a>
+      </p>
+
+      <p class="switch-mode">
+        {{ 'AUTH.NO_ACCOUNT' | translate }}
+        <a (click)="switchMode('signup')">{{ 'AUTH.SIGN_UP' | translate }}</a>
+      </p>
+    </form>
+
+    <!-- Sign Up Form -->
+    <form *ngIf="mode === 'signup'" (ngSubmit)="onSignUp()" class="auth-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="signup-firstname">{{ 'AUTH.FIRST_NAME' | translate }}</label>
+          <input
+            type="text"
+            id="signup-firstname"
+            [(ngModel)]="signUpData.firstName"
+            name="firstName"
+            required
+            [placeholder]="'AUTH.FIRST_NAME_PLACEHOLDER' | translate"
+            autocomplete="given-name"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="signup-lastname">{{ 'AUTH.LAST_NAME' | translate }}</label>
+          <input
+            type="text"
+            id="signup-lastname"
+            [(ngModel)]="signUpData.lastName"
+            name="lastName"
+            required
+            [placeholder]="'AUTH.LAST_NAME_PLACEHOLDER' | translate"
+            autocomplete="family-name"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="signup-email">{{ 'AUTH.EMAIL' | translate }}</label>
+        <input
+          type="email"
+          id="signup-email"
+          [(ngModel)]="signUpData.email"
+          name="email"
+          required
+          [placeholder]="'AUTH.EMAIL_PLACEHOLDER' | translate"
+          autocomplete="email"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="signup-password">{{ 'AUTH.PASSWORD' | translate }}</label>
+        <div class="password-input-wrapper">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="signup-password"
+            [(ngModel)]="signUpData.password"
+            name="password"
+            required
+            minlength="6"
+            [placeholder]="'AUTH.PASSWORD_PLACEHOLDER' | translate"
+            autocomplete="new-password"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword ? ('AUTH.HIDE_PASSWORD' | translate) : ('AUTH.SHOW_PASSWORD' | translate)"
+          >
+            <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+        <small class="form-hint">{{ 'AUTH.PASSWORD_HINT' | translate }}</small>
+      </div>
+
+      <div class="form-group">
+        <label for="signup-confirm-password">{{ 'AUTH.CONFIRM_PASSWORD' | translate }}</label>
+        <div class="password-input-wrapper">
+          <input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            id="signup-confirm-password"
+            [(ngModel)]="signUpData.confirmPassword"
+            name="confirmPassword"
+            required
+            [placeholder]="'AUTH.CONFIRM_PASSWORD_PLACEHOLDER' | translate"
+            autocomplete="new-password"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="toggleConfirmPasswordVisibility()"
+            [attr.aria-label]="showConfirmPassword ? ('AUTH.HIDE_PASSWORD' | translate) : ('AUTH.SHOW_PASSWORD' | translate)"
+          >
+            <i [class]="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+        <span *ngIf="!isLoading">{{ 'AUTH.CREATE_ACCOUNT_BTN' | translate }}</span>
+        <span *ngIf="isLoading">
+          <i class="fas fa-spinner fa-spin"></i> {{ 'AUTH.CREATING_ACCOUNT' | translate }}
+        </span>
+      </button>
+
+      <div class="divider">
+        <span>{{ 'AUTH.OR' | translate }}</span>
+      </div>
+
+      <button type="button" class="btn btn-google" (click)="onGoogleSignIn()" [disabled]="isLoading">
+        <i class="fab fa-google"></i>
+        {{ 'AUTH.SIGN_UP_WITH_GOOGLE' | translate }}
+      </button>
+
+      <p class="switch-mode">
+        {{ 'AUTH.HAVE_ACCOUNT' | translate }}
+        <a (click)="switchMode('signin')">{{ 'AUTH.SIGN_IN' | translate }}</a>
+      </p>
+    </form>
+  </div>
+</div>

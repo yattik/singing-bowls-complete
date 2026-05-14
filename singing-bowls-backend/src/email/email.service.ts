@@ -1,0 +1,184 @@
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { MailerService } from '@nestjs-modules/mailer';
+import { User } from '../users/entities/user.entity';
+import { Order } from '../orders/entities/order.entity';
+
+@Injectable()
+export class EmailService {
+  private emailEnabled: boolean;
+
+  constructor(
+    private mailerService: MailerService,
+    private configService: ConfigService,
+  ) {
+    const brevoUser = this.configService.get('BREVO_SMTP_USER');
+    const brevoKey = this.configService.get('BREVO_SMTP_KEY');
+    this.emailEnabled = !!(brevoUser && brevoKey && !brevoUser.includes('example.com'));
+    
+    console.log('🔧 Email Service Configuration:');
+    console.log('   - SMTP User:', brevoUser);
+    console.log('   - SMTP Key:', brevoKey ? '✓ Set' : '✗ Missing');
+    console.log('   - Email Enabled:', this.emailEnabled);
+    console.log('   - From Address:', this.configService.get('EMAIL_FROM'));
+    console.log('   - From Name:', this.configService.get('EMAIL_FROM_NAME'));
+  }
+
+  async sendVerificationEmail(user: User, otp: string): Promise<void> {
+    if (!this.emailEnabled) {
+      console.log('📧 [DEV MODE] Verification email would be sent to:', user.email);
+      console.log('🔢 Verification OTP:', otp);
+      return;
+    }
+
+    try {
+      if (!this.mailerService) {
+        throw new Error('Mailer service not initialized');
+      }
+      
+      console.log('📤 Attempting to send verification email...');
+      console.log('   To:', user.email);
+      console.log('   OTP:', otp);
+      
+      const result = await this.mailerService.sendMail({
+        to: user.email,
+        subject: 'Verify your AUMSHOP email address',
+        template: './verification',
+        context: {
+          firstName: user.firstName,
+          otp,
+        },
+      });
+      
+      console.log('✅ Verification email sent successfully!');
+      console.log('   Response:', JSON.stringify(result, null, 2));
+    } catch (error) {
+      console.error('❌ Failed to send verification email!');
+      console.error('   Error:', error.message);
+      console.error('   Stack:', error.stack);
+      // Re-throw to let caller handle it
+      throw new Error(`Email service error: ${error.message}`);
+    }
+  }
+
+  async sendPasswordResetEmail(user: User, otp: string): Promise<void> {
+    if (!this.emailEnabled) {
+      console.log('📧 [DEV MODE] Password reset email would be sent to:', user.email);
+      console.log('🔢 Reset OTP:', otp);
+      return;
+    }
+
+    try {
+      if (!this.mailerService) {
+        throw new Error('Mailer service not initialized');
+      }
+      await this.mailerService.sendMail({
+        to: user.email,
+        subject: 'Reset your AUMSHOP password',
+        template: './password-reset',
+        context: {
+          firstName: user.firstName,
+          otp,
+        },
+      });
+      console.log('✅ Password reset email sent successfully to:', user.email);
+    } catch (error) {
+      console.error('❌ Failed to send password reset email:', error.message);
+      // Re-throw to let caller handle it
+      throw new Error(`Email service error: ${error.message}`);
+    }
+  }
+
+  async sendOrderConfirmation(order: Order): Promise<void> {
+    if (!this.emailEnabled) {
+      console.log('📧 [DEV MODE] Order confirmation would be sent to:', order.shippingEmail);
+      console.log('📦 Order:', order.orderNumber);
+      return;
+    }
+
+    try {
+      if (!this.mailerService) {
+        throw new Error('Mailer service not initialized');
+      }
+      await this.mailerService.sendMail({
+        to: order.shippingEmail,
+        subject: `Order Confirmation - ${order.orderNumber}`,
+        template: './order-confirmation',
+        context: {
+          firstName: order.shippingFullName.split(' ')[0],
+          orderNumber: order.orderNumber,
+          order,
+          frontendUrl: this.configService.get('FRONTEND_URL'),
+        },
+      });
+      console.log('✅ Order confirmation email sent successfully to:', order.shippingEmail);
+    } catch (error) {
+      console.error('❌ Failed to send order confirmation email:', error.message);
+      // Don't re-throw for order confirmation - log only
+    }
+  }
+
+  async sendShippingNotification(order: Order): Promise<void> {
+    if (!this.emailEnabled) {
+      console.log('📧 [DEV MODE] Shipping notification would be sent to:', order.shippingEmail);
+      console.log('📦 Order:', order.orderNumber, 'Tracking:', order.trackingNumber);
+      return;
+    }
+
+    try {
+      if (!this.mailerService) {
+        throw new Error('Mailer service not initialized');
+      }
+      await this.mailerService.sendMail({
+        to: order.shippingEmail,
+        subject: `Your order has been shipped - ${order.orderNumber}`,
+        template: './shipping-notification',
+        context: {
+          firstName: order.shippingFullName.split(' ')[0],
+          orderNumber: order.orderNumber,
+          trackingNumber: order.trackingNumber,
+          carrier: order.carrier,
+          frontendUrl: this.configService.get('FRONTEND_URL'),
+        },
+      });
+      console.log('✅ Shipping notification email sent successfully to:', order.shippingEmail);
+    } catch (error) {
+      console.error('❌ Failed to send shipping notification email:', error.message);
+      // Don't re-throw for shipping notification - log only
+    }
+  }
+
+  async sendContactEmail(name: string, email: string, message: string): Promise<void> {
+    const adminEmail = this.configService.get('ADMIN_EMAIL') || 'contact@aumvibrations.com';
+    
+    if (!this.emailEnabled) {
+      console.log('📧 [DEV MODE] Contact email would be sent');
+      console.log('   From:', name, `<${email}>`);
+      console.log('   To:', adminEmail);
+      console.log('   Message:', message);
+      return;
+    }
+
+    try {
+      if (!this.mailerService) {
+        throw new Error('Mailer service not initialized');
+      }
+      await this.mailerService.sendMail({
+        to: adminEmail,
+        replyTo: email,
+        subject: `[Contact Form] Message from ${name}`,
+        html: `
+          <h2>New Contact Form Submission</h2>
+          <p><strong>Name:</strong> ${name}</p>
+          <p><strong>Email:</strong> ${email}</p>
+          <p><strong>Message:</strong></p>
+          <p>${message.replace(/\n/g, '<br>')}</p>
+        `,
+      });
+      console.log('✅ Contact email sent successfully from:', email);
+    } catch (error) {
+      console.error('❌ Failed to send contact email:', error.message);
+      throw new Error(`Email service error: ${error.message}`);
+    }
+  }
+}

@@ -1,0 +1,101 @@
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  OneToMany,
+} from 'typeorm';
+import { Exclude } from 'class-transformer';
+import { UserAddress } from './user-address.entity';
+import { Order } from '../../orders/entities/order.entity';
+import { CartItem } from '../../cart/entities/cart-item.entity';
+
+@Entity('users')
+export class User {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ unique: true, length: 255 })
+  email: string;
+
+  @Column({ nullable: true })
+  @Exclude()
+  passwordHash: string;
+
+  @Column({ length: 100 })
+  firstName: string;
+
+  @Column({ length: 100 })
+  lastName: string;
+
+  @Column({ length: 100, nullable: true })
+  displayName: string;
+
+  @Column({ length: 255, nullable: true })
+  profilePhoto: string;
+
+  @Column({
+    type: 'enum',
+    enum: ['email', 'google'],
+    default: 'email',
+  })
+  authProvider: string;
+
+  @Column({ nullable: true })
+  googleId: string;
+
+  @Column({ default: false })
+  emailVerified: boolean;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  emailVerifiedAt: Date;
+
+  @Column({ nullable: true })
+  @Exclude()
+  emailVerificationToken: string;
+
+  @Column({ nullable: true, length: 6 })
+  @Exclude()
+  emailVerificationOtp: string;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  emailVerificationOtpExpires: Date;
+
+  @Column({ nullable: true })
+  @Exclude()
+  passwordResetToken: string;
+
+  @Column({ nullable: true, length: 6 })
+  @Exclude()
+  passwordResetOtp: string;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  passwordResetExpires: Date;
+
+  @Column({ default: false })
+  isAdmin: boolean;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  lastLoginAt: Date;
+
+  @CreateDateColumn({ type: 'timestamptz' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ type: 'timestamptz' })
+  updatedAt: Date;
+
+  @DeleteDateColumn({ type: 'timestamptz', nullable: true })
+  deletedAt: Date;
+
+  // Relations
+  @OneToMany(() => UserAddress, (address) => address.user)
+  addresses: UserAddress[];
+
+  @OneToMany(() => Order, (order) => order.user)
+  orders: Order[];
+
+  @OneToMany(() => CartItem, (cartItem) => cartItem.user)
+  cartItems: CartItem[];
+}

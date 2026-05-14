@@ -1,0 +1,99 @@
+<section class="detail-page" *ngIf="product as product; else notFound">
+  <nav class="breadcrumbs" aria-label="{{ 'PRODUCTS.BREADCRUMB_ARIA' | translate }}">
+    <ng-container *ngFor="let crumb of breadcrumbs; let last = last">
+      <a *ngIf="!crumb.isCurrent" [routerLink]="crumb.link" [queryParams]="crumb.queryParams">
+        {{ crumb.labelKey ? (crumb.labelKey | translate) : crumb.label }}
+      </a>
+      <span *ngIf="crumb.isCurrent">{{ crumb.labelKey ? (crumb.labelKey | translate) : crumb.label }}</span>
+      <span class="separator" *ngIf="!last">/</span>
+    </ng-container>
+  </nav>
+
+  <div class="detail-hero">
+    <div class="detail-media">
+      <div class="detail-main" [class.detail-main--empty]="product.gallery.length === 0">
+        <img *ngIf="product.gallery.length > 0" [src]="product.gallery[selectedImageIndex]" [alt]="product.title" loading="lazy" />
+        <div *ngIf="product.gallery.length === 0" class="detail-fallback" [style.background]="product.bg"></div>
+      </div>
+
+      <div class="detail-thumbs" *ngIf="product.gallery.length > 1">
+        <button type="button"
+                *ngFor="let media of product.gallery; let i = index"
+                (click)="changeSelectedImage(i)"
+                [class.active]="selectedImageIndex === i"
+                [attr.aria-label]="('PRODUCTS.THUMBNAIL' | translate) + ' ' + (i + 1)">
+          <img [src]="media" [alt]="product.title + ' thumbnail ' + (i + 1)" loading="lazy" />
+        </button>
+      </div>
+    </div>
+
+    <div class="detail-info">
+      <p class="detail-category">{{ product.typeLabel | translate }}</p>
+      <h1>{{ product.title }}</h1>
+
+      <div class="detail-audio" *ngIf="product.audio && product.audio.length > 0">
+        <audio controls [src]="product.audio[0]"></audio>
+      </div>
+
+      <p class="detail-sku">{{ 'PRODUCTS.SKU' | translate }} {{ product.sku }}</p>
+      <div class="detail-meta">
+        <span>{{ product.weight }} kg</span>
+        <span>{{ product.chakraLabel | translate }}</span>
+      </div>
+      <p class="detail-description">{{ product.descriptionKey | translate }}</p>
+
+      <ul class="detail-highlights">
+        <li *ngFor="let highlight of product.highlightsKeys">{{ highlight | translate }}</li>
+      </ul>
+
+      <div class="detail-price">
+        <span class="price">€{{ product.price }}</span>
+        <span class="stock" [class.low-stock]="product.stockQuantity > 0 && product.stockQuantity <= 3" [class.out]="product.stockQuantity === 0">
+          {{ product.stockQuantity > 0 ? ('PRODUCTS.IN_STOCK' | translate: { count: product.stockQuantity }) : ('PRODUCTS.OUT_OF_STOCK' | translate) }}
+        </span>
+      </div>
+
+      <div class="detail-actions">
+        <ng-container *ngIf="product.quantity > 0; else detailPrimaryCta">
+          <div class="quantity-controls">
+            <button class="qty-btn" type="button" (click)="decrementQuantity()">−</button>
+            <input class="qty-input" type="number" min="0" [value]="product.quantity" (input)="updateQuantityFromInput(+$any($event.target).value)" aria-label="{{ 'PRODUCTS.QUANTITY' | translate }}" />
+            <button class="qty-btn" type="button" (click)="incrementQuantity()">+</button>
+          </div>
+        </ng-container>
+        <ng-template #detailPrimaryCta>
+          <button class="add" type="button" (click)="addToCart()" [disabled]="product.stockQuantity === 0">
+            {{ product.stockQuantity === 0 ? ('PRODUCTS.OUT_OF_STOCK' | translate) : ('PRODUCTS.ADD_TO_CART' | translate) }}
+          </button>
+        </ng-template>
+      </div>
+
+      <div class="detail-includes" *ngIf="product.includesKeys.length > 0">
+        <h3>{{ 'PRODUCTS.INCLUDES_TITLE' | translate }}</h3>
+        <ul>
+          <li *ngFor="let inc of product.includesKeys">{{ inc | translate }}</li>
+        </ul>
+      </div>
+
+      <p class="detail-shipping">{{ 'PRODUCTS.SHIPPING_NOTE' | translate }}</p>
+
+      <div class="detail-links">
+        <a class="back-link" [routerLink]="['/products']">{{ 'PRODUCTS.BACK_TO_PRODUCTS' | translate }}</a>
+        <a *ngIf="typeToCategory[product.type] as category"
+           class="back-link"
+           [routerLink]="['/products']"
+           [queryParams]="{ type: category }">
+          {{ 'PRODUCTS.BACK_TO_CATEGORY' | translate: { category: (typeMap[category] | translate) } }}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<ng-template #notFound>
+  <section class="not-found">
+    <h1>{{ 'PRODUCTS.DETAIL_NOT_FOUND_TITLE' | translate }}</h1>
+    <p>{{ 'PRODUCTS.DETAIL_NOT_FOUND_BODY' | translate }}</p>
+    <a class="back-link" [routerLink]="['/products']">{{ 'PRODUCTS.BACK_TO_PRODUCTS' | translate }}</a>
+  </section>
+</ng-template>

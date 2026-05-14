@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Your Order Has Shipped</title>
+</head>
+<body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+    <h1 style="color: #8B4513;">Your Order Has Shipped!</h1>
+    <p>Hello {{firstName}},</p>
+    <p>Great news! Your order <strong>{{orderNumber}}</strong> has been shipped and is on its way to you.</p>
+    
+    <div style="background-color: #f0f8ff; padding: 15px; margin: 20px 0; border-radius: 5px;">
+        <h3 style="margin-top: 0;">Tracking Information</h3>
+        <p><strong>Carrier:</strong> {{carrier}}</p>
+        <p><strong>Tracking Number:</strong> {{trackingNumber}}</p>
+    </div>
+
+    <div style="text-align: center; margin: 30px 0;">
+        <a href="{{frontendUrl}}/orders/{{order.id}}" style="background-color: #8B4513; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">
+            Track Your Order
+        </a>
+    </div>
+
+    <p>Your order should arrive within 3-7 business days.</p>
+    
+    <hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;">
+    <p style="color: #999; font-size: 12px;">
+        Thank you for shopping with AUMSHOP!<br>
+        For questions, contact us at support@aumshop.com
+    </p>
+</body>
+</html>

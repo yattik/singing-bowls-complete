@@ -1,0 +1,146 @@
+.dashboard h1 {
+  margin: 0 0 1.5rem 0;
+  font-size: 1.75rem;
+  color: #1a1a2e;
+}
+
+.loading-spinner {
+  text-align: center;
+  padding: 3rem;
+  color: #666;
+  font-size: 1.1rem;
+}
+
+.error-message {
+  background: #fff5f5;
+  color: #c53030;
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid #fed7d7;
+}
+
+/* ─── Stats Grid ───────────────────────────────────────── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.stat-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.stat-icon.products {
+  background: #ebf5fb;
+  color: #2980b9;
+}
+
+.stat-icon.orders {
+  background: #fef9e7;
+  color: #f39c12;
+}
+
+.stat-icon.revenue {
+  background: #eafaf1;
+  color: #27ae60;
+}
+
+.stat-icon.users {
+  background: #f4ecf7;
+  color: #8e44ad;
+}
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: #888;
+  margin-top: 2px;
+}
+
+.stat-sub {
+  font-size: 0.78rem;
+  color: #aaa;
+  margin-top: 4px;
+}
+
+.stat-sub i {
+  color: #e67e22;
+}
+
+/* ─── Quick Actions ────────────────────────────────────── */
+.quick-actions h2 {
+  font-size: 1.2rem;
+  color: #1a1a2e;
+  margin: 0 0 1rem 0;
+}
+
+.actions-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  background: #fff;
+  color: #333;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.action-btn:hover {
+  border-color: #1a1a2e;
+  color: #1a1a2e;
+}
+
+.action-btn.primary {
+  background: #1a1a2e;
+  color: #fff;
+  border-color: #1a1a2e;
+}
+
+.action-btn.primary:hover {
+  background: #2d2d4e;
+}

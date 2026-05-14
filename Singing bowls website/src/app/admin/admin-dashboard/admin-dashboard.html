@@ -1,0 +1,62 @@
+<div class="dashboard">
+  <h1>Dashboard</h1>
+
+  <div class="loading-spinner" *ngIf="loading">
+    <i class="fas fa-spinner fa-spin"></i> Loading statistics...
+  </div>
+
+  <div class="error-message" *ngIf="error">
+    <i class="fas fa-exclamation-triangle"></i> {{ error }}
+  </div>
+
+  <div class="stats-grid" *ngIf="stats && !loading">
+    <div class="stat-card">
+      <div class="stat-icon products"><i class="fas fa-box"></i></div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.products.total }}</span>
+        <span class="stat-label">Total Products</span>
+        <span class="stat-sub" *ngIf="stats.products.lowStock > 0">
+          <i class="fas fa-exclamation-circle"></i> {{ stats.products.lowStock }} low stock
+        </span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orders"><i class="fas fa-shopping-bag"></i></div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.orders.total }}</span>
+        <span class="stat-label">Total Orders</span>
+        <span class="stat-sub">{{ stats.orders.recent }} in last 30 days</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon revenue"><i class="fas fa-euro-sign"></i></div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.revenue.total | number:'1.2-2' }} €</span>
+        <span class="stat-label">Total Revenue</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon users"><i class="fas fa-users"></i></div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.users.total }}</span>
+        <span class="stat-label">Total Users</span>
+        <span class="stat-sub">{{ stats.users.recent }} new in 30 days</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-actions" *ngIf="!loading">
+    <h2>Quick Actions</h2>
+    <div class="actions-row">
+      <a routerLink="/admin/products" class="action-btn">
+        <i class="fas fa-box"></i> Manage Products
+      </a>
+      <a routerLink="/admin/products/new" class="action-btn primary">
+        <i class="fas fa-plus"></i> Add New Product
+      </a>
+    </div>
+  </div>
+</div>

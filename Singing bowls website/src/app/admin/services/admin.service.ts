@@ -1,0 +1,120 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, of, catchError } from 'rxjs';
+import { environment } from '../../../environments/environment';
+
+export interface AdminProduct {
+  id: string;
+  sku: string;
+  slug: string;
+  categorySlug: string;
+  typeSlug: string;
+  chakra: string | null;
+  price: number;
+  originalPrice: number | null;
+  stockQuantity: number;
+  weightKg: number | null;
+  diameterCm: number | null;
+  metadata: Record<string, any> | null;
+  featured: boolean;
+  isActive: boolean;
+  title: string;
+  description: string;
+  shortDescription: string;
+  translations: { id?: string; language: string; title: string; description: string; shortDescription: string }[];
+  media: { id?: string; mediaType: string; url: string; altText: string; displayOrder: number; isPrimary: boolean }[];
+  images: string[];
+  audio: string[];
+  videos: string[];
+  primaryImage: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminPaginatedResponse {
+  data: AdminProduct[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface DashboardStats {
+  orders: { total: number; recent: number };
+  revenue: { total: number };
+  products: { total: number; lowStock: number };
+  users: { total: number; recent: number };
+}
+
+export interface CreateProductPayload {
+  sku: string;
+  slug: string;
+  categorySlug: string;
+  typeSlug: string;
+  chakra?: string;
+  price: number;
+  originalPrice?: number;
+  stockQuantity: number;
+  weightKg?: number;
+  diameterCm?: number;
+  metadata?: Record<string, any>;
+  featured?: boolean;
+  isActive?: boolean;
+  translations: { language: string; title: string; description?: string; shortDescription?: string }[];
+  media?: { mediaType: string; url: string; altText?: string; displayOrder?: number; isPrimary?: boolean }[];
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AdminService {
+  private readonly apiUrl = `${environment.apiUrl}/admin`;
+  private readonly http = inject(HttpClient);
+
+  getDashboard(): Observable<DashboardStats> {
+    return this.http.get<DashboardStats>(`${this.apiUrl}/dashboard`);
+  }
+
+  getProducts(page: number = 1, limit: number = 20, search?: string): Observable<AdminPaginatedResponse> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('limit', limit.toString());
+
+    if (search?.trim()) {
+      params = params.set('search', search.trim());
+    }
+
+    return this.http.get<AdminPaginatedResponse>(`${this.apiUrl}/products`, { params }).pipe(
+      catchError(error => {
+        console.error('Error fetching admin products:', error);
+        return of({ data: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } });
+      })
+    );
+  }
+
+  getProduct(id: string): Observable<AdminProduct> {
+    return this.http.get<AdminProduct>(`${this.apiUrl}/products/${id}`);
+  }
+
+  createProduct(payload: CreateProductPayload): Observable<AdminProduct> {
+    return this.http.post<AdminProduct>(`${this.apiUrl}/products`, payload);
+  }
+
+  updateProduct(id: string, payload: Partial<CreateProductPayload>): Observable<AdminProduct> {
+    return this.http.patch<AdminProduct>(`${this.apiUrl}/products/${id}`, payload);
+  }
+
+  deleteProduct(id: string): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.apiUrl}/products/${id}`);
+  }
+
+  toggleFeatured(id: string): Observable<{ featured: boolean }> {
+    return this.http.patch<{ featured: boolean }>(`${this.apiUrl}/products/${id}/toggle-featured`, {});
+  }
+
+  toggleActive(id: string): Observable<{ isActive: boolean }> {
+    return this.http.patch<{ isActive: boolean }>(`${this.apiUrl}/products/${id}/toggle-active`, {});
+  }
+}

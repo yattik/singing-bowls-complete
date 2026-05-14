@@ -1,0 +1,291 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router, ActivatedRoute, RouterModule } from '@angular/router';
+import { AdminService, AdminProduct, CreateProductPayload } from '../services/admin.service';
+import { CATEGORY_GROUPS } from '../../products/product-catalog';
+
+interface MediaEntry {
+  mediaType: 'image' | 'audio' | 'video';
+  url: string;
+  altText: string;
+  isPrimary: boolean;
+}
+
+interface TranslationEntry {
+  language: string;
+  title: string;
+  description: string;
+  shortDescription: string;
+}
+
+@Component({
+  selector: 'app-product-form',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule],
+  templateUrl: './product-form.html',
+  styleUrl: './product-form.css'
+})
+export class ProductFormComponent implements OnInit {
+  isEdit = false;
+  productId = '';
+  loading = false;
+  saving = false;
+  error = '';
+  successMessage = '';
+
+  // Product fields
+  sku = '';
+  slug = '';
+  categorySlug = '';
+  typeSlug = '';
+  chakra = '';
+  price: number | null = null;
+  originalPrice: number | null = null;
+  stockQuantity: number | null = 0;
+  weightKg: number | null = null;
+  diameterCm: number | null = null;
+  featured = false;
+  isActive = true;
+
+  // Translations
+  translations: TranslationEntry[] = [
+    { language: 'en', title: '', description: '', shortDescription: '' },
+    { language: 'fr', title: '', description: '', shortDescription: '' }
+  ];
+
+  // Media
+  mediaEntries: MediaEntry[] = [];
+
+  // Reference data
+  categories = Object.keys(CATEGORY_GROUPS);
+  categoryGroups = CATEGORY_GROUPS;
+  availableTypes: string[] = [];
+
+  chakras = [
+    { value: '', label: 'None' },
+    { value: 'root', label: 'Root' },
+    { value: 'sacral', label: 'Sacral' },
+    { value: 'solar', label: 'Solar Plexus' },
+    { value: 'heart', label: 'Heart' },
+    { value: 'throat', label: 'Throat' },
+    { value: 'third', label: 'Third Eye' },
+    { value: 'crown', label: 'Crown' }
+  ];
+
+  languages = [
+    { code: 'en', label: 'English' },
+    { code: 'fr', label: 'Français' }
+  ];
+
+  constructor(
+    private adminService: AdminService,
+    private router: Router,
+    private route: ActivatedRoute
+  ) {}
+
+  ngOnInit(): void {
+    this.productId = this.route.snapshot.paramMap.get('id') || '';
+    this.isEdit = !!this.productId;
+
+    if (this.isEdit) {
+      this.loadProduct();
+    }
+  }
+
+  private loadProduct(): void {
+    this.loading = true;
+    this.adminService.getProduct(this.productId).subscribe({
+      next: (product: AdminProduct) => {
+        this.populateForm(product);
+        this.loading = false;
+      },
+      error: (err) => {
+        this.error = 'Failed to load product.';
+        this.loading = false;
+        console.error(err);
+      }
+    });
+  }
+
+  private populateForm(p: AdminProduct): void {
+    this.sku = p.sku;
+    this.slug = p.slug;
+    this.categorySlug = p.categorySlug;
+    this.typeSlug = p.typeSlug;
+    this.chakra = p.chakra || '';
+    this.price = p.price;
+    this.originalPrice = p.originalPrice;
+    this.stockQuantity = p.stockQuantity;
+    this.weightKg = p.weightKg;
+    this.diameterCm = p.diameterCm;
+    this.featured = p.featured;
+    this.isActive = p.isActive;
+
+    // Update available types for the selected category
+    this.onCategoryChange();
+
+    // Populate translations
+    if (p.translations?.length) {
+      this.translations = p.translations.map(t => ({
+        language: t.language,
+        title: t.title,
+        description: t.description || '',
+        shortDescription: t.shortDescription || ''
+      }));
+    }
+
+    // Populate media
+    if (p.media?.length) {
+      this.mediaEntries = p.media.map(m => ({
+        mediaType: m.mediaType as 'image' | 'audio' | 'video',
+        url: m.url,
+        altText: m.altText || '',
+        isPrimary: m.isPrimary
+      }));
+    }
+  }
+
+  onCategoryChange(): void {
+    this.availableTypes = this.categoryGroups[this.categorySlug] || [];
+    if (!this.availableTypes.includes(this.typeSlug)) {
+      this.typeSlug = this.availableTypes[0] || '';
+    }
+  }
+
+  generateSlug(): void {
+    const primaryTitle = this.translations[0]?.title || '';
+    this.slug = primaryTitle
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .trim();
+  }
+
+  // ─── Translation management ─────────────────────────────
+
+  addTranslation(): void {
+    const usedLangs = new Set(this.translations.map(t => t.language));
+    const available = this.languages.find(l => !usedLangs.has(l.code));
+    if (available) {
+      this.translations.push({
+        language: available.code,
+        title: '',
+        description: '',
+        shortDescription: ''
+      });
+    }
+  }
+
+  removeTranslation(index: number): void {
+    if (this.translations.length > 1) {
+      this.translations.splice(index, 1);
+    }
+  }
+
+  getLanguageLabel(code: string): string {
+    return this.languages.find(l => l.code === code)?.label || code;
+  }
+
+  // ─── Media management ───────────────────────────────────
+
+  addMedia(): void {
+    this.mediaEntries.push({
+      mediaType: 'image',
+      url: '',
+      altText: '',
+      isPrimary: this.mediaEntries.length === 0
+    });
+  }
+
+  removeMedia(index: number): void {
+    const wasPrimary = this.mediaEntries[index].isPrimary;
+    this.mediaEntries.splice(index, 1);
+    if (wasPrimary && this.mediaEntries.length > 0) {
+      this.mediaEntries[0].isPrimary = true;
+    }
+  }
+
+  setPrimaryMedia(index: number): void {
+    this.mediaEntries.forEach((m, i) => m.isPrimary = i === index);
+  }
+
+  // ─── Submit ─────────────────────────────────────────────
+
+  onSubmit(): void {
+    this.error = '';
+    this.successMessage = '';
+
+    if (!this.validateForm()) return;
+
+    this.saving = true;
+
+    const payload: CreateProductPayload = {
+      sku: this.sku.trim(),
+      slug: this.slug.trim(),
+      categorySlug: this.categorySlug,
+      typeSlug: this.typeSlug,
+      chakra: this.chakra || undefined,
+      price: this.price!,
+      originalPrice: this.originalPrice || undefined,
+      stockQuantity: this.stockQuantity || 0,
+      weightKg: this.weightKg || undefined,
+      diameterCm: this.diameterCm || undefined,
+      featured: this.featured,
+      isActive: this.isActive,
+      translations: this.translations.filter(t => t.title.trim()),
+      media: this.mediaEntries.filter(m => m.url.trim()).map((m, i) => ({
+        mediaType: m.mediaType,
+        url: m.url.trim(),
+        altText: m.altText?.trim(),
+        displayOrder: i + 1,
+        isPrimary: m.isPrimary
+      }))
+    };
+
+    if (this.isEdit) {
+      this.adminService.updateProduct(this.productId, payload).subscribe({
+        next: () => {
+          this.successMessage = 'Product updated successfully!';
+          this.saving = false;
+          setTimeout(() => this.router.navigate(['/admin/products']), 1500);
+        },
+        error: (err) => {
+          this.error = err.error?.message || 'Failed to update product.';
+          this.saving = false;
+        }
+      });
+    } else {
+      this.adminService.createProduct(payload).subscribe({
+        next: () => {
+          this.successMessage = 'Product created successfully!';
+          this.saving = false;
+          setTimeout(() => this.router.navigate(['/admin/products']), 1500);
+        },
+        error: (err) => {
+          this.error = err.error?.message || 'Failed to create product.';
+          this.saving = false;
+        }
+      });
+    }
+  }
+
+  private validateForm(): boolean {
+    if (!this.sku.trim()) { this.error = 'SKU is required.'; return false; }
+    if (!this.slug.trim()) { this.error = 'Slug is required.'; return false; }
+    if (!this.categorySlug) { this.error = 'Category is required.'; return false; }
+    if (!this.typeSlug) { this.error = 'Type is required.'; return false; }
+    if (!this.price || this.price <= 0) { this.error = 'Price must be greater than 0.'; return false; }
+    if (!this.translations[0]?.title?.trim()) { this.error = 'At least one title is required.'; return false; }
+    return true;
+  }
+
+  formatCategoryLabel(slug: string): string {
+    return slug.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  formatTypeLabel(slug: string): string {
+    return slug.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  }
+}

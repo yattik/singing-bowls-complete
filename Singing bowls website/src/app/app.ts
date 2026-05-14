@@ -1,0 +1,95 @@
+import { Component, OnDestroy } from '@angular/core';
+import { RouterOutlet, RouterModule } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { CartService } from './cart/cart';
+import { AuthService, User } from './services/auth.service';
+import { ToastComponent } from './shared/toast/toast';
+import { Subscription } from 'rxjs';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, TranslateModule, RouterModule, FormsModule, CommonModule, ToastComponent],
+  templateUrl: './app.html',
+  styleUrl: './app.css'
+})
+export class App implements OnDestroy {
+  private readonly supportedLanguages = new Set(['en', 'fr']);
+  currentLang: string;
+  cartCount: number = 0;
+  currentUser: User | null = null;
+  isAuthenticated = false;
+  showUserMenu = false;
+  
+  private cartSubscription: Subscription;
+  private authSubscription: Subscription;
+
+  constructor(
+    private translate: TranslateService,
+    public cartService: CartService,
+    public authService: AuthService
+  ) {
+    const saved = localStorage.getItem('lang') as string | null;
+    const initial = this.normalizeLanguage(saved || navigator.language || 'en');
+    translate.setDefaultLang('en');
+    translate.use(initial);
+    this.currentLang = initial;
+    
+    // Subscribe to cart changes
+    this.cartCount = this.cartService.getItemCount();
+    this.cartSubscription = this.cartService.cartItems$.subscribe(() => {
+      this.cartCount = this.cartService.getItemCount();
+    });
+    
+    // Subscribe to auth changes
+    this.authSubscription = this.authService.currentUser$.subscribe(user => {
+      this.currentUser = user;
+      this.isAuthenticated = !!user;
+    });
+  }
+  
+  ngOnDestroy() {
+    if (this.cartSubscription) {
+      this.cartSubscription.unsubscribe();
+    }
+    if (this.authSubscription) {
+      this.authSubscription.unsubscribe();
+    }
+  }
+
+  switchLanguage(lang: string) {
+    const safeLang = this.normalizeLanguage(lang);
+    localStorage.setItem('lang', safeLang);
+    this.translate.use(safeLang);
+    this.currentLang = safeLang;
+  }
+
+  private normalizeLanguage(lang: string): string {
+    const normalized = lang.toLowerCase();
+    if (normalized.startsWith('fr')) {
+      return 'fr';
+    }
+
+    return this.supportedLanguages.has(normalized) ? normalized : 'en';
+  }
+
+  onNavClick() {
+    document.querySelectorAll('.dropdown').forEach(el => el.classList.add('dropdown-closing'));
+    setTimeout(() => {
+      document.querySelectorAll('.dropdown').forEach(el => el.classList.remove('dropdown-closing'));
+    }, 200);
+    this.showUserMenu = false;
+  }
+  
+  toggleUserMenu() {
+    this.showUserMenu = !this.showUserMenu;
+  }
+  
+  getUserInitials(): string {
+    if (this.currentUser) {
+      return `${this.currentUser.firstName.charAt(0)}${this.currentUser.lastName.charAt(0)}`.toUpperCase();
+    }
+    return '';
+  }
+}

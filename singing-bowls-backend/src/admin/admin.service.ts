@@ -1,0 +1,461 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, Between } from 'typeorm';
+import { Order } from '../orders/entities/order.entity';
+import { Product } from '../products/entities/product.entity';
+import { ProductTranslation } from '../products/entities/product-translation.entity';
+import { ProductMedia } from '../products/entities/product-media.entity';
+import { FeaturedProduct } from '../featured-products/entities/featured-product.entity';
+import { User } from '../users/entities/user.entity';
+import { CreateProductDto } from './dto/create-product.dto';
+import { UpdateProductDto } from './dto/update-product.dto';
+
+@Injectable()
+export class AdminService {
+  constructor(
+    @InjectRepository(Order)
+    private ordersRepository: Repository<Order>,
+    @InjectRepository(Product)
+    private productsRepository: Repository<Product>,
+    @InjectRepository(ProductTranslation)
+    private translationsRepository: Repository<ProductTranslation>,
+    @InjectRepository(ProductMedia)
+    private mediaRepository: Repository<ProductMedia>,
+    @InjectRepository(FeaturedProduct)
+    private featuredProductsRepository: Repository<FeaturedProduct>,
+    @InjectRepository(User)
+    private usersRepository: Repository<User>,
+  ) {}
+
+  async getDashboardStats() {
+    const today = new Date();
+    const thirtyDaysAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+    const [
+      totalOrders,
+      totalRevenue,
+      recentOrders,
+      totalProducts,
+      lowStockProducts,
+      totalUsers,
+      recentUsers,
+    ] = await Promise.all([
+      this.ordersRepository.count(),
+      this.ordersRepository
+        .createQueryBuilder('order')
+        .select('SUM(order.total)', 'sum')
+        .where('order.status IN (:...statuses)', {
+          statuses: ['paid', 'processing', 'shipped', 'delivered'],
+        })
+        .getRawOne(),
+      this.ordersRepository.count({
+        where: {
+          createdAt: Between(thirtyDaysAgo, today),
+        },
+      }),
+      this.productsRepository.count({ where: { isActive: true } }),
+      this.productsRepository.count({
+        where: { stockQuantity: 5, isActive: true },
+      }),
+      this.usersRepository.count(),
+      this.usersRepository.count({
+        where: {
+          createdAt: Between(thirtyDaysAgo, today),
+        },
+      }),
+    ]);
+
+    return {
+      orders: {
+        total: totalOrders,
+        recent: recentOrders,
+      },
+      revenue: {
+        total: parseFloat(totalRevenue.sum || '0'),
+      },
+      products: {
+        total: totalProducts,
+        lowStock: lowStockProducts,
+      },
+      users: {
+        total: totalUsers,
+        recent: recentUsers,
+      },
+    };
+  }
+
+  async getAllOrders(page: number = 1, limit: number = 20, status?: string) {
+    const query = this.ordersRepository
+      .createQueryBuilder('order')
+      .leftJoinAndSelect('order.items', 'items')
+      .leftJoinAndSelect('order.user', 'user')
+      .orderBy('order.createdAt', 'DESC');
+
+    if (status) {
+      query.where('order.status = :status', { status });
+    }
+
+    const skip = (page - 1) * limit;
+    query.skip(skip).take(limit);
+
+    const [orders, total] = await query.getManyAndCount();
+
+    return {
+      data: orders,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  // ─── Product CRUD ────────────────────────────────────────
+
+  async getAdminProducts(
+    page: number = 1,
+    limit: number = 20,
+    search?: string,
+    language: string = 'en',
+  ) {
+    const queryBuilder = this.productsRepository
+      .createQueryBuilder('product')
+      .leftJoinAndSelect('product.translations', 'translation')
+      .leftJoinAndSelect('product.media', 'media')
+      .where('product.deletedAt IS NULL');
+
+    if (search) {
+      queryBuilder.andWhere(
+        '(translation.title ILIKE :search OR product.sku ILIKE :search)',
+        { search: `%${search}%` },
+      );
+    }
+
+    queryBuilder.orderBy('product.createdAt', 'DESC');
+
+    const skip = (page - 1) * limit;
+    queryBuilder.skip(skip).take(limit);
+
+    const [products, total] = await queryBuilder.getManyAndCount();
+
+    // Get all featured product IDs from the featured_products table
+    const featuredEntries = await this.featuredProductsRepository.find({
+      select: ['productId'],
+      where: { isActive: true },
+    });
+    const featuredProductIds = new Set(featuredEntries.map((f) => f.productId));
+
+    return {
+      data: products.map((p) =>
+        this.transformAdminProduct(p, language, featuredProductIds),
+      ),
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
+  async getAdminProduct(id: string, language: string = 'en') {
+    const product = await this.productsRepository.findOne({
+      where: { id },
+      relations: ['translations', 'media'],
+    });
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    // Check if this product is in the featured_products table
+    const featuredEntry = await this.featuredProductsRepository.findOne({
+      where: { productId: id, isActive: true },
+    });
+    const featuredProductIds = new Set(
+      featuredEntry ? [featuredEntry.productId] : [],
+    );
+
+    return this.transformAdminProduct(product, language, featuredProductIds);
+  }
+
+  async createProduct(dto: CreateProductDto) {
+    const product = this.productsRepository.create({
+      sku: dto.sku,
+      slug: dto.slug,
+      categorySlug: dto.categorySlug,
+      typeSlug: dto.typeSlug,
+      chakra: dto.chakra || null,
+      price: dto.price,
+      originalPrice: dto.originalPrice || null,
+      stockQuantity: dto.stockQuantity,
+      weightKg: dto.weightKg || null,
+      diameterCm: dto.diameterCm || null,
+      metadata: dto.metadata || null,
+      featured: dto.featured ?? false,
+      isActive: dto.isActive ?? true,
+    });
+
+    const savedProduct = await this.productsRepository.save(product);
+
+    // Sync featured_products table if featured is set
+    if (dto.featured) {
+      const maxOrder = await this.featuredProductsRepository
+        .createQueryBuilder('fp')
+        .select('MAX(fp.displayOrder)', 'max')
+        .getRawOne();
+      const nextOrder = (maxOrder?.max || 0) + 1;
+      const featuredProduct = this.featuredProductsRepository.create({
+        productId: savedProduct.id,
+        displayOrder: nextOrder,
+        isActive: true,
+      });
+      await this.featuredProductsRepository.save(featuredProduct);
+    }
+
+    // Save translations
+    if (dto.translations?.length) {
+      const translations = dto.translations.map((t) =>
+        this.translationsRepository.create({
+          productId: savedProduct.id,
+          language: t.language,
+          title: t.title,
+          description: t.description || '',
+          shortDescription: t.shortDescription || '',
+        }),
+      );
+      await this.translationsRepository.save(translations);
+    }
+
+    // Save media
+    if (dto.media?.length) {
+      const media = dto.media.map((m, index) =>
+        this.mediaRepository.create({
+          productId: savedProduct.id,
+          mediaType: m.mediaType,
+          url: m.url,
+          altText: m.altText || '',
+          displayOrder: m.displayOrder ?? index + 1,
+          isPrimary: m.isPrimary ?? index === 0,
+        }),
+      );
+      await this.mediaRepository.save(media);
+    }
+
+    return this.getAdminProduct(savedProduct.id);
+  }
+
+  async updateProduct(id: string, dto: UpdateProductDto) {
+    const product = await this.productsRepository.findOne({
+      where: { id },
+      relations: ['translations', 'media'],
+    });
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    // Update basic fields
+    if (dto.sku !== undefined) product.sku = dto.sku;
+    if (dto.slug !== undefined) product.slug = dto.slug;
+    if (dto.categorySlug !== undefined) product.categorySlug = dto.categorySlug;
+    if (dto.typeSlug !== undefined) product.typeSlug = dto.typeSlug;
+    if (dto.chakra !== undefined) product.chakra = dto.chakra;
+    if (dto.price !== undefined) product.price = dto.price;
+    if (dto.originalPrice !== undefined) product.originalPrice = dto.originalPrice;
+    if (dto.stockQuantity !== undefined) product.stockQuantity = dto.stockQuantity;
+    if (dto.weightKg !== undefined) product.weightKg = dto.weightKg;
+    if (dto.diameterCm !== undefined) product.diameterCm = dto.diameterCm;
+    if (dto.metadata !== undefined) product.metadata = dto.metadata;
+    if (dto.featured !== undefined) product.featured = dto.featured;
+    if (dto.isActive !== undefined) product.isActive = dto.isActive;
+
+    await this.productsRepository.save(product);
+
+    // Sync featured_products table when featured flag changes
+    if (dto.featured !== undefined) {
+      const existingFeatured = await this.featuredProductsRepository.findOne({
+        where: { productId: id },
+      });
+
+      if (dto.featured && !existingFeatured) {
+        const maxOrder = await this.featuredProductsRepository
+          .createQueryBuilder('fp')
+          .select('MAX(fp.displayOrder)', 'max')
+          .getRawOne();
+        const nextOrder = (maxOrder?.max || 0) + 1;
+        const featuredProduct = this.featuredProductsRepository.create({
+          productId: id,
+          displayOrder: nextOrder,
+          isActive: true,
+        });
+        await this.featuredProductsRepository.save(featuredProduct);
+      } else if (!dto.featured && existingFeatured) {
+        await this.featuredProductsRepository.remove(existingFeatured);
+      }
+    }
+
+    // Replace translations if provided
+    if (dto.translations?.length) {
+      await this.translationsRepository.delete({ productId: id });
+      const translations = dto.translations.map((t) =>
+        this.translationsRepository.create({
+          productId: id,
+          language: t.language,
+          title: t.title,
+          description: t.description || '',
+          shortDescription: t.shortDescription || '',
+        }),
+      );
+      await this.translationsRepository.save(translations);
+    }
+
+    // Replace media if provided
+    if (dto.media !== undefined) {
+      await this.mediaRepository.delete({ productId: id });
+      if (dto.media.length) {
+        const media = dto.media.map((m, index) =>
+          this.mediaRepository.create({
+            productId: id,
+            mediaType: m.mediaType,
+            url: m.url,
+            altText: m.altText || '',
+            displayOrder: m.displayOrder ?? index + 1,
+            isPrimary: m.isPrimary ?? index === 0,
+          }),
+        );
+        await this.mediaRepository.save(media);
+      }
+    }
+
+    return this.getAdminProduct(id);
+  }
+
+  async deleteProduct(id: string) {
+    const product = await this.productsRepository.findOne({ where: { id } });
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    // Remove from featured_products table if exists
+    const featuredEntry = await this.featuredProductsRepository.findOne({
+      where: { productId: id },
+    });
+    if (featuredEntry) {
+      await this.featuredProductsRepository.remove(featuredEntry);
+    }
+
+    // Soft delete
+    await this.productsRepository.softDelete(id);
+    return { message: 'Product deleted successfully' };
+  }
+
+  async toggleFeatured(id: string) {
+    const product = await this.productsRepository.findOne({ where: { id } });
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    // Check if product is currently in the featured_products table
+    const existingEntry = await this.featuredProductsRepository.findOne({
+      where: { productId: id },
+    });
+
+    let featured: boolean;
+
+    if (existingEntry) {
+      // Remove from featured_products table
+      await this.featuredProductsRepository.remove(existingEntry);
+      featured = false;
+    } else {
+      // Get the next display order
+      const maxOrder = await this.featuredProductsRepository
+        .createQueryBuilder('fp')
+        .select('MAX(fp.displayOrder)', 'max')
+        .getRawOne();
+      const nextOrder = (maxOrder?.max || 0) + 1;
+
+      // Add to featured_products table
+      const featuredProduct = this.featuredProductsRepository.create({
+        productId: id,
+        displayOrder: nextOrder,
+        isActive: true,
+      });
+      await this.featuredProductsRepository.save(featuredProduct);
+      featured = true;
+    }
+
+    // Also sync the products.featured boolean column
+    product.featured = featured;
+    await this.productsRepository.save(product);
+
+    return { featured };
+  }
+
+  async toggleActive(id: string) {
+    const product = await this.productsRepository.findOne({ where: { id } });
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    product.isActive = !product.isActive;
+    await this.productsRepository.save(product);
+    return { isActive: product.isActive };
+  }
+
+  private transformAdminProduct(
+    product: Product,
+    language: string,
+    featuredProductIds: Set<string> = new Set(),
+  ) {
+    const translation =
+      product.translations?.find((t) => t.language === language) ||
+      product.translations?.[0];
+
+    const images =
+      product.media
+        ?.filter((m) => m.mediaType === 'image')
+        .sort((a, b) => a.displayOrder - b.displayOrder)
+        .map((m) => m.url) || [];
+
+    const audio =
+      product.media
+        ?.filter((m) => m.mediaType === 'audio')
+        .sort((a, b) => a.displayOrder - b.displayOrder)
+        .map((m) => m.url) || [];
+
+    const videos =
+      product.media
+        ?.filter((m) => m.mediaType === 'video')
+        .sort((a, b) => a.displayOrder - b.displayOrder)
+        .map((m) => m.url) || [];
+
+    return {
+      id: product.id,
+      sku: product.sku,
+      slug: product.slug,
+      categorySlug: product.categorySlug,
+      typeSlug: product.typeSlug,
+      chakra: product.chakra,
+      price: parseFloat(product.price?.toString() || '0'),
+      originalPrice: product.originalPrice
+        ? parseFloat(product.originalPrice.toString())
+        : null,
+      stockQuantity: product.stockQuantity,
+      weightKg: product.weightKg
+        ? parseFloat(product.weightKg.toString())
+        : null,
+      diameterCm: product.diameterCm,
+      metadata: product.metadata,
+      featured: featuredProductIds.has(product.id),
+      isActive: product.isActive,
+      title: translation?.title || '',
+      description: translation?.description || '',
+      shortDescription: translation?.shortDescription || '',
+      translations: product.translations || [],
+      media: product.media || [],
+      images,
+      audio,
+      videos,
+      primaryImage: images[0] || null,
+      createdAt: product.createdAt,
+      updatedAt: product.updatedAt,
+    };
+  }
+}

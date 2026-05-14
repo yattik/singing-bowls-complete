@@ -1,0 +1,97 @@
+<section class="hero-carousel" aria-label="Hero">
+  <div class="slides" [style.transform]="'translateX(-' + currentIndex * 100 + '%)'">
+    <article class="slide" *ngFor="let s of slides; index as i" [attr.aria-hidden]="currentIndex !== i">
+      <div class="slide-content">
+        <h1>{{ 'HERO.TITLE' | translate }}</h1>
+        <p>{{ 'HERO.SUBTITLE' | translate }}</p>
+        <a class="cta" routerLink="/products">{{ 'HERO.BUTTON' | translate }}</a>
+      </div>
+    </article>
+  </div>
+  <div class="controls">
+    <button class="prev" (click)="prev()" aria-label="Previous">‹</button>
+    <button class="next" (click)="next()" aria-label="Next">›</button>
+  </div>
+</section>
+
+<section class="collection-grid">
+  <h2 class="section-title">{{ 'CATEGORIES.TITLE' | translate }}</h2>
+  <div class="grid">
+    <a class="collection-card bowls" routerLink="/products" [queryParams]="{ type: 'bowls' }">
+      <div class="icon" aria-hidden="true"><img src="Homepage icons/singing bowl icon.png" alt="Singing Bowls"></div>
+      <span>{{ 'CATEGORIES.BOWLS' | translate }}</span>
+    </a>
+    <a class="collection-card gongs" routerLink="/products" [queryParams]="{ type: 'gongs' }">
+      <div class="icon" aria-hidden="true"><img src="Homepage icons/Gong icon.png" alt="Gongs"></div>
+      <span>{{ 'CATEGORIES.GONGS' | translate }}</span>
+    </a>
+    <a class="collection-card wellness" routerLink="/products" [queryParams]="{ type: 'wellness' }">
+      <div class="icon" aria-hidden="true"><img src="Homepage icons/Wellness icon.png" alt="Wellness"></div>
+      <span>{{ 'CATEGORIES.WELLNESS' | translate }}</span>
+    </a>
+    <a class="collection-card jewelry" routerLink="/products" [queryParams]="{ type: 'bracelets' }">
+      <div class="icon" aria-hidden="true"><img src="Homepage icons/Mala and breaslet.png" alt="Jewelry"></div>
+      <span>{{ 'CATEGORIES.JEWELRY' | translate }}</span>
+    </a>
+  </div>
+</section>
+
+<section class="popular-products">
+  <h2>{{ 'FEATURED.TITLE' | translate }}</h2>
+  <p class="featured-subtitle">{{ 'FEATURED.SUBTITLE' | translate }}</p>
+  
+  <div class="featured-grid">
+    <app-featured-product-card
+      *ngFor="let product of featuredProducts; trackBy: trackByProduct"
+      [product]="product"
+      (add)="addToCart($event)"
+      (increment)="incrementQuantity($event)"
+      (decrement)="decrementQuantity($event)"
+      (quantityChange)="updateQuantity(product, $event)"
+      class="featured-card">
+    </app-featured-product-card>
+  </div>
+  
+  <div class="featured-cta">
+    <a routerLink="/products" class="view-all-btn">{{ 'FEATURED.VIEW_ALL' | translate }}</a>
+  </div>
+</section>
+
+<section class="why-choose-us" aria-label="Benefits">
+  <h2 class="why-choose-title">Why Choose Us</h2>
+  <p class="why-choose-subtitle">Experience the difference of authentic craftsmanship and dedicated service</p>
+  <div class="usp-cards">
+    <div class="usp-card">
+      <div class="usp-card-icon"><img src="Homepage icons/Free delivery.png" alt="Free Shipping"></div>
+      <h3 class="usp-card-title">{{ 'USP.SHIPPING' | translate }}</h3>
+      <p class="usp-card-desc">Worldwide delivery on all orders with careful packaging to ensure your items arrive safely.</p>
+    </div>
+    <div class="usp-card">
+      <div class="usp-card-icon"><img src="Homepage icons/Artisnal quality.png" alt="Handmade"></div>
+      <h3 class="usp-card-title">{{ 'USP.HANDMADE' | translate }}</h3>
+      <p class="usp-card-desc">Each piece is handcrafted by skilled artisans in Nepal using traditional techniques.</p>
+    </div>
+    <div class="usp-card">
+      <div class="usp-card-icon"><img src="Homepage icons/Secure payement.png" alt="Secure Payment"></div>
+      <h3 class="usp-card-title">{{ 'USP.PAYMENT' | translate }}</h3>
+      <p class="usp-card-desc">Your transactions are protected with industry-standard encryption and secure gateways.</p>
+    </div>
+    <div class="usp-card">
+      <div class="usp-card-icon"><img src="Homepage icons/Customer care.png" alt="Customer Support"></div>
+      <h3 class="usp-card-title">{{ 'USP.SUPPORT' | translate }}</h3>
+      <p class="usp-card-desc">Our dedicated team is here to help you find the perfect singing bowl for your needs.</p>
+    </div>
+  </div>
+</section>
+
+<section class="newsletter">
+  <div class="newsletter-inner">
+    <h3>{{ 'NEWSLETTER.TITLE' | translate }}</h3>
+    <p>{{ 'NEWSLETTER.SUBTITLE' | translate }}</p>
+    <form (ngSubmit)="subscribe()" #form="ngForm" class="signup-form">
+      <input name="email" [(ngModel)]="email" required type="email" [placeholder]="('NEWSLETTER.PLACEHOLDER' | translate)" />
+      <button type="submit">{{ 'NEWSLETTER.CTA' | translate }}</button>
+    </form>
+    <p class="success" *ngIf="success">{{ 'NEWSLETTER.SUCCESS' | translate }}</p>
+  </div>
+</section>

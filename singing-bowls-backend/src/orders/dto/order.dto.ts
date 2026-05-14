@@ -1,0 +1,105 @@
+import {
+  IsString,
+  IsEmail,
+  IsOptional,
+  IsArray,
+  ValidateNested,
+  IsInt,
+  Min,
+  IsUUID,
+  MaxLength,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+class OrderItemDto {
+  @ApiProperty()
+  @IsUUID()
+  productId: string;
+
+  @ApiProperty()
+  @IsInt()
+  @Min(1)
+  quantity: number;
+}
+
+export class CreateOrderDto {
+  @ApiProperty({ type: [OrderItemDto] })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => OrderItemDto)
+  items: OrderItemDto[];
+
+  @ApiProperty()
+  @IsString()
+  @MaxLength(200)
+  shippingFullName: string;
+
+  @ApiProperty()
+  @IsEmail()
+  shippingEmail: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  shippingPhone?: string;
+
+  @ApiProperty()
+  @IsString()
+  @MaxLength(500)
+  shippingAddressLine1: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  shippingAddressLine2?: string;
+
+  @ApiProperty()
+  @IsString()
+  @MaxLength(100)
+  shippingCity: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  shippingState?: string;
+
+  @ApiProperty()
+  @IsString()
+  @MaxLength(20)
+  shippingPostalCode: string;
+
+  @ApiProperty()
+  @IsString()
+  @MaxLength(2)
+  shippingCountry: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  customerNotes?: string;
+}
+
+export class UpdateOrderStatusDto {
+  @ApiProperty({ enum: ['pending', 'paid', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded'] })
+  @IsString()
+  status: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  trackingNumber?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  carrier?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  adminNotes?: string;
+}

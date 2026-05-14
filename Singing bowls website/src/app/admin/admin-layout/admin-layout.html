@@ -1,0 +1,30 @@
+<div class="admin-container" [class.sidebar-collapsed]="sidebarCollapsed">
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <h2 *ngIf="!sidebarCollapsed">Admin Panel</h2>
+      <button class="toggle-btn" (click)="toggleSidebar()" [attr.aria-label]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+        <i class="fas" [class.fa-bars]="sidebarCollapsed" [class.fa-times]="!sidebarCollapsed"></i>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <i class="fas fa-tachometer-alt"></i>
+        <span *ngIf="!sidebarCollapsed">Dashboard</span>
+      </a>
+      <a routerLink="/admin/products" routerLinkActive="active" class="nav-item">
+        <i class="fas fa-box"></i>
+        <span *ngIf="!sidebarCollapsed">Products</span>
+      </a>
+      <div class="nav-divider"></div>
+      <a routerLink="/" class="nav-item back-link">
+        <i class="fas fa-arrow-left"></i>
+        <span *ngIf="!sidebarCollapsed">Back to Store</span>
+      </a>
+    </nav>
+  </aside>
+
+  <main class="admin-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

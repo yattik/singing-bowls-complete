@@ -1,0 +1,158 @@
+import { CommonModule } from '@angular/common';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { RouterModule, ActivatedRoute } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { switchMap, of } from 'rxjs';
+import { CartService } from '../../cart/cart';
+import {
+  Product,
+  ProductCatalogService,
+  ProductPresentation,
+  buildProductPresentation,
+  TYPE_TO_CATEGORY,
+  TYPE_MAP
+} from '../product-catalog';
+
+interface DetailProduct extends Product, ProductPresentation {
+  quantity: number;
+}
+
+@Component({
+  selector: 'app-product-detail',
+  standalone: true,
+  imports: [CommonModule, RouterModule, TranslateModule],
+  templateUrl: './product-detail.html',
+  styleUrl: './product-detail.css'
+})
+export class ProductDetailComponent implements OnInit {
+  product: DetailProduct | null = null;
+  selectedImageIndex = 0;
+  loading = true;
+  breadcrumbs: Array<{ labelKey?: string; label?: string; link?: any[]; queryParams?: Record<string, string>; isCurrent?: boolean }> = [];
+
+  readonly typeToCategory = TYPE_TO_CATEGORY;
+  readonly typeMap = TYPE_MAP;
+
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor(
+    private readonly route: ActivatedRoute,
+    private readonly catalog: ProductCatalogService,
+    private readonly cart: CartService
+  ) {}
+
+  ngOnInit(): void {
+    this.route.paramMap.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      switchMap(params => {
+        const id = params.get('id');
+        if (!id) {
+          return of(null);
+        }
+        this.loading = true;
+        return this.catalog.findById(id);
+      })
+    ).subscribe(baseProduct => {
+      this.loading = false;
+      if (!baseProduct) {
+        this.product = null;
+        this.updateBreadcrumbs();
+        return;
+      }
+
+      this.product = this.hydrateProduct(baseProduct);
+      this.selectedImageIndex = 0;
+      this.updateBreadcrumbs();
+    });
+
+    this.cart.cartItems$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      if (this.product) {
+        // Just update the quantity, don't refetch
+        this.product = {
+          ...this.product,
+          quantity: this.getQuantityInCart(this.product.id)
+        };
+      }
+    });
+  }
+
+  changeSelectedImage(index: number): void {
+    this.selectedImageIndex = index;
+  }
+
+  updateQuantityFromInput(value: number): void {
+    if (!this.product) {
+      return;
+    }
+    let sanitized = Number.isFinite(value) ? Math.max(0, value) : 0;
+    if (sanitized > this.product.stockQuantity) {
+      sanitized = this.product.stockQuantity;
+    }
+    this.cart.updateQuantity(this.product.id, sanitized);
+  }
+
+  addToCart(): void {
+    if (!this.product) {
+      return;
+    }
+    this.cart.addToCart(this.product);
+  }
+
+  incrementQuantity(): void {
+    if (!this.product) {
+      return;
+    }
+    if (this.product.quantity >= this.product.stockQuantity) {
+      return;
+    }
+    this.cart.updateQuantity(this.product.id, this.product.quantity + 1);
+  }
+
+  decrementQuantity(): void {
+    if (!this.product) {
+      return;
+    }
+    this.cart.updateQuantity(this.product.id, this.product.quantity - 1);
+  }
+
+  private hydrateProduct(baseProduct: Product): DetailProduct {
+    const presentation = buildProductPresentation(baseProduct);
+    const quantity = this.getQuantityInCart(baseProduct.id);
+
+    return {
+      ...baseProduct,
+      ...presentation,
+      quantity
+    };
+  }
+
+  private getQuantityInCart(productId: string): number {
+    const item = this.cart.items.find(it => it.productId === productId);
+    return item?.quantity ?? 0;
+  }
+
+  private updateBreadcrumbs(): void {
+    const crumbs: Array<{ labelKey?: string; label?: string; link?: any[]; queryParams?: Record<string, string>; isCurrent?: boolean }> = [
+      { labelKey: 'PRODUCTS.BREADCRUMB_HOME', link: ['/'] },
+      { labelKey: 'PRODUCTS.TITLE', link: ['/products'] }
+    ];
+
+    if (this.product) {
+      const categoryKey = this.typeToCategory[this.product.type];
+      if (categoryKey) {
+        crumbs.push({
+          labelKey: this.typeMap[categoryKey] ?? 'PRODUCTS.TITLE',
+          link: ['/products'],
+          queryParams: { type: categoryKey }
+        });
+      }
+
+      crumbs.push({ label: this.product.title, isCurrent: true });
+    } else {
+      crumbs.push({ labelKey: 'PRODUCTS.DETAIL_NOT_FOUND_TITLE', isCurrent: true });
+    }
+
+    this.breadcrumbs = crumbs;
+  }
+}

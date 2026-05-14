@@ -1,0 +1,151 @@
+<div class="admin-products">
+  <div class="page-header">
+    <div class="header-left">
+      <h1>Products</h1>
+      <span class="product-count" *ngIf="!loading">{{ totalProducts }} products</span>
+    </div>
+    <a routerLink="/admin/products/new" class="btn-add">
+      <i class="fas fa-plus"></i> Add Product
+    </a>
+  </div>
+
+  <!-- Search bar -->
+  <div class="search-bar">
+    <i class="fas fa-search search-icon"></i>
+    <input
+      type="text"
+      [(ngModel)]="search"
+      (ngModelChange)="onSearchChange()"
+      placeholder="Search by name or SKU..."
+      class="search-input"
+    />
+    <button *ngIf="search" class="clear-search" (click)="search = ''; onSearchChange()">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="loading">
+    <i class="fas fa-spinner fa-spin"></i> Loading products...
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="!loading && products.length === 0">
+    <i class="fas fa-box-open"></i>
+    <p *ngIf="search">No products found matching "{{ search }}"</p>
+    <p *ngIf="!search">No products yet. Add your first product!</p>
+    <a routerLink="/admin/products/new" class="btn-add" *ngIf="!search">
+      <i class="fas fa-plus"></i> Add Product
+    </a>
+  </div>
+
+  <!-- Products table -->
+  <div class="table-container" *ngIf="!loading && products.length > 0">
+    <table class="products-table">
+      <thead>
+        <tr>
+          <th class="col-image">Image</th>
+          <th class="col-name">Product</th>
+          <th class="col-sku">SKU</th>
+          <th class="col-category">Category / Type</th>
+          <th class="col-price">Price</th>
+          <th class="col-stock">Stock</th>
+          <th class="col-status">Status</th>
+          <th class="col-featured">Featured</th>
+          <th class="col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let product of products" [class.inactive]="!product.isActive">
+          <td class="col-image">
+            <div class="product-thumb">
+              <img *ngIf="product.primaryImage" [src]="product.primaryImage" [alt]="product.title" />
+              <div *ngIf="!product.primaryImage" class="no-image">
+                <i class="fas fa-image"></i>
+              </div>
+            </div>
+          </td>
+          <td class="col-name">
+            <span class="product-title">{{ product.title }}</span>
+          </td>
+          <td class="col-sku">
+            <code>{{ product.sku }}</code>
+          </td>
+          <td class="col-category">
+            <span class="badge category">{{ formatCategory(product.categorySlug) }}</span>
+            <span class="badge type">{{ formatType(product.typeSlug) }}</span>
+          </td>
+          <td class="col-price">
+            <span class="price">{{ product.price | number:'1.2-2' }} €</span>
+            <span class="original-price" *ngIf="product.originalPrice">
+              {{ product.originalPrice | number:'1.2-2' }} €
+            </span>
+          </td>
+          <td class="col-stock">
+            <span class="stock" [class.low-stock]="product.stockQuantity <= 5" [class.out-of-stock]="product.stockQuantity === 0">
+              {{ product.stockQuantity }}
+            </span>
+          </td>
+          <td class="col-status">
+            <button class="toggle-btn" [class.active]="product.isActive" (click)="toggleActive(product)"
+              [title]="product.isActive ? 'Active — click to deactivate' : 'Inactive — click to activate'">
+              <i class="fas" [class.fa-check-circle]="product.isActive" [class.fa-times-circle]="!product.isActive"></i>
+              {{ product.isActive ? 'Active' : 'Inactive' }}
+            </button>
+          </td>
+          <td class="col-featured">
+            <button class="star-btn" [class.featured]="product.featured" (click)="toggleFeatured(product)"
+              [title]="product.featured ? 'Featured — click to unfeature' : 'Not featured — click to feature'">
+              <i class="fas fa-star"></i>
+            </button>
+          </td>
+          <td class="col-actions">
+            <div class="actions">
+              <a [routerLink]="['/admin/products', product.id, 'edit']" class="action-icon edit" title="Edit">
+                <i class="fas fa-edit"></i>
+              </a>
+              <button class="action-icon delete" (click)="confirmDelete(product)" title="Delete">
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button class="page-btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+      <i class="fas fa-chevron-left"></i>
+    </button>
+    <button *ngFor="let page of getPages()" class="page-btn" [class.active]="page === currentPage" (click)="goToPage(page)">
+      {{ page }}
+    </button>
+    <button class="page-btn" [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+      <i class="fas fa-chevron-right"></i>
+    </button>
+    <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+  </div>
+
+  <!-- Delete confirmation modal -->
+  <div class="modal-overlay" *ngIf="showDeleteModal" (click)="cancelDelete()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Delete Product</h3>
+        <button class="modal-close" (click)="cancelDelete()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete <strong>{{ productToDelete?.title }}</strong>?</p>
+        <p class="warning">This action can be undone by the database administrator.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="cancelDelete()" [disabled]="deleting">Cancel</button>
+        <button class="btn-delete" (click)="deleteProduct()" [disabled]="deleting">
+          <i class="fas fa-spinner fa-spin" *ngIf="deleting"></i>
+          {{ deleting ? 'Deleting...' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

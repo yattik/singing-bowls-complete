@@ -1,0 +1,81 @@
+<article class="fp-card">
+  <!-- Image / Media area -->
+  <a class="fp-card__media" [routerLink]="link">
+    <ng-container *ngIf="currentMedia as media; else mediaFallback">
+      <img *ngIf="media.type === 'image'" [src]="media.src" [alt]="product.title" loading="lazy" />
+      <video *ngIf="media.type === 'video'" [src]="media.src" [attr.poster]="media.poster || null" muted playsinline loop></video>
+    </ng-container>
+    <ng-template #mediaFallback>
+      <div class="media-fallback" [style.background]="product.bg"></div>
+    </ng-template>
+
+    <!-- Media nav arrows -->
+    <div class="media-nav" *ngIf="hasMultipleMedia">
+      <button type="button" (click)="prevMedia($event)" aria-label="Previous media">‹</button>
+      <button type="button" (click)="nextMedia($event)" aria-label="Next media">›</button>
+    </div>
+  </a>
+
+  <!-- Media dots -->
+  <div class="media-dots" *ngIf="hasMultipleMedia">
+    <button type="button" *ngFor="let m of product.media; index as i"
+      [class.active]="mediaIndex === i"
+      (click)="showMedia(i)"
+      [attr.aria-label]="'Slide ' + (i + 1)"></button>
+  </div>
+
+  <!-- Body -->
+  <div class="fp-card__body">
+    <!-- Audio Player -->
+    <div class="fp-audio" *ngIf="hasAudio">
+      <button type="button" class="fp-audio__play" [class.fp-audio__play--playing]="isPlaying"
+        (click)="toggleAudio($event)"
+        [attr.aria-label]="isPlaying ? 'Pause audio' : 'Play audio'">
+        <svg *ngIf="!isPlaying" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+          <polygon points="6,4 20,12 6,20" />
+        </svg>
+        <svg *ngIf="isPlaying" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+          <rect x="5" y="4" width="4" height="16" />
+          <rect x="15" y="4" width="4" height="16" />
+        </svg>
+      </button>
+
+      <div class="fp-audio__track" (click)="onProgressClick($event)">
+        <div class="fp-audio__progress" [style.width.%]="audioProgress"></div>
+      </div>
+
+      <span class="fp-audio__time">{{ formattedCurrentTime }} / {{ formattedDuration }}</span>
+    </div>
+
+    <p class="fp-card__type">{{ product.typeLabel | translate }}</p>
+    <h3 class="fp-card__title">
+      <a [routerLink]="link">{{ product.title }}</a>
+    </h3>
+    <p class="fp-card__meta">{{ product.weight }} g · {{ product.chakraLabel | translate }}</p>
+
+    <!-- Price + Cart -->
+    <div class="fp-card__bottom">
+      <span class="fp-card__price">€{{ product.price }}</span>
+
+      <ng-container *ngIf="product.stockQuantity > 0; else outOfStock">
+        <div class="qty-controls" *ngIf="product.quantity > 0; else addBtn">
+          <button class="qty-btn" type="button" (click)="decrease($event)">−</button>
+          <input type="number" [value]="product.quantity" min="0" class="qty-input"
+            (click)="$event.stopPropagation()"
+            (input)="onQuantityInput(($any($event.target)).value)"
+            aria-label="Quantity">
+          <button class="qty-btn" type="button" (click)="increase($event)" [disabled]="product.quantity >= product.stockQuantity">+</button>
+        </div>
+        <ng-template #addBtn>
+          <button class="fp-card__add" type="button" (click)="addToCart($event)">
+            {{ 'PRODUCTS.ADD_TO_CART' | translate }}
+          </button>
+        </ng-template>
+      </ng-container>
+
+      <ng-template #outOfStock>
+        <span class="fp-card__oos">{{ 'PRODUCTS.OUT_OF_STOCK' | translate }}</span>
+      </ng-template>
+    </div>
+  </div>
+</article>

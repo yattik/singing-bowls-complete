@@ -1,0 +1,50 @@
+<div class="otp-verification-container">
+  <div class="otp-card">
+    <h2 class="otp-title">
+      {{ verificationType === 'registration' ? 'Verify Your Email' : 'Verify OTP' }}
+    </h2>
+    
+    <p class="otp-description">
+      We've sent a 6-digit verification code to <strong>{{ email }}</strong>
+    </p>
+
+    <div class="otp-input-container">
+      <label for="otpInput">Enter 6-digit code:</label>
+      <input
+        id="otpInput"
+        type="text"
+        class="otp-input"
+        [(ngModel)]="otp"
+        (input)="onOtpInput()"
+        [disabled]="isVerifying || successMessage !== ''"
+        placeholder="123456"
+        maxlength="6"
+        inputmode="numeric"
+      />
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+    <div *ngIf="successMessage" class="success-message">{{ successMessage }}</div>
+
+    <button
+      class="verify-button"
+      (click)="verifyOtp()"
+      [disabled]="otp.length !== 6 || isVerifying || successMessage !== ''"
+    >
+      <span *ngIf="!isVerifying && successMessage === ''">Verify OTP</span>
+      <span *ngIf="isVerifying">Verifying...</span>
+      <span *ngIf="successMessage !== ''">Verified!</span>
+    </button>
+
+    <div class="resend-section">
+      <p *ngIf="!canResend">Resend code in {{ resendTimer }} seconds</p>
+      <button *ngIf="canResend" class="resend-button" (click)="onResendClick()">
+        Resend Code
+      </button>
+    </div>
+
+    <button class="cancel-button" (click)="onCancelClick()">
+      Cancel
+    </button>
+  </div>
+</div>

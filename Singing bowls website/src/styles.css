@@ -1,0 +1,54 @@
+@import '@fortawesome/fontawesome-free/css/all.min.css';
+
+:root {
+  --sage: #4e6e5d;
+  --earth: #3b2a20;
+  --sand: #d9b26f;
+  --mist: #f7f3ed;
+  --deep: #1b1411;
+  --accent: #b46b3a;
+  --accent-dark: #8e5127;
+  --surface: #ffffff;
+  --border: #e6d9c9;
+  --danger: #c94848;
+}
+
+/* Base */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+  margin: 0;
+  background-color: var(--mist);
+  color: var(--deep);
+  box-sizing: border-box;
+}
+
+/* Keep globals centralized in :root. Additional component styles live in component-level CSS files. */
+
+.product-card__media { display: block; }
+
+.product-card__media:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 3px;
+}
+
+.product-title a,
+.product-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-card__link {
+  font-size: 0.85rem;
+  color: var(--sage-dark, #4e6e5d);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.product-title a:hover,
+.product-title a:focus-visible,
+.product-card__link:hover,
+.product-card__link:focus-visible {
+  text-decoration: underline;
+}

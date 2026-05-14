@@ -1,0 +1,210 @@
+<div class="account-container" *ngIf="user">
+
+  <!-- Payment Success Banner -->
+  <div *ngIf="paymentSuccessMessage" class="payment-success-banner" style="background:#d4edda;color:#155724;border:1px solid #c3e6cb;border-radius:8px;padding:15px 20px;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
+    <i class="fas fa-check-circle" style="font-size:1.4rem;"></i>
+    <span>{{ paymentSuccessMessage }}</span>
+    <button (click)="paymentSuccessMessage=null" style="margin-left:auto;background:none;border:none;font-size:1.2rem;cursor:pointer;color:#155724;">&times;</button>
+  </div>
+
+  <!-- Account Header -->
+  <div class="account-header">
+    <div class="user-info">
+      <div class="user-avatar" *ngIf="!user.photoURL">
+        {{ getInitials(user) }}
+      </div>
+      <img *ngIf="user.photoURL" [src]="user.photoURL" [alt]="user.displayName" class="user-avatar-img" />
+      <div class="user-details">
+        <h1>{{ 'AUTH.WELCOME' | translate }}, {{ user.firstName }}!</h1>
+        <p class="user-email">{{ user.email }}</p>
+        <p class="user-meta">
+          <i class="fas fa-calendar-alt"></i>
+          {{ 'AUTH.MEMBER_SINCE' | translate }} {{ formatDate(user.createdAt) }}
+        </p>
+      </div>
+    </div>
+    <button class="btn-signout" (click)="onSignOut()">
+      <i class="fas fa-sign-out-alt"></i>
+      {{ 'AUTH.SIGN_OUT' | translate }}
+    </button>
+  </div>
+
+  <!-- Account Stats -->
+  <div class="account-stats">
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-shopping-bag"></i>
+      </div>
+      <div class="stat-info">
+        <div class="stat-value">{{ orders.length }}</div>
+        <div class="stat-label">{{ 'ACCOUNT.TOTAL_ORDERS' | translate }}</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="stat-info">
+        <div class="stat-value">{{ getCompletedOrdersCount() }}</div>
+        <div class="stat-label">{{ 'ACCOUNT.COMPLETED_ORDERS' | translate }}</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-euro-sign"></i>
+      </div>
+      <div class="stat-info">
+        <div class="stat-value">{{ formatPrice(getTotalSpent()) }}</div>
+        <div class="stat-label">{{ 'ACCOUNT.TOTAL_SPENT' | translate }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="tab-navigation">
+    <button
+      class="tab-button"
+      [class.active]="activeTab === 'orders'"
+      (click)="switchTab('orders')"
+    >
+      <i class="fas fa-box"></i>
+      {{ 'ACCOUNT.MY_ORDERS' | translate }}
+    </button>
+    <button
+      class="tab-button"
+      [class.active]="activeTab === 'profile'"
+      (click)="switchTab('profile')"
+    >
+      <i class="fas fa-user"></i>
+      {{ 'ACCOUNT.MY_PROFILE' | translate }}
+    </button>
+  </div>
+
+  <!-- Orders Tab -->
+  <div class="tab-content" *ngIf="activeTab === 'orders'">
+    <div class="orders-header">
+      <h2>{{ 'ACCOUNT.ORDER_HISTORY' | translate }}</h2>
+    </div>
+
+    <div class="loading-spinner" *ngIf="isLoading">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>{{ 'ACCOUNT.LOADING_ORDERS' | translate }}</p>
+    </div>
+
+    <div class="empty-state" *ngIf="!isLoading && orders.length === 0">
+      <i class="fas fa-inbox"></i>
+      <h3>{{ 'ACCOUNT.NO_ORDERS' | translate }}</h3>
+      <p>{{ 'ACCOUNT.NO_ORDERS_TEXT' | translate }}</p>
+      <a routerLink="/products" class="btn btn-primary">
+        {{ 'ACCOUNT.START_SHOPPING' | translate }}
+      </a>
+    </div>
+
+    <div class="orders-list" *ngIf="!isLoading && orders.length > 0">
+      <div class="order-card" *ngFor="let order of orders">
+        <div class="order-header">
+          <div class="order-id">
+            <span class="label">{{ 'ACCOUNT.ORDER_NUMBER' | translate }}:</span>
+            <strong>{{ order.id }}</strong>
+          </div>
+          <div class="order-status" [ngClass]="getStatusClass(order.status)">
+            <i class="fas" [ngClass]="getStatusIcon(order.status)"></i>
+            {{ 'ORDER_STATUS.' + order.status.toUpperCase() | translate }}
+          </div>
+        </div>
+
+        <div class="order-info">
+          <div class="info-item">
+            <i class="fas fa-calendar"></i>
+            <span>{{ formatDate(order.createdAt) }}</span>
+          </div>
+          <div class="info-item">
+            <i class="fas fa-shopping-bag"></i>
+            <span>{{ order.items?.length || 0 }} {{ (order.items?.length || 0) > 1 ? ('ACCOUNT.ITEMS' | translate) : ('ACCOUNT.ITEM' | translate) }}</span>
+          </div>
+          <div class="info-item">
+            <i class="fas fa-euro-sign"></i>
+            <strong>{{ formatPrice(order.total) }}</strong>
+          </div>
+        </div>
+
+        <div class="order-items">
+          <div class="order-item" *ngFor="let item of (order.items || [])">
+            <img [src]="item.product?.media?.[0]?.url || ''" [alt]="item.productTitle" class="item-image" />
+            <div class="item-details">
+              <h4>{{ item.productTitle }}</h4>
+              <p class="item-price">{{ formatPrice(item.unitPrice) }} × {{ item.quantity }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="order-footer" *ngIf="order.status === 'shipped' || order.status === 'delivered'">
+          <div class="tracking-info" *ngIf="order.trackingNumber">
+            <i class="fas fa-truck"></i>
+            <span>{{ 'ACCOUNT.TRACKING' | translate }}: <strong>{{ order.trackingNumber }}</strong></span>
+          </div>
+          <div class="delivery-date" *ngIf="order.estimatedDelivery && order.status === 'shipped'">
+            <i class="far fa-clock"></i>
+            <span>{{ 'ACCOUNT.ESTIMATED_DELIVERY' | translate }}: {{ formatDate(order.estimatedDelivery) }}</span>
+          </div>
+        </div>
+
+        <div class="order-actions">
+          <button class="btn-link" (click)="loadOrders()">
+            <i class="fas fa-redo"></i>
+            {{ 'ACCOUNT.REFRESH' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Tab -->
+  <div class="tab-content" *ngIf="activeTab === 'profile'">
+    <div class="profile-section">
+      <h2>{{ 'ACCOUNT.PROFILE_INFO' | translate }}</h2>
+      
+      <div class="profile-info">
+        <div class="info-row">
+          <span class="info-label">{{ 'AUTH.FIRST_NAME' | translate }}:</span>
+          <span class="info-value">{{ user.firstName }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">{{ 'AUTH.LAST_NAME' | translate }}:</span>
+          <span class="info-value">{{ user.lastName }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">{{ 'AUTH.EMAIL' | translate }}:</span>
+          <span class="info-value">{{ user.email }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">{{ 'ACCOUNT.AUTH_PROVIDER' | translate }}:</span>
+          <span class="info-value">
+            <i *ngIf="user.authProvider === 'google'" class="fab fa-google"></i>
+            <i *ngIf="user.authProvider === 'email'" class="fas fa-envelope"></i>
+            {{ user.authProvider === 'google' ? 'Google' : 'Email' }}
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">{{ 'ACCOUNT.LAST_LOGIN' | translate }}:</span>
+          <span class="info-value">{{ formatDate(user.lastLogin) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Logout Confirmation Dialog -->
+<app-confirmation-dialog
+  [isOpen]="showLogoutDialog"
+  [titleKey]="'DIALOG.LOGOUT_TITLE'"
+  [messageKey]="'DIALOG.LOGOUT_MESSAGE'"
+  [confirmTextKey]="'DIALOG.LOGOUT_CONFIRM'"
+  [cancelTextKey]="'DIALOG.CANCEL'"
+  [iconClass]="'fa-sign-out-alt'"
+  [iconColor]="'#e74c3c'"
+  (confirmed)="confirmLogout()"
+  (cancelled)="cancelLogout()"
+></app-confirmation-dialog>

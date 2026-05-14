@@ -1,0 +1,101 @@
+<section class="cart-page">
+  <h1>{{ 'CART.TITLE' | translate }}</h1>
+
+  <div class="cart-empty" *ngIf="cartService.items.length === 0">
+    <p>{{ 'CART.EMPTY' | translate }}</p>
+    <a routerLink="/products" class="btn-primary">{{ 'CART.CONTINUE_SHOPPING' | translate }}</a>
+  </div>
+
+  <div class="cart-content" *ngIf="cartService.items.length > 0">
+    <div class="cart-items">
+      <div class="cart-item" *ngFor="let item of cartService.items">
+        <a class="item-image" [routerLink]="['/products', item.productId]">
+          <img *ngIf="item.image" [src]="item.image" [alt]="item.title" />
+        </a>
+        <div class="item-details">
+          <h3><a [routerLink]="['/products', item.productId]" class="item-title-link">{{ item.title }}</a></h3>
+          <p class="item-price">€{{ item.price }}</p>
+        </div>
+        <div class="item-quantity">
+          <button class="qty-btn" (click)="decrementQuantity(item.productId!)">-</button>
+          <span class="qty">{{ item.quantity }}</span>
+          <button class="qty-btn" 
+                  (click)="incrementQuantity(item.productId!)" 
+                  [disabled]="item.stockQuantity !== undefined && item.quantity >= item.stockQuantity"
+                  [title]="(item.stockQuantity !== undefined && item.quantity >= item.stockQuantity) ? ('CART.MAX_STOCK' | translate) : ''">+</button>
+        </div>
+        <div class="item-total">
+          €{{ item.price * item.quantity }}
+        </div>
+        <button class="remove-btn" (click)="removeItem(item.productId!)">&times;</button>
+      </div>
+    </div>
+
+    <div class="cart-summary">
+      <div class="summary-row">
+        <span>{{ 'CART.SUBTOTAL' | translate }}</span>
+        <span>€{{ cartService.getTotal() | number:'1.2-2' }}</span>
+      </div>
+      
+      <div class="summary-row shipping-carrier-info">
+        <div class="carrier-details">
+          <span>{{ 'CART.SHIPPING' | translate }}</span>
+          <div class="carrier-badge">
+            <!-- Colissimo Icon -->
+            <img src="assets/colissimoLogo.jpg" alt="Colissimo" class="carrier-icon" />
+          </div>
+        </div>
+        <span>{{ cartService.getShippingCost() === 0 ? 'Free' : ('€' + (cartService.getShippingCost() | number:'1.2-2')) }}</span>
+      </div>
+
+      <div class="summary-row total">
+        <span>{{ 'CART.TOTAL' | translate }}</span>
+        <span>€{{ cartService.getFinalTotal() | number:'1.2-2' }}</span>
+      </div>
+
+      <div class="payment-method-selector" style="margin-top: 15px; margin-bottom: 15px;">
+        <h4>Select Payment Method</h4>
+        <div style="display: flex; gap: 15px; margin-top: 10px;">
+          <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+            <input type="radio" name="paymentMethod" value="stripe" [(ngModel)]="paymentMethod"> 
+            <img src="assets/stripe-logo.png" alt="Stripe" style="height: 24px; object-fit: contain;">
+          </label>
+          <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+            <input type="radio" name="paymentMethod" value="paypal" [(ngModel)]="paymentMethod"> 
+            <img src="assets/paypal-logo.png" alt="PayPal" style="height: 24px; object-fit: contain;">
+          </label>
+        </div>
+      </div>
+
+      <button class="checkout-btn" (click)="checkout()" [disabled]="isCheckingOut" *ngIf="!showPaymentForm && !showPayPalButtons">
+        {{ isCheckingOut ? ('CART.PROCESSING' | translate) : ('CART.CHECKOUT' | translate) }}
+      </button>
+
+      <div class="stripe-payment-form" *ngIf="showPaymentForm" style="margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+          <h4 style="margin: 0;">Complete Payment</h4>
+          <button (click)="closePaymentModal()" style="background: none; border: none; font-size: 20px; cursor: pointer;">&times;</button>
+        </div>
+        <div #paymentElement style="margin-bottom: 15px;"></div>
+        <div *ngIf="paymentError" class="payment-error" style="color: red; margin-bottom: 10px;">{{ paymentError }}</div>
+        <button class="checkout-btn" (click)="confirmStripePayment()" [disabled]="isCheckingOut">
+          {{ isCheckingOut ? 'Processing Payment...' : 'Pay Now' }}
+        </button>
+      </div>
+
+      <div class="paypal-payment-form" *ngIf="showPayPalButtons" style="margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+          <h4 style="margin: 0;">Complete Payment with PayPal</h4>
+          <button (click)="closePaymentModal()" style="background: none; border: none; font-size: 20px; cursor: pointer;">&times;</button>
+        </div>
+        <div *ngIf="paymentError" class="payment-error" style="color: red; margin-bottom: 10px;">{{ paymentError }}</div>
+        <div #paypalButtonContainer style="min-height: 150px;"></div>
+        <div *ngIf="isCheckingOut" style="text-align: center; margin-top: 10px;">Processing payment...</div>
+      </div>
+
+      <div class="shipping-note" *ngIf="cartService.getTotal() < 200">
+        {{ 'CART.FREE_SHIPPING_THRESHOLD' | translate: { amount: 200 - cartService.getTotal() } }}
+      </div>
+    </div>
+  </div>
+</section>

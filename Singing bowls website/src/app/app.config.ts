@@ -1,0 +1,71 @@
+import { ApplicationConfig, provideZoneChangeDetection, APP_INITIALIZER } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient, withFetch, withInterceptorsFromDi, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+import { AuthInterceptor } from './interceptors/auth.interceptor';
+import { AuthService } from './services/auth.service';
+import { 
+  SocialAuthServiceConfig, 
+  GoogleLoginProvider, 
+  SocialAuthService,
+  SOCIAL_AUTH_CONFIG 
+} from '@abacritt/angularx-social-login';
+import { environment } from '../environments/environment';
+
+import { routes } from './app.routes';
+
+// Initialize auth service before app starts
+export function initializeAuth(authService: AuthService) {
+  return (): Promise<void> => {
+    return authService.initializeAuthState();
+  };
+}
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideZoneChangeDetection({ eventCoalescing: true }),
+    provideRouter(routes),
+    provideHttpClient(withFetch(), withInterceptorsFromDi()),
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: AuthInterceptor,
+      multi: true
+    },
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initializeAuth,
+      deps: [AuthService],
+      multi: true
+    },
+    {
+      provide: SOCIAL_AUTH_CONFIG,
+      useValue: {
+        autoLogin: false,
+        providers: [
+          {
+            id: GoogleLoginProvider.PROVIDER_ID,
+            provider: new GoogleLoginProvider(
+              environment.googleClientId,
+              {
+                oneTapEnabled: false,
+                scopes: 'profile email'
+              }
+            )
+          }
+        ],
+        onError: (err) => {
+          console.error('Social auth error:', err);
+        }
+      } as SocialAuthServiceConfig,
+    },
+    SocialAuthService,
+    provideTranslateService({
+      loader: provideTranslateHttpLoader({
+        prefix: './assets/i18n/',
+        suffix: '.json'
+      }),
+      defaultLanguage: 'en'
+    })
+  ]
+};

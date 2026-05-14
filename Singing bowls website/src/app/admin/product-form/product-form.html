@@ -1,0 +1,217 @@
+<div class="product-form-page">
+  <div class="form-header">
+    <a routerLink="/admin/products" class="back-link">
+      <i class="fas fa-arrow-left"></i> Back to Products
+    </a>
+    <h1>{{ isEdit ? 'Edit Product' : 'Add New Product' }}</h1>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="loading">
+    <i class="fas fa-spinner fa-spin"></i> Loading product...
+  </div>
+
+  <!-- Messages -->
+  <div class="alert error" *ngIf="error">
+    <i class="fas fa-exclamation-circle"></i> {{ error }}
+    <button class="alert-close" (click)="error = ''"><i class="fas fa-times"></i></button>
+  </div>
+
+  <div class="alert success" *ngIf="successMessage">
+    <i class="fas fa-check-circle"></i> {{ successMessage }}
+  </div>
+
+  <!-- Form -->
+  <form *ngIf="!loading" (ngSubmit)="onSubmit()" class="product-form">
+
+    <!-- ─── Basic Info ─────────────────────────────────── -->
+    <section class="form-section">
+      <h2>Basic Information</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="sku">SKU *</label>
+          <input id="sku" type="text" [(ngModel)]="sku" name="sku" placeholder="e.g. AUM-BOWL-001" required />
+        </div>
+
+        <div class="form-group">
+          <label for="slug">
+            Slug *
+            <button type="button" class="inline-btn" (click)="generateSlug()" title="Generate from title">
+              <i class="fas fa-magic"></i>
+            </button>
+          </label>
+          <input id="slug" type="text" [(ngModel)]="slug" name="slug" placeholder="e.g. singing-bowl-large" required />
+        </div>
+
+        <div class="form-group">
+          <label for="category">Category *</label>
+          <select id="category" [(ngModel)]="categorySlug" name="categorySlug" (ngModelChange)="onCategoryChange()" required>
+            <option value="">Select category</option>
+            <option *ngFor="let cat of categories" [value]="cat">{{ formatCategoryLabel(cat) }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="type">Type *</label>
+          <select id="type" [(ngModel)]="typeSlug" name="typeSlug" required [disabled]="!categorySlug">
+            <option value="">Select type</option>
+            <option *ngFor="let t of availableTypes" [value]="t">{{ formatTypeLabel(t) }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="chakra">Chakra</label>
+          <select id="chakra" [(ngModel)]="chakra" name="chakra">
+            <option *ngFor="let c of chakras" [value]="c.value">{{ c.label }}</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Pricing & Stock ────────────────────────────── -->
+    <section class="form-section">
+      <h2>Pricing & Inventory</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="price">Price (€) *</label>
+          <input id="price" type="number" [(ngModel)]="price" name="price" step="0.01" min="0" placeholder="0.00" required />
+        </div>
+
+        <div class="form-group">
+          <label for="originalPrice">Original Price (€)</label>
+          <input id="originalPrice" type="number" [(ngModel)]="originalPrice" name="originalPrice" step="0.01" min="0" placeholder="Leave empty if no discount" />
+        </div>
+
+        <div class="form-group">
+          <label for="stock">Stock Quantity *</label>
+          <input id="stock" type="number" [(ngModel)]="stockQuantity" name="stockQuantity" min="0" placeholder="0" required />
+        </div>
+
+        <div class="form-group">
+          <label for="weight">Weight (kg)</label>
+          <input id="weight" type="number" [(ngModel)]="weightKg" name="weightKg" step="0.01" min="0" placeholder="e.g. 1.5" />
+        </div>
+
+        <div class="form-group">
+          <label for="diameter">Diameter (cm)</label>
+          <input id="diameter" type="number" [(ngModel)]="diameterCm" name="diameterCm" min="0" placeholder="e.g. 20" />
+        </div>
+      </div>
+
+      <div class="form-row-toggles">
+        <label class="toggle-label">
+          <input type="checkbox" [(ngModel)]="featured" name="featured" />
+          <span class="toggle-text"><i class="fas fa-star"></i> Featured Product</span>
+        </label>
+        <label class="toggle-label">
+          <input type="checkbox" [(ngModel)]="isActive" name="isActive" />
+          <span class="toggle-text"><i class="fas fa-check-circle"></i> Active (visible in store)</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- ─── Translations ───────────────────────────────── -->
+    <section class="form-section">
+      <div class="section-header">
+        <h2>Translations</h2>
+        <button type="button" class="btn-small" (click)="addTranslation()" *ngIf="translations.length < languages.length">
+          <i class="fas fa-plus"></i> Add Language
+        </button>
+      </div>
+
+      <div class="translation-card" *ngFor="let t of translations; let i = index">
+        <div class="translation-header">
+          <div class="form-group inline">
+            <label>Language</label>
+            <select [(ngModel)]="t.language" [name]="'lang_' + i">
+              <option *ngFor="let lang of languages" [value]="lang.code">{{ lang.label }}</option>
+            </select>
+          </div>
+          <button type="button" class="btn-remove" (click)="removeTranslation(i)" *ngIf="translations.length > 1" title="Remove translation">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label>Title *</label>
+          <input type="text" [(ngModel)]="t.title" [name]="'title_' + i" placeholder="Product title" />
+        </div>
+
+        <div class="form-group">
+          <label>Short Description</label>
+          <input type="text" [(ngModel)]="t.shortDescription" [name]="'shortDesc_' + i" placeholder="Brief product summary" />
+        </div>
+
+        <div class="form-group">
+          <label>Full Description</label>
+          <textarea [(ngModel)]="t.description" [name]="'desc_' + i" rows="4" placeholder="Detailed product description..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Media ──────────────────────────────────────── -->
+    <section class="form-section">
+      <div class="section-header">
+        <h2>Media</h2>
+        <button type="button" class="btn-small" (click)="addMedia()">
+          <i class="fas fa-plus"></i> Add Media
+        </button>
+      </div>
+
+      <div class="empty-hint" *ngIf="mediaEntries.length === 0">
+        <i class="fas fa-image"></i>
+        <p>No media added yet. Click "Add Media" to add images, audio, or video.</p>
+      </div>
+
+      <div class="media-list">
+        <div class="media-card" *ngFor="let m of mediaEntries; let i = index">
+          <div class="media-preview">
+            <img *ngIf="m.mediaType === 'image' && m.url" [src]="m.url" alt="Preview" (error)="$any($event.target).style.display='none'" />
+            <div *ngIf="m.mediaType === 'audio'" class="media-type-icon"><i class="fas fa-music"></i></div>
+            <div *ngIf="m.mediaType === 'video'" class="media-type-icon"><i class="fas fa-video"></i></div>
+            <div *ngIf="m.mediaType === 'image' && !m.url" class="media-type-icon"><i class="fas fa-image"></i></div>
+          </div>
+
+          <div class="media-fields">
+            <div class="media-row">
+              <div class="form-group compact">
+                <label>Type</label>
+                <select [(ngModel)]="m.mediaType" [name]="'mediaType_' + i">
+                  <option value="image">Image</option>
+                  <option value="audio">Audio</option>
+                  <option value="video">Video</option>
+                </select>
+              </div>
+              <div class="media-actions">
+                <button type="button" class="btn-primary-media" [class.active]="m.isPrimary"
+                  (click)="setPrimaryMedia(i)" *ngIf="m.mediaType === 'image'" title="Set as primary image">
+                  <i class="fas fa-star"></i>
+                </button>
+                <button type="button" class="btn-remove-media" (click)="removeMedia(i)" title="Remove">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+            <div class="form-group compact">
+              <label>URL</label>
+              <input type="text" [(ngModel)]="m.url" [name]="'mediaUrl_' + i" placeholder="https://..." />
+            </div>
+            <div class="form-group compact" *ngIf="m.mediaType === 'image'">
+              <label>Alt Text</label>
+              <input type="text" [(ngModel)]="m.altText" [name]="'mediaAlt_' + i" placeholder="Image description" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Submit ─────────────────────────────────────── -->
+    <div class="form-actions">
+      <a routerLink="/admin/products" class="btn-cancel">Cancel</a>
+      <button type="submit" class="btn-save" [disabled]="saving">
+        <i class="fas fa-spinner fa-spin" *ngIf="saving"></i>
+        {{ saving ? 'Saving...' : (isEdit ? 'Update Product' : 'Create Product') }}
+      </button>
+    </div>
+  </form>
+</div>

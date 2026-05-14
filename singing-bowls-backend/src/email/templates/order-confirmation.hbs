@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Order Confirmation</title>
+</head>
+<body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+    <h1 style="color: #8B4513;">Thank you for your order!</h1>
+    <p>Hello {{firstName}},</p>
+    <p>Your order has been confirmed and is being processed.</p>
+    
+    <div style="background-color: #f5f5f5; padding: 15px; margin: 20px 0; border-radius: 5px;">
+        <h2 style="margin-top: 0;">Order Details</h2>
+        <p><strong>Order Number:</strong> {{orderNumber}}</p>
+        <p><strong>Order Date:</strong> {{order.createdAt}}</p>
+        <p><strong>Total:</strong> €{{order.total}}</p>
+    </div>
+
+    <h3>Items Ordered:</h3>
+    {{#each order.items}}
+    <div style="border-bottom: 1px solid #ddd; padding: 10px 0;">
+        <p><strong>{{this.productTitle}}</strong></p>
+        <p>Quantity: {{this.quantity}} × €{{this.unitPrice}}</p>
+    </div>
+    {{/each}}
+
+    <div style="text-align: right; margin-top: 20px;">
+        <p><strong>Subtotal:</strong> €{{order.subtotal}}</p>
+        <p><strong>Shipping:</strong> €{{order.shippingCost}}</p>
+        <p style="font-size: 18px;"><strong>Total:</strong> €{{order.total}}</p>
+    </div>
+
+    <div style="background-color: #f0f8ff; padding: 15px; margin: 20px 0; border-radius: 5px;">
+        <h3 style="margin-top: 0;">Shipping Address</h3>
+        <p>{{order.shippingFullName}}<br>
+        {{order.shippingAddressLine1}}<br>
+        {{#if order.shippingAddressLine2}}{{order.shippingAddressLine2}}<br>{{/if}}
+        {{order.shippingCity}}, {{order.shippingPostalCode}}<br>
+        {{order.shippingCountry}}</p>
+    </div>
+
+    <div style="text-align: center; margin: 30px 0;">
+        <a href="{{frontendUrl}}/orders/{{order.id}}" style="background-color: #8B4513; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">
+            Track Your Order
+        </a>
+    </div>
+
+    <hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;">
+    <p style="color: #999; font-size: 12px;">
+        Thank you for shopping with AUMSHOP!<br>
+        For questions, contact us at support@aumshop.com
+    </p>
+</body>
+</html>

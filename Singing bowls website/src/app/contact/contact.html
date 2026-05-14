@@ -1,0 +1,22 @@
+<section class="contact-wrapper">
+  <h1>{{ 'NAV.CONTACT' | translate }}</h1>
+  <p>Email: <a href="mailto:contact@aumvibrations.com">contact&#64;aumvibrations.com</a> • Tel: <a href="tel:+33123456789">+33 1 23 45 67 89</a></p>
+  
+  <div class="alert alert-success" *ngIf="successMessage">
+    <i class="fas fa-check-circle"></i> {{ successMessage }}
+  </div>
+  
+  <div class="alert alert-error" *ngIf="errorMessage">
+    <i class="fas fa-exclamation-circle"></i> {{ errorMessage }}
+  </div>
+  
+  <form class="contact-form" (ngSubmit)="onSubmit()" #contactForm="ngForm">
+    <input type="text" name="name" [(ngModel)]="form.name" placeholder="Nom / Name" required>
+    <input type="email" name="email" [(ngModel)]="form.email" placeholder="Email" required>
+    <textarea name="message" [(ngModel)]="form.message" rows="4" placeholder="Message" required></textarea>
+    <button type="submit" [disabled]="isSubmitting || contactForm.invalid">
+      <span *ngIf="!isSubmitting">{{ 'CONTACT.SEND' | translate }}</span>
+      <span *ngIf="isSubmitting"><i class="fas fa-spinner fa-spin"></i> {{ 'CONTACT.SENDING' | translate }}</span>
+    </button>
+  </form>
+</section>

@@ -1,0 +1,217 @@
+<section class="product-page">
+  <nav class="breadcrumbs" aria-label="{{ 'PRODUCTS.BREADCRUMB_ARIA' | translate }}">
+    <ng-container *ngFor="let crumb of breadcrumbs; let last = last">
+      <a *ngIf="!crumb.isCurrent" [routerLink]="crumb.link" [queryParams]="crumb.queryParams">
+        {{ crumb.labelKey ? (crumb.labelKey | translate) : crumb.label }}
+      </a>
+      <span *ngIf="crumb.isCurrent">{{ crumb.label }}</span>
+      <span class="separator" *ngIf="!last">/</span>
+    </ng-container>
+  </nav>
+
+  <header class="search-toolbar">
+    <div class="search-field">
+      <label class="visually-hidden" for="search">{{ 'PRODUCTS.SEARCH' | translate }}</label>
+      <input id="search" type="search" [(ngModel)]="query" (input)="onSearchChange()" [placeholder]="'PRODUCTS.SEARCH' | translate" />
+    </div>
+    <div class="sort-field">
+      <label class="visually-hidden" for="sort">{{ 'PRODUCTS.SORT_BY' | translate }}</label>
+      <select id="sort" [(ngModel)]="selectedSortIndex" (change)="onSortChange()">
+        <option *ngFor="let opt of sortOptions; let i = index" [ngValue]="i">{{ opt.labelKey | translate }}</option>
+      </select>
+    </div>
+    <button type="button" class="filter-toggle" (click)="toggleFilterPanel()" [attr.aria-expanded]="showFilters">
+      <i class="fa fa-sliders" aria-hidden="true"></i>
+      <span>{{ 'PRODUCTS.FILTERS' | translate }}</span>
+    </button>
+    <div class="search-meta" *ngIf="totalProducts > 0">
+      {{ 'PRODUCTS.RESULT_COUNT' | translate: { count: totalProducts } }}
+    </div>
+  </header>
+
+  <div class="page-body">
+    <aside class="filters" [class.filters-open]="showFilters" aria-label="{{ 'PRODUCTS.FILTERS' | translate }}">
+      <div class="filters-header">
+        <h3>{{ 'PRODUCTS.ADVANCED_FILTERS' | translate }}</h3>
+        <button type="button" class="close-filters" (click)="toggleFilterPanel()" aria-label="{{ 'PRODUCTS.CLOSE' | translate }}">
+          <i class="fa fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="filter-block">
+        <label for="filter-chakra">{{ 'PRODUCTS.CHAKRA' | translate }}</label>
+        <select id="filter-chakra" [(ngModel)]="filters.chakra" (change)="onImmediateFilterChange()">
+          <option value="">—</option>
+          <option *ngFor="let c of chakras" [value]="c.value">{{ c.label | translate }}</option>
+        </select>
+      </div>
+
+      <!-- Price Range Slider -->
+      <div class="filter-block slider-block">
+        <label>{{ 'PRODUCTS.PRICE' | translate }}</label>
+        <div class="range-values">
+          <span>{{ formatPrice(filters.minPrice) }}</span>
+          <span>{{ formatPrice(filters.maxPrice) }}</span>
+        </div>
+        <div class="dual-range">
+          <input type="range"
+                 class="range-min"
+                 [min]="filterRanges.price.min"
+                 [max]="filterRanges.price.max"
+                 [step]="1"
+                 [(ngModel)]="filters.minPrice"
+                 (input)="onFilterChange()"
+                 aria-label="Min price" />
+          <input type="range"
+                 class="range-max"
+                 [min]="filterRanges.price.min"
+                 [max]="filterRanges.price.max"
+                 [step]="1"
+                 [(ngModel)]="filters.maxPrice"
+                 (input)="onFilterChange()"
+                 aria-label="Max price" />
+        </div>
+      </div>
+
+      <!-- Weight Range Slider -->
+      <div class="filter-block slider-block">
+        <label>{{ 'PRODUCTS.WEIGHT' | translate }}</label>
+        <div class="range-values">
+          <span>{{ formatWeight(filters.minWeight) }}</span>
+          <span>{{ formatWeight(filters.maxWeight) }}</span>
+        </div>
+        <div class="dual-range">
+          <input type="range"
+                 class="range-min"
+                 [min]="filterRanges.weight.min"
+                 [max]="filterRanges.weight.max"
+                 [step]="10"
+                 [(ngModel)]="filters.minWeight"
+                 (input)="onFilterChange()"
+                 aria-label="Min weight" />
+          <input type="range"
+                 class="range-max"
+                 [min]="filterRanges.weight.min"
+                 [max]="filterRanges.weight.max"
+                 [step]="10"
+                 [(ngModel)]="filters.maxWeight"
+                 (input)="onFilterChange()"
+                 aria-label="Max weight" />
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button type="button" class="reset" (click)="reset()">{{ 'PRODUCTS.RESET' | translate }}</button>
+        <button type="button" class="apply" (click)="toggleFilterPanel()">{{ 'PRODUCTS.CLOSE' | translate }}</button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <!-- Loading skeleton -->
+      <div class="loading-skeleton" *ngIf="loading">
+        <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6,7,8]"></div>
+      </div>
+
+      <section class="product-hero" *ngIf="selectedProduct as product">
+        <div class="product-hero__media">
+          <div class="product-hero__main" [class.product-hero__main--empty]="product.gallery.length === 0">
+            <img *ngIf="product.gallery.length > 0" [src]="product.gallery[selectedImageIndex]" [alt]="product.title" loading="lazy" />
+            <div *ngIf="product.gallery.length === 0" class="product-hero__fallback" [style.background]="product.bg"></div>
+          </div>
+          <div class="product-hero__thumbs" *ngIf="product.gallery.length > 1">
+            <button type="button"
+                    *ngFor="let media of product.gallery; let i = index"
+                    (click)="changeSelectedImage(i)"
+                    [class.active]="selectedImageIndex === i"
+                    [attr.aria-label]="('PRODUCTS.THUMBNAIL' | translate) + ' ' + (i + 1)">
+              <img [src]="media" [alt]="product.title + ' thumbnail ' + (i + 1)" loading="lazy" />
+            </button>
+          </div>
+        </div>
+        <div class="product-hero__details">
+          <p class="product-hero__category">{{ product.typeLabel | translate }}</p>
+          <h1>{{ product.title }}</h1>
+          <p class="product-hero__sku">{{ 'PRODUCTS.SKU' | translate }} {{ product.sku }}</p>
+          <div class="product-hero__meta">
+            <span>{{ product.weight }} kg</span>
+            <span>{{ product.chakraLabel | translate }}</span>
+          </div>
+          <p class="product-hero__description">{{ product.descriptionKey | translate }}</p>
+
+          <ul class="product-hero__highlights">
+            <li *ngFor="let highlight of product.highlightsKeys">{{ highlight | translate }}</li>
+          </ul>
+
+          <div class="product-hero__price">
+            <span class="price">€{{ product.price }}</span>
+            <span class="stock" [class.low-stock]="product.stockQuantity > 0 && product.stockQuantity <= 3" [class.out]="product.stockQuantity === 0">
+              {{ product.stockQuantity > 0 ? ('PRODUCTS.IN_STOCK' | translate: { count: product.stockQuantity }) : ('PRODUCTS.OUT_OF_STOCK' | translate) }}
+            </span>
+          </div>
+
+          <div class="product-hero__actions">
+            <ng-container *ngIf="product.quantity > 0; else primaryCta">
+              <div class="quantity-controls">
+                <button class="qty-btn" type="button" (click)="decrementQuantity(product)">−</button>
+                <input class="qty-input" type="number" min="0" [value]="product.quantity" (input)="updateQuantity(product, +$any($event.target).value)" aria-label="{{ 'PRODUCTS.QUANTITY' | translate }}" />
+                <button class="qty-btn" type="button" (click)="incrementQuantity(product)" [disabled]="product.quantity >= product.stockQuantity">+</button>
+              </div>
+            </ng-container>
+            <ng-template #primaryCta>
+              <button class="add" type="button" (click)="addToCart(product)" [disabled]="product.stockQuantity === 0">
+                {{ product.stockQuantity === 0 ? ('PRODUCTS.OUT_OF_STOCK' | translate) : ('PRODUCTS.ADD_TO_CART' | translate) }}
+              </button>
+            </ng-template>
+          </div>
+
+          <div class="product-hero__includes" *ngIf="product.includesKeys.length > 0">
+            <h3>{{ 'PRODUCTS.INCLUDES_TITLE' | translate }}</h3>
+            <ul>
+              <li *ngFor="let inc of product.includesKeys">{{ inc | translate }}</li>
+            </ul>
+          </div>
+
+          <div class="product-hero__audio" *ngIf="product.audio && product.audio.length > 0">
+            <h3>{{ 'PRODUCTS.AUDIO_PREVIEW' | translate }}</h3>
+            <audio controls [src]="product.audio[0]"></audio>
+          </div>
+
+          <p class="product-hero__shipping">{{ 'PRODUCTS.SHIPPING_NOTE' | translate }}</p>
+        </div>
+      </section>
+
+      <section class="catalog" *ngIf="!loading">
+        <header class="catalog-header">
+          <div>
+            <h2>{{ 'PRODUCTS.SECTION_BROWSE' | translate }}</h2>
+            <p>{{ 'PRODUCTS.BROWSE_SUBTITLE' | translate }}</p>
+          </div>
+        </header>
+
+        <div class="grid">
+          <app-product-card
+            *ngFor="let p of visible; trackBy: trackByProduct"
+            [product]="p"
+            [active]="selectedProduct?.id === p.id"
+            (add)="addToCart($event)"
+            (increment)="incrementQuantity($event)"
+            (decrement)="decrementQuantity($event)"
+            (quantityChange)="updateQuantity(p, $event)">
+          </app-product-card>
+        </div>
+
+        <p class="empty" *ngIf="visible.length === 0 && !loading">{{ 'PRODUCTS.NO_RESULTS' | translate }}</p>
+
+        <!-- Load More / Pagination -->
+        <div class="pagination-controls" *ngIf="hasMore">
+          <button type="button" class="load-more-btn" (click)="loadMore()" [disabled]="loadingMore">
+            <span *ngIf="!loadingMore">{{ 'PRODUCTS.LOAD_MORE' | translate }}</span>
+            <span *ngIf="loadingMore" class="loading-spinner"></span>
+          </button>
+          <p class="pagination-info">
+            {{ 'PRODUCTS.SHOWING_COUNT' | translate: { shown: visible.length, total: totalProducts } }}
+          </p>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>

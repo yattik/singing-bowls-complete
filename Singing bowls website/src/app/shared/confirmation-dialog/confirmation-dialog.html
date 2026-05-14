@@ -1,0 +1,26 @@
+<div class="dialog-overlay" *ngIf="isOpen" (click)="onBackdropClick($event)">
+  <div class="dialog-container">
+    <div class="dialog-content">
+      <!-- Icon -->
+      <div class="dialog-icon" [style.color]="iconColor">
+        <i class="fas" [ngClass]="iconClass"></i>
+      </div>
+
+      <!-- Title -->
+      <h2 class="dialog-title">{{ titleKey | translate }}</h2>
+
+      <!-- Message -->
+      <p class="dialog-message">{{ messageKey | translate }}</p>
+
+      <!-- Actions -->
+      <div class="dialog-actions">
+        <button class="btn btn-cancel" (click)="onCancel()">
+          {{ cancelTextKey | translate }}
+        </button>
+        <button class="btn btn-confirm" (click)="onConfirm()">
+          {{ confirmTextKey | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

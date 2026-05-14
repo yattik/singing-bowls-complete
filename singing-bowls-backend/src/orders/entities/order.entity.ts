@@ -1,0 +1,133 @@
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  OneToMany,
+  OneToOne,
+  JoinColumn,
+} from 'typeorm';
+import { User } from '../../users/entities/user.entity';
+import { OrderItem } from './order-item.entity';
+import { Payment } from '../../payments/entities/payment.entity';
+
+@Entity('orders')
+export class Order {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ unique: true, length: 20 })
+  orderNumber: string;
+
+  @Column({ type: 'uuid', nullable: true })
+  userId: string;
+
+  @Column({
+    type: 'enum',
+    enum: [
+      'pending',
+      'paid',
+      'processing',
+      'shipped',
+      'delivered',
+      'cancelled',
+      'refunded',
+      'payment_failed',
+    ],
+    default: 'pending',
+  })
+  status: string;
+
+  // Shipping Address
+  @Column({ length: 200 })
+  shippingFullName: string;
+
+  @Column({ length: 255 })
+  shippingEmail: string;
+
+  @Column({ length: 20, nullable: true })
+  shippingPhone: string;
+
+  @Column({ length: 500 })
+  shippingAddressLine1: string;
+
+  @Column({ length: 500, nullable: true })
+  shippingAddressLine2: string;
+
+  @Column({ length: 100 })
+  shippingCity: string;
+
+  @Column({ length: 100, nullable: true })
+  shippingState: string;
+
+  @Column({ length: 20 })
+  shippingPostalCode: string;
+
+  @Column({ length: 2 })
+  shippingCountry: string;
+
+  // Pricing
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  subtotal: number;
+
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  shippingCost: number;
+
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  tax: number;
+
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  discount: number;
+
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  total: number;
+
+  @Column({ length: 3, default: 'EUR' })
+  currency: string;
+
+  // Tracking
+  @Column({ length: 100, nullable: true })
+  trackingNumber: string;
+
+  @Column({ length: 100, nullable: true })
+  carrier: string;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  shippedAt: Date;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  deliveredAt: Date;
+
+  // Notes
+  @Column({ type: 'text', nullable: true })
+  customerNotes: string;
+
+  @Column({ type: 'text', nullable: true })
+  adminNotes: string;
+
+  // Stock management - tracks if stock was restored after order cancellation/failure
+  // This prevents double-restoring stock if webhooks fire multiple times
+  @Column({ type: 'boolean', default: false })
+  stockRestored: boolean;
+
+  @CreateDateColumn({ type: 'timestamptz' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ type: 'timestamptz' })
+  updatedAt: Date;
+
+  // Relations
+  @ManyToOne(() => User, (user) => user.orders)
+  @JoinColumn({ name: 'userId' })
+  user: User;
+
+  @OneToMany(() => OrderItem, (orderItem) => orderItem.order, {
+    cascade: true,
+  })
+  items: OrderItem[];
+
+  @OneToOne(() => Payment, (payment) => payment.order)
+  payment: Payment;
+}

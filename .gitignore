@@ -6,6 +6,7 @@ dist/
 tmp/
 out-tsc/
 bazel-out/
+*.tsbuildinfo
 
 # Environment files
 .env

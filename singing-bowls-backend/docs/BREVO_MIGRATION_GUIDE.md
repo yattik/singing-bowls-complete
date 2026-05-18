@@ -53,14 +53,14 @@ EMAIL_FROM_NAME=AUMSHOP
 
 ### Test Email Sending:
 1. Start your backend server:
-   ```powershell
+   ```bash
    npm run start:dev
    ```
 
 2. Register a new user (this triggers a verification email):
-   ```powershell
-   curl -X POST http://localhost:3000/api/v1/auth/register `
-     -H "Content-Type: application/json" `
+   ```bash
+   curl -X POST http://localhost:3000/api/v1/auth/register \
+     -H "Content-Type: application/json" \
      -d '{
        "email": "test@example.com",
        "password": "Test1234!",

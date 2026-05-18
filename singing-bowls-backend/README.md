@@ -28,14 +28,14 @@ Before you begin, ensure you have the following installed:
 Download and install Node.js from [nodejs.org](https://nodejs.org/)
 
 Verify installation:
-```powershell
+```bash
 node --version
 npm --version
 ```
 
 ### 2. Install Dependencies
 
-```powershell
+```bash
 npm install
 ```
 
@@ -44,7 +44,11 @@ This will install all packages defined in `package.json`.
 ### 3. Configure Environment Variables
 
 Copy the example environment file:
-```powershell
+```bash
+# macOS/Linux
+cp .env.example .env
+
+# Windows (PowerShell)
 Copy-Item .env.example .env
 ```
 
@@ -60,8 +64,17 @@ CREATE DATABASE singing_bowls_db;
 ### 5. Run the Application
 
 Development mode (with hot reload):
-```powershell
+```bash
 npm run start:dev
+```
+
+Or use the convenience scripts:
+```bash
+# macOS/Linux
+./start-server.sh
+
+# Windows (PowerShell)
+.\start-server.ps1
 ```
 
 The API will be available at:

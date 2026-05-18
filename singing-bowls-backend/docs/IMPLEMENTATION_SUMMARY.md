@@ -355,19 +355,20 @@ singing-bowls-backend/
 
 ## 🚀 How to Run (Quick Start)
 
-```powershell
+```bash
 # 1. Install dependencies
 npm install
 
 # 2. Setup environment
-Copy-Item .env.example .env
+cp .env.example .env   # macOS/Linux
+# Copy-Item .env.example .env   # Windows PowerShell
 # Edit .env with your database credentials
 
 # 3. Start PostgreSQL (Docker)
-docker run --name singing-bowls-postgres `
-  -e POSTGRES_PASSWORD=postgres `
-  -e POSTGRES_DB=singing_bowls_db `
-  -p 5432:5432 `
+docker run --name singing-bowls-postgres \
+  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=singing_bowls_db \
+  -p 5432:5432 \
   -d postgres:15
 
 # 4. Run the application

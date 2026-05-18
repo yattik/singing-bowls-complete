@@ -3,7 +3,7 @@
 ## 📋 Prerequisites Checklist
 
 Before you begin, ensure you have:
-- [ ] Windows 10/11 operating system
+- [ ] Windows 10/11, macOS, or Linux operating system
 - [ ] Administrative privileges
 - [ ] Internet connection
 - [ ] 5GB free disk space
@@ -16,12 +16,12 @@ Before you begin, ensure you have:
 
 1. Visit https://nodejs.org/
 2. Download the **LTS version** (currently 18.x or 20.x)
-3. Run the installer
-4. Choose "Automatically install necessary tools" when prompted
-5. Restart your terminal/PowerShell
+3. Run the installer (on macOS: `brew install node`)
+4. Choose "Automatically install necessary tools" when prompted (Windows)
+5. Restart your terminal
 
 **Verify installation:**
-```powershell
+```bash
 node --version
 npm --version
 ```
@@ -39,31 +39,46 @@ v18.x.x or v20.x.x
 1. Install Docker Desktop: https://www.docker.com/products/docker-desktop/
 2. Start Docker Desktop
 3. Run this command:
-```powershell
-docker run --name singing-bowls-postgres `
-  -e POSTGRES_PASSWORD=postgres `
-  -e POSTGRES_DB=singing_bowls_db `
-  -p 5432:5432 `
+```bash
+docker run --name singing-bowls-postgres \
+  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=singing_bowls_db \
+  -p 5432:5432 \
   -d postgres:15
 ```
 
 #### Option B: Native PostgreSQL Installation
 
+**macOS:**
+```bash
+brew install postgresql@15
+brew services start postgresql@15
+createdb singing_bowls_db
+```
+
+**Windows:**
 1. Download from: https://www.postgresql.org/download/windows/
 2. Run installer (keep default settings)
 3. Remember the password you set for 'postgres' user
 4. After installation, create database:
-```powershell
+```bash
 psql -U postgres
 CREATE DATABASE singing_bowls_db;
 \q
 ```
 
+**Linux:**
+```bash
+sudo apt install postgresql postgresql-contrib
+sudo systemctl start postgresql
+sudo -u postgres createdb singing_bowls_db
+```
+
 ### Step 3: Install Project Dependencies
 
-```powershell
+```bash
 # Navigate to project directory
-cd "d:\WebDev\Singing bowls website backend\singing-bowls-backend"
+cd singing-bowls-backend
 
 # Install dependencies
 npm install
@@ -74,7 +89,11 @@ npm install
 ### Step 4: Configure Environment
 
 1. Copy the example environment file:
-```powershell
+```bash
+# macOS/Linux
+cp .env.example .env
+
+# Windows (PowerShell)
 Copy-Item .env.example .env
 ```
 
@@ -106,8 +125,17 @@ NODE_ENV=development
 
 ### Step 5: Run the Application
 
-```powershell
+```bash
 npm run start:dev
+```
+
+Or use the convenience scripts:
+```bash
+# macOS/Linux
+./start-server.sh
+
+# Windows (PowerShell)
+.\start-server.ps1
 ```
 
 **You should see:**
@@ -134,7 +162,7 @@ You should see the Swagger UI with all API endpoints.
 
 ### Test 2: Test Product Endpoint
 
-```powershell
+```bash
 curl http://localhost:3000/api/v1/products
 ```
 
@@ -155,20 +183,17 @@ Expected: Empty array or error (since no products exist yet)
 
 ### Test 3: Register a User
 
-Using PowerShell:
-```powershell
-$body = @{
-    email = "test@example.com"
-    password = "Test1234!"
-    confirmPassword = "Test1234!"
-    firstName = "John"
-    lastName = "Doe"
-} | ConvertTo-Json
-
-Invoke-RestMethod -Uri "http://localhost:3000/api/v1/auth/register" `
-  -Method POST `
-  -Body $body `
-  -ContentType "application/json"
+Using curl (works on all platforms):
+```bash
+curl -X POST http://localhost:3000/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "test@example.com",
+    "password": "Test1234!",
+    "confirmPassword": "Test1234!",
+    "firstName": "John",
+    "lastName": "Doe"
+  }'
 ```
 
 Or use the Swagger UI at http://localhost:3000/api/docs
@@ -190,31 +215,23 @@ Expected response:
 
 ### Test 4: Login
 
-```powershell
-$loginBody = @{
-    email = "test@example.com"
-    password = "Test1234!"
-} | ConvertTo-Json
-
-$response = Invoke-RestMethod -Uri "http://localhost:3000/api/v1/auth/login" `
-  -Method POST `
-  -Body $loginBody `
-  -ContentType "application/json"
-
-Write-Host "Access Token: $($response.accessToken)"
+```bash
+curl -X POST http://localhost:3000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "test@example.com",
+    "password": "Test1234!"
+  }'
 ```
 
 Save the access token for authenticated requests.
 
 ### Test 5: Get User Profile (Authenticated)
 
-```powershell
+```bash
 # Using token from previous step
-$token = "YOUR_ACCESS_TOKEN_HERE"
-
-Invoke-RestMethod -Uri "http://localhost:3000/api/v1/users/me" `
-  -Method GET `
-  -Headers @{Authorization = "Bearer $token"}
+curl http://localhost:3000/api/v1/users/me \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN_HERE"
 ```
 
 ---
@@ -223,7 +240,7 @@ Invoke-RestMethod -Uri "http://localhost:3000/api/v1/users/me" `
 
 ### Check if database was created:
 
-```powershell
+```bash
 # Using Docker
 docker exec -it singing-bowls-postgres psql -U postgres -d singing_bowls_db -c "\dt"
 
@@ -253,11 +270,12 @@ You should see tables:
 
 ### Issue 2: "Port 3000 is already in use"
 **Solution:**
-```powershell
-# Find process using port 3000
-netstat -ano | findstr :3000
+```bash
+# macOS/Linux: Find and kill process on port 3000
+lsof -ti :3000 | xargs kill -9
 
-# Kill the process (replace PID with actual number)
+# Windows: Find process using port 3000
+netstat -ano | findstr :3000
 taskkill /PID <PID> /F
 
 # Or change port in .env
@@ -267,24 +285,30 @@ PORT=3001
 ### Issue 3: "Database connection failed"
 **Solution:**
 - Check if PostgreSQL is running:
-  ```powershell
+  ```bash
   # Docker
-  docker ps | findstr postgres
+  docker ps | grep postgres
   
-  # Native
+  # macOS (Homebrew)
+  brew services list | grep postgresql
+  
+  # Linux
+  systemctl status postgresql
+  
+  # Windows
   Get-Service -Name postgresql*
   ```
 - Verify credentials in `.env` match your database
 - Check if database exists:
-  ```powershell
+  ```bash
   psql -U postgres -l
   ```
 
 ### Issue 4: "Cannot find module '@nestjs/...'"
 **Solution:**
-```powershell
+```bash
 # Delete node_modules and reinstall
-Remove-Item -Recurse -Force node_modules
+rm -rf node_modules
 npm install
 ```
 
@@ -299,7 +323,11 @@ npm install
 - PostgreSQL not running or wrong port
 - Check `.env` has correct `DB_PORT=5432`
 - Verify PostgreSQL is listening:
-  ```powershell
+  ```bash
+  # macOS/Linux
+  lsof -i :5432
+  
+  # Windows
   netstat -an | findstr 5432
   ```
 
@@ -360,7 +388,7 @@ VALUES (
 ```
 
 Now you can test:
-```powershell
+```bash
 curl http://localhost:3000/api/v1/products
 ```
 
@@ -392,7 +420,7 @@ curl http://localhost:3000/api/v1/products
 
 ## 📝 Development Workflow
 
-```powershell
+```bash
 # Start development server (auto-reload on file changes)
 npm run start:dev
 

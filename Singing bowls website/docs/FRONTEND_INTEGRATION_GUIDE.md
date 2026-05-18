@@ -836,16 +836,27 @@ export class CheckoutComponent implements OnInit {
 
 ### 1. Start Both Servers
 
+**Option A: Use the convenience script (starts both):**
+```bash
+# macOS/Linux
+./start-all.sh
+
+# Windows (PowerShell)
+.\start-all.ps1
+```
+
+**Option B: Start separately:**
+
 **Terminal 1 - Backend:**
-```powershell
-cd "D:\WebDev\Singing bowls website backend\singing-bowls-backend"
-.\start-server.ps1
+```bash
+cd singing-bowls-backend
+npm run start:dev
 ```
 
 **Terminal 2 - Frontend:**
-```powershell
-cd your-frontend-directory
-ng serve
+```bash
+cd "Singing bowls website"
+npm start
 ```
 
 ### 2. Test the Flow
@@ -886,7 +897,7 @@ Check Network tab for:
 
 ### Issue: Connection Refused
 **Solution:** Make sure backend server is running:
-```powershell
+```bash
 curl http://localhost:3000/api/v1/products
 ```
 

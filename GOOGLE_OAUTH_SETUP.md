@@ -67,15 +67,24 @@ If you haven't completed this yet:
 ## Testing
 
 ### 1. Start Backend
-```powershell
-cd "d:\WebDev\Singing bowls complete\Singing bowls website backend\singing-bowls-backend"
+```bash
+cd singing-bowls-backend
 npm run start:dev
 ```
 
 ### 2. Start Frontend
-```powershell
-cd "d:\WebDev\Singing bowls complete\Singing bowls website"
-ng serve
+```bash
+cd "Singing bowls website"
+npm start
+```
+
+Or use the convenience scripts:
+```bash
+# macOS/Linux
+./start-all.sh
+
+# Windows (PowerShell)
+.\start-all.ps1
 ```
 
 ### 3. Test Google Sign-In

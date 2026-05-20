@@ -12,14 +12,14 @@
 # For sharing with remote testers, use start-share.sh instead.
 # ============================================================
 
-set -e
+set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # --- Paths ---
-ENV_FILE="$ROOT_DIR/Singing bowls website/src/environments/environment.ts"
 BACKEND_DIR="$ROOT_DIR/singing-bowls-backend"
 FRONTEND_DIR="$ROOT_DIR/Singing bowls website"
+ENV_SETTER="$ROOT_DIR/scripts/set-frontend-api-url.sh"
 
 # --- Colors ---
 RED='\033[0;31m'
@@ -33,22 +33,20 @@ NC='\033[0m' # No Color
 # --- Kill any existing processes on ports 3000 and 4200 ---
 echo -e "${GRAY}Checking for processes on ports 3000 and 4200...${NC}"
 for port in 3000 4200; do
-    pid=$(lsof -ti :$port 2>/dev/null || true)
-    if [ -n "$pid" ]; then
-        echo -e "${GRAY}  Killing process $pid on port $port${NC}"
-        kill -9 $pid 2>/dev/null || true
+    pids=$(lsof -ti :$port 2>/dev/null || true)
+    if [ -n "$pids" ]; then
+        echo -e "${GRAY}  Killing process(es) on port $port: $pids${NC}"
+        # shellcheck disable=SC2086
+        kill -9 $pids 2>/dev/null || true
         sleep 1
     fi
 done
 
 # --- Ensure environment.ts uses localhost (dev mode) ---
 echo -e "${GRAY}Ensuring dev mode configuration...${NC}"
-if [[ "$OSTYPE" == "darwin"* ]]; then
-    sed -i '' "s|apiUrl:.*'[^']*'|apiUrl: 'http://localhost:3000/api/v1'|" "$ENV_FILE"
-else
-    sed -i "s|apiUrl:.*'[^']*'|apiUrl: 'http://localhost:3000/api/v1'|" "$ENV_FILE"
-fi
-echo -e "${GRAY}  apiUrl -> http://localhost:3000/api/v1${NC}"
+chmod +x "$ENV_SETTER"
+LOCAL_API_URL="$("$ENV_SETTER" local)"
+echo -e "${GRAY}  apiUrl -> $LOCAL_API_URL${NC}"
 
 echo ""
 echo -e "${CYAN}========================================${NC}"
@@ -68,9 +66,10 @@ cleanup() {
     fi
     # Kill any remaining processes on the ports
     for port in 3000 4200; do
-        pid=$(lsof -ti :$port 2>/dev/null || true)
-        if [ -n "$pid" ]; then
-            kill -9 $pid 2>/dev/null || true
+        pids=$(lsof -ti :$port 2>/dev/null || true)
+        if [ -n "$pids" ]; then
+            # shellcheck disable=SC2086
+            kill -9 $pids 2>/dev/null || true
         fi
     done
     echo -e "${GREEN}Both servers stopped.${NC}"
@@ -82,6 +81,7 @@ trap cleanup SIGINT SIGTERM
 # Start Backend (NestJS) in background
 echo -e "${YELLOW}[1/2] Starting Backend (NestJS) server...${NC}"
 cd "$BACKEND_DIR"
+rm -rf dist tsconfig.tsbuildinfo tsconfig.build.tsbuildinfo
 npm run start:dev 2>&1 | sed "s/^/[Backend]  /" &
 BACKEND_PID=$!
 

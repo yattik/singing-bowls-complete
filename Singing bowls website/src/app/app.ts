@@ -61,6 +61,7 @@ export class App implements OnDestroy {
   switchLanguage(lang: string) {
     const safeLang = this.normalizeLanguage(lang);
     localStorage.setItem('lang', safeLang);
+    localStorage.setItem('language', safeLang); // keep legacy key in sync for older consumers
     this.translate.use(safeLang);
     this.currentLang = safeLang;
   }

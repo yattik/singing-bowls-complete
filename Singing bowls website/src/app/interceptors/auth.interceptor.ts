@@ -24,9 +24,9 @@ export class AuthInterceptor implements HttpInterceptor {
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     // Get token from localStorage
     const token = localStorage.getItem('accessToken');
-    
-    // Get language preference
-    const language = localStorage.getItem('language') || 'en';
+
+    // Keep request language in sync with the UI language switcher.
+    const language = this.resolveLanguage();
 
     // Clone request and add headers
     if (token) {
@@ -80,8 +80,8 @@ export class AuthInterceptor implements HttpInterceptor {
           switchMap((tokens: any) => {
             this.isRefreshing = false;
             this.refreshTokenSubject.next(tokens.accessToken);
-            
-            const language = localStorage.getItem('language') || 'en';
+
+            const language = this.resolveLanguage();
             return next.handle(this.addTokenHeader(request, tokens.accessToken, language));
           }),
           catchError((err) => {
@@ -118,9 +118,19 @@ export class AuthInterceptor implements HttpInterceptor {
         if (token === 'REFRESH_FAILED') {
           return throwError(() => new Error('Session expired'));
         }
-        const language = localStorage.getItem('language') || 'en';
+        const language = this.resolveLanguage();
         return next.handle(this.addTokenHeader(request, token, language));
       })
     );
+  }
+
+  private resolveLanguage(): string {
+    const raw =
+      localStorage.getItem('lang') ||
+      localStorage.getItem('language') ||
+      navigator.language ||
+      'en';
+    const normalized = raw.toLowerCase();
+    return normalized.startsWith('fr') ? 'fr' : 'en';
   }
 }

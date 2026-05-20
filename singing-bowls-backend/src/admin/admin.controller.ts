@@ -17,6 +17,16 @@ import { AdminGuard } from '../auth/guards/admin.guard';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 
+const SUPPORTED_LANGUAGES = new Set(['en', 'fr', 'de']);
+
+function resolveLanguage(acceptLanguage?: string): string {
+  const parsed = acceptLanguage?.split(',')[0]?.split('-')[0]?.trim().toLowerCase();
+  if (!parsed || parsed === '*' || !SUPPORTED_LANGUAGES.has(parsed)) {
+    return 'en';
+  }
+  return parsed;
+}
+
 @ApiTags('admin')
 @Controller('admin')
 @UseGuards(JwtAuthGuard, AdminGuard)
@@ -50,8 +60,7 @@ export class AdminController {
     @Query('search') search?: string,
     @Headers('accept-language') language?: string,
   ) {
-    const parsed = language?.split(',')[0]?.split('-')[0]?.trim();
-    const lang = parsed && parsed !== '*' ? parsed : 'en';
+    const lang = resolveLanguage(language);
     return this.adminService.getAdminProducts(page, limit, search, lang);
   }
 
@@ -61,8 +70,7 @@ export class AdminController {
     @Param('id') id: string,
     @Headers('accept-language') language?: string,
   ) {
-    const parsed = language?.split(',')[0]?.split('-')[0]?.trim();
-    const lang = parsed && parsed !== '*' ? parsed : 'en';
+    const lang = resolveLanguage(language);
     return this.adminService.getAdminProduct(id, lang);
   }
 

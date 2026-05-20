@@ -14,14 +14,17 @@
 # Prerequisites: cloudflared (install: brew install cloudflared)
 # ============================================================
 
-set -e
+set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
+# Add common binary paths so non-interactive shells can still find tools.
+export PATH="$PATH:$HOME/.local/bin:$HOME/bin:/opt/homebrew/bin:/usr/local/bin"
+
 # --- Paths ---
-ENV_FILE="$ROOT_DIR/Singing bowls website/src/environments/environment.ts"
 BACKEND_DIR="$ROOT_DIR/singing-bowls-backend"
 FRONTEND_DIR="$ROOT_DIR/Singing bowls website"
+ENV_SETTER="$ROOT_DIR/scripts/set-frontend-api-url.sh"
 
 # --- Colors ---
 RED='\033[0;31m'
@@ -32,12 +35,37 @@ MAGENTA='\033[0;35m'
 GRAY='\033[0;90m'
 NC='\033[0m' # No Color
 
+# --- Runtime pids ---
+BACKEND_PID=""
+FRONTEND_PID=""
+BACKEND_TUNNEL_PID=""
+FRONTEND_TUNNEL_PID=""
+
 # --- Ensure cloudflared is installed ---
-if ! command -v cloudflared &> /dev/null; then
+get_cmd_path() {
+    local cmd="$1"
+    if command -v "$cmd" &> /dev/null; then
+        command -v "$cmd"
+        return 0
+    fi
+    for p in "$HOME/.local/bin" "$HOME/bin" /opt/homebrew/bin /usr/local/bin; do
+        if [ -x "$p/$cmd" ]; then
+            echo "$p/$cmd"
+            return 0
+        fi
+    done
+    return 1
+}
+
+CLOUDFLARED_BIN="$(get_cmd_path cloudflared || true)"
+
+if [ -z "$CLOUDFLARED_BIN" ]; then
     echo -e "${YELLOW}cloudflared not found. Attempting to install...${NC}"
     if [[ "$OSTYPE" == "darwin"* ]]; then
-        if command -v brew &> /dev/null; then
-            brew install cloudflared
+        BREW_BIN="$(get_cmd_path brew || true)"
+        if [ -n "$BREW_BIN" ]; then
+            "$BREW_BIN" install cloudflared
+            CLOUDFLARED_BIN="$(get_cmd_path cloudflared || true)"
         else
             echo -e "${RED}ERROR: Homebrew not found. Install cloudflared manually:${NC}"
             echo "  brew install cloudflared"
@@ -50,25 +78,35 @@ if ! command -v cloudflared &> /dev/null; then
         exit 1
     fi
 fi
-echo -e "${GRAY}cloudflared $(cloudflared --version)${NC}"
 
-# --- Save original environment.ts ---
-ORIGINAL_ENV=$(cat "$ENV_FILE")
+if [ -z "$CLOUDFLARED_BIN" ]; then
+    echo -e "${RED}ERROR: cloudflared still not found after install attempt.${NC}"
+    exit 1
+fi
+echo -e "${GRAY}$("$CLOUDFLARED_BIN" --version)${NC}"
 
 # --- Helper functions ---
 restore_environment() {
     echo -e "\n${YELLOW}Restoring environment.ts to localhost...${NC}"
-    echo "$ORIGINAL_ENV" > "$ENV_FILE"
+    chmod +x "$ENV_SETTER"
+    "$ENV_SETTER" local > /dev/null
     echo -e "${GREEN}environment.ts restored.${NC}"
 }
 
 set_api_url() {
     local url="$1"
-    if [[ "$OSTYPE" == "darwin"* ]]; then
-        sed -i '' "s|apiUrl:.*'[^']*'|apiUrl: '$url'|" "$ENV_FILE"
-    else
-        sed -i "s|apiUrl:.*'[^']*'|apiUrl: '$url'|" "$ENV_FILE"
+    chmod +x "$ENV_SETTER"
+    "$ENV_SETTER" share "$url" > /dev/null
+}
+
+extract_tunnel_url() {
+    local log_file="$1"
+    if [ ! -f "$log_file" ]; then
+        return 0
     fi
+    grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$log_file" \
+        | grep -v '^https://api\.trycloudflare\.com$' \
+        | head -1 || true
 }
 
 # --- Cleanup function ---
@@ -104,8 +142,20 @@ echo -e "${CYAN}  Singing Bowls - Cloudflare Tunnel Share Mode${NC}"
 echo -e "${CYAN}========================================================${NC}"
 echo ""
 
+# --- Ensure clean ports before startup ---
+echo -e "${GRAY}Checking for existing processes on ports 3000 and 4200...${NC}"
+for port in 3000 4200; do
+    pids=$(lsof -ti :$port 2>/dev/null || true)
+    if [ -n "$pids" ]; then
+        echo -e "${GRAY}  Killing process(es) on port $port: $pids${NC}"
+        # shellcheck disable=SC2086
+        kill -9 $pids 2>/dev/null || true
+        sleep 1
+    fi
+done
+
 # --- Step 1: Reset environment.ts to localhost ---
-set_api_url "http://localhost:3000/api/v1"
+restore_environment
 
 # --- Step 2: Start Backend ---
 echo -e "${YELLOW}[1/4] Starting Backend (NestJS) on port 3000...${NC}"
@@ -116,7 +166,7 @@ BACKEND_PID=$!
 # --- Step 3: Start Backend Cloudflare tunnel ---
 echo -e "${YELLOW}[2/4] Starting Cloudflare tunnel for Backend (port 3000)...${NC}"
 rm -f /tmp/cf_backend_tunnel.log
-cloudflared tunnel --url http://localhost:3000 2>&1 | tee /tmp/cf_backend_tunnel.log &
+"$CLOUDFLARED_BIN" tunnel --url http://localhost:3000 2>&1 | tee /tmp/cf_backend_tunnel.log &
 BACKEND_TUNNEL_PID=$!
 
 # --- Step 4: Wait for backend tunnel URL ---
@@ -128,7 +178,11 @@ while [ -z "$BACKEND_TUNNEL_URL" ] && [ $WAITED -lt $MAX_WAIT ]; do
     sleep 2
     WAITED=$((WAITED + 2))
     if [ -f /tmp/cf_backend_tunnel.log ]; then
-        BACKEND_TUNNEL_URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cf_backend_tunnel.log | head -1)
+        BACKEND_TUNNEL_URL="$(extract_tunnel_url /tmp/cf_backend_tunnel.log)"
+        if grep -qiE 'failed to request quick tunnel|error' /tmp/cf_backend_tunnel.log; then
+            echo -e "${RED}ERROR: Cloudflare tunnel failed for backend.${NC}"
+            exit 1
+        fi
     fi
 done
 
@@ -166,7 +220,7 @@ done
 # --- Step 7: Start Frontend Cloudflare tunnel ---
 echo -e "${YELLOW}  Starting Cloudflare tunnel for Frontend (port 4200)...${NC}"
 rm -f /tmp/cf_frontend_tunnel.log
-cloudflared tunnel --url http://localhost:4200 2>&1 | tee /tmp/cf_frontend_tunnel.log &
+"$CLOUDFLARED_BIN" tunnel --url http://localhost:4200 2>&1 | tee /tmp/cf_frontend_tunnel.log &
 FRONTEND_TUNNEL_PID=$!
 
 # --- Wait for frontend tunnel URL ---
@@ -176,7 +230,11 @@ while [ -z "$FRONTEND_TUNNEL_URL" ] && [ $WAITED -lt $MAX_WAIT ]; do
     sleep 2
     WAITED=$((WAITED + 2))
     if [ -f /tmp/cf_frontend_tunnel.log ]; then
-        FRONTEND_TUNNEL_URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cf_frontend_tunnel.log | head -1)
+        FRONTEND_TUNNEL_URL="$(extract_tunnel_url /tmp/cf_frontend_tunnel.log)"
+        if grep -qiE 'failed to request quick tunnel|error' /tmp/cf_frontend_tunnel.log; then
+            echo -e "${RED}ERROR: Cloudflare tunnel failed for frontend.${NC}"
+            exit 1
+        fi
     fi
 done
 

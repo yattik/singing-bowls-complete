@@ -52,23 +52,49 @@ export class Home implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.http.get<any[]>(`${environment.apiUrl}/featured-products`).subscribe({
         next: (featured) => {
-          this.featuredProducts = featured.map(bp => {
-            const product = this.transformFeatured(bp);
-            return {
-              ...product,
-              ...buildProductPresentation(product),
-              quantity: this.getQuantityInCart(product.id)
-            } as FeaturedCardView;
-          });
+          if (!featured?.length) {
+            this.loadCatalogFallback();
+            return;
+          }
+          this.featuredProducts = this.toFeaturedCardViews(featured);
           this.loading = false;
         },
         error: (error) => {
           console.error('Error loading featured products:', error);
+          this.loadCatalogFallback();
+        }
+      })
+    );
+  }
+
+  private loadCatalogFallback(): void {
+    this.subscriptions.add(
+      this.http.get<any>(`${environment.apiUrl}/products`, {
+        params: { limit: '8', sort: 'createdAt', order: 'desc' }
+      }).subscribe({
+        next: (response) => {
+          const products = Array.isArray(response?.data) ? response.data : [];
+          this.featuredProducts = this.toFeaturedCardViews(products);
+          this.loading = false;
+        },
+        error: (error) => {
+          console.error('Error loading fallback products:', error);
           this.featuredProducts = [];
           this.loading = false;
         }
       })
     );
+  }
+
+  private toFeaturedCardViews(items: any[]): FeaturedCardView[] {
+    return items.map(bp => {
+      const product = this.transformFeatured(bp);
+      return {
+        ...product,
+        ...buildProductPresentation(product),
+        quantity: this.getQuantityInCart(product.id)
+      } as FeaturedCardView;
+    });
   }
 
   /** Fallback transform identical to ProductCatalogService */

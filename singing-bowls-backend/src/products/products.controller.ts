@@ -11,6 +11,16 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { ProductsService } from './products.service';
 import { GetProductsDto, SearchProductsDto } from './dto/get-products.dto';
 
+const SUPPORTED_LANGUAGES = new Set(['en', 'fr', 'de']);
+
+function resolveLanguage(acceptLanguage?: string): string {
+  const parsed = acceptLanguage?.split(',')[0]?.split('-')[0]?.trim().toLowerCase();
+  if (!parsed || parsed === '*' || !SUPPORTED_LANGUAGES.has(parsed)) {
+    return 'en';
+  }
+  return parsed;
+}
+
 @ApiTags('products')
 @Controller('products')
 export class ProductsController {
@@ -22,8 +32,7 @@ export class ProductsController {
     @Query() getProductsDto: GetProductsDto,
     @Headers('accept-language') language?: string,
   ) {
-    const parsed = language?.split(',')[0]?.split('-')[0]?.trim();
-    const lang = parsed && parsed !== '*' ? parsed : 'en';
+    const lang = resolveLanguage(language);
     return this.productsService.findAll(getProductsDto, lang);
   }
 
@@ -40,8 +49,7 @@ export class ProductsController {
     @Query('limit') limit: number = 10,
     @Headers('accept-language') language?: string,
   ) {
-    const parsed = language?.split(',')[0]?.split('-')[0]?.trim();
-    const lang = parsed && parsed !== '*' ? parsed : 'en';
+    const lang = resolveLanguage(language);
     return this.productsService.findFeatured(limit, lang);
   }
 
@@ -51,8 +59,7 @@ export class ProductsController {
     @Query() searchDto: SearchProductsDto,
     @Headers('accept-language') language?: string,
   ) {
-    const parsed = language?.split(',')[0]?.split('-')[0]?.trim();
-    const lang = parsed && parsed !== '*' ? parsed : 'en';
+    const lang = resolveLanguage(language);
     return this.productsService.search(searchDto, lang);
   }
 
@@ -62,8 +69,7 @@ export class ProductsController {
     @Body() body: { productIds: string[] },
     @Headers('accept-language') language?: string,
   ) {
-    const parsed = language?.split(',')[0]?.split('-')[0]?.trim();
-    const lang = parsed && parsed !== '*' ? parsed : 'en';
+    const lang = resolveLanguage(language);
     return this.productsService.findByIds(body.productIds, lang);
   }
 
@@ -73,8 +79,7 @@ export class ProductsController {
     @Param('id') id: string,
     @Headers('accept-language') language?: string,
   ) {
-    const parsed = language?.split(',')[0]?.split('-')[0]?.trim();
-    const lang = parsed && parsed !== '*' ? parsed : 'en';
+    const lang = resolveLanguage(language);
     return this.productsService.findOne(id, lang);
   }
 }

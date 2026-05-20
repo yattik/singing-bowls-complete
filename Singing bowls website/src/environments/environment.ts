@@ -1,6 +1,7 @@
 // https://www.builder.io/c/docs/using-your-api-key
 export const environment = {
   production: false,
+  defaultLanguage: 'en',
   builderApiKey: 'f2d5eaa2155e48249fe4b4eec7d264f0',
   apiUrl: 'http://localhost:3000/api/v1',
   stripePublishableKey: 'pk_test_51T3Mx7BQRF0ydc35AaoAZmqUvK3oBlVL2fLq10jNa21VmnSwDfenx2ST28WG13xgx8Mn7tECv8oIK7c8tW1Jzlrq00F8ywqlOT', // Add when you configure Stripe

@@ -7,6 +7,7 @@ import { CartService } from './cart/cart';
 import { AuthService, User } from './services/auth.service';
 import { ToastComponent } from './shared/toast/toast';
 import { Subscription } from 'rxjs';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -16,6 +17,7 @@ import { Subscription } from 'rxjs';
 })
 export class App implements OnDestroy {
   private readonly supportedLanguages = new Set(['en', 'fr']);
+  private readonly defaultLanguage = this.normalizeToSupported(environment.defaultLanguage);
   currentLang: string;
   cartCount: number = 0;
   currentUser: User | null = null;
@@ -31,8 +33,8 @@ export class App implements OnDestroy {
     public authService: AuthService
   ) {
     const saved = localStorage.getItem('lang') as string | null;
-    const initial = this.normalizeLanguage(saved || navigator.language || 'en');
-    translate.setDefaultLang('en');
+    const initial = this.normalizeLanguage(saved || navigator.language || this.defaultLanguage);
+    translate.setDefaultLang(this.defaultLanguage);
     translate.use(initial);
     this.currentLang = initial;
     
@@ -67,6 +69,15 @@ export class App implements OnDestroy {
 
   private normalizeLanguage(lang: string): string {
     const normalized = lang.toLowerCase();
+    if (normalized.startsWith('fr')) {
+      return 'fr';
+    }
+
+    return this.supportedLanguages.has(normalized) ? normalized : this.defaultLanguage;
+  }
+
+  private normalizeToSupported(lang: string): string {
+    const normalized = (lang || '').toLowerCase();
     if (normalized.startsWith('fr')) {
       return 'fr';
     }

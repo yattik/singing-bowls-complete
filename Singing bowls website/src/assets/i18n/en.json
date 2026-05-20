@@ -209,10 +209,15 @@
   },
   "USP": {
     "TITLE": "Why choose us",
+    "SUBTITLE": "Experience the difference of authentic craftsmanship and dedicated service",
     "SHIPPING": "Free delivery from €200",
+    "SHIPPING_DESC": "Worldwide delivery on all orders with careful packaging to ensure your items arrive safely.",
     "HANDMADE": "Artisanal quality from Nepal & India",
+    "HANDMADE_DESC": "Each piece is handcrafted by skilled artisans in Nepal using traditional techniques.",
     "PAYMENT": "100% secure payment",
-    "SUPPORT": "Customer care |Mon–Fri| 9h–17h"
+    "PAYMENT_DESC": "Your transactions are protected with industry-standard encryption and secure gateways.",
+    "SUPPORT": "Customer care |Mon-Fri| 9h-17h",
+    "SUPPORT_DESC": "Our dedicated team is here to help you find the perfect singing bowl for your needs."
   },
   "NEWSLETTER": {
     "TITLE": "Join our community",

@@ -77,10 +77,15 @@
   },
   "USP": {
     "TITLE": "Nos engagements",
+    "SUBTITLE": "Decouvrez la difference d'un savoir-faire authentique et d'un service dedie",
     "SHIPPING": "Livraison offerte dès 200€",
+    "SHIPPING_DESC": "Livraison dans le monde entier avec un emballage soigne pour proteger vos articles.",
     "HANDMADE": "Qualité artisanale – Népal & Inde",
+    "HANDMADE_DESC": "Chaque piece est faconnee a la main par des artisans du Nepal selon des techniques traditionnelles.",
     "PAYMENT": "Paiement 100% sécurisé / 4x",
-    "SUPPORT": "Service client du lundi au vendredi 9h–17h"
+    "PAYMENT_DESC": "Vos transactions sont protegees par un chiffrement fiable et des passerelles de paiement securisees.",
+    "SUPPORT": "Service client du lundi au vendredi 9h-17h",
+    "SUPPORT_DESC": "Notre equipe est la pour vous aider a trouver le bol chantant ideal selon vos besoins."
   },
   "NEWSLETTER": {
     "TITLE": "Rejoignez la communauté",

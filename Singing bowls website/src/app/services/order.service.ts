@@ -44,7 +44,7 @@ export interface Order {
   discount: number;
   total: number;
   currency: string;
-  items: any[];
+  items?: any[];
   shippingFullName: string;
   shippingEmail: string;
   shippingAddressLine1: string;

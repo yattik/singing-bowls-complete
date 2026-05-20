@@ -210,10 +210,8 @@ export class CartService {
         }).subscribe({
           error: (error) => {
             console.error('Error removing from cart', error);
-            this.toastService.error('Failed to remove item. Please try again.');
-            // Revert optimistic update on error
-            this._items.push(removedItem);
-            this.cartItemsSubject.next([...this._items]);
+            // Reload cart from backend to get true state (avoids false reverts)
+            this.loadCart();
           }
         });
       }

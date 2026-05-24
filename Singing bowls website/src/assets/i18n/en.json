@@ -24,11 +24,14 @@
     "CONTINUE_SHOPPING": "Continue Shopping",
     "SUBTOTAL": "Subtotal",
     "SHIPPING": "Shipping",
+    "DISCOUNT": "Discount",
     "TOTAL": "Total",
     "CHECKOUT": "Checkout",
     "PROCESSING": "Processing...",
     "MAX_STOCK": "Maximum stock reached",
-    "FREE_SHIPPING_THRESHOLD": "Add €{{amount}} more to get free shipping"
+    "FREE_SHIPPING_THRESHOLD": "Add €{{amount}} more to get free shipping",
+    "DISCOUNT_PLACEHOLDER": "Discount code",
+    "APPLY": "Apply"
   },
   "PRODUCTS": {
     "TITLE": "Products",

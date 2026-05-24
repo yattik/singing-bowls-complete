@@ -12,6 +12,7 @@
       <button type="button" (click)="prevMedia($event)" aria-label="{{ 'PRODUCTS.CARD_PREV_MEDIA' | translate }}">‹</button>
       <button type="button" (click)="nextMedia($event)" aria-label="{{ 'PRODUCTS.CARD_NEXT_MEDIA' | translate }}">›</button>
     </div>
+    <span class="discount-badge" *ngIf="discountPercent > 0">-{{ discountPercent }}% OFF</span>
   </a>
 
   <div class="media-dots" *ngIf="hasMultipleMedia">
@@ -50,7 +51,10 @@
     <a class="product-card__link" [routerLink]="link">{{ 'PRODUCTS.VIEW_DETAILS' | translate }}</a>
 
     <div class="product-bottom">
-      <span class="price">€{{ product.price }}</span>
+      <div class="price-group">
+        <span class="price">€{{ product.price }}</span>
+        <span class="original-price" *ngIf="discountPercent > 0">€{{ product.originalPrice }}</span>
+      </div>
       <ng-container *ngIf="product.stockQuantity > 0; else outOfStock">
         <div class="quantity-controls" *ngIf="product.quantity > 0; else addButton">
           <button class="qty-btn" type="button" (click)="decrease()">−</button>

@@ -353,6 +353,17 @@ export class CartService {
     return this.getTotal() + this.getShippingCost();
   }
   
+  getDiscountedTotal(discountPercent: number): number {
+    const subtotal = this.getTotal();
+    const discount = Math.round(subtotal * (discountPercent / 100) * 100) / 100;
+    return subtotal - discount + this.getShippingCost();
+  }
+  
+  getDiscountAmount(discountPercent: number): number {
+    const subtotal = this.getTotal();
+    return Math.round(subtotal * (discountPercent / 100) * 100) / 100;
+  }
+  
 }
 
 @Component({
@@ -373,6 +384,13 @@ export class CartComponent implements OnInit {
   clientSecret: string | null = null;
   private pendingOrderId: string | null = null;
   private paypalScriptLoaded: boolean = false;
+
+  // Discount code state
+  discountCode = '';
+  discountPercent = 0;
+  discountApplied = false;
+  discountError = '';
+  discountValidating = false;
 
   @ViewChild('paymentElement') paymentElement!: ElementRef;
   @ViewChild('paypalButtonContainer') paypalButtonContainer!: ElementRef;
@@ -432,6 +450,50 @@ export class CartComponent implements OnInit {
     this.cartService.removeItem(productId);
   }
   
+  applyDiscountCode(): void {
+    if (!this.discountCode.trim()) {
+      this.discountError = 'Please enter a discount code';
+      return;
+    }
+    
+    if (!this.authService.isAuthenticated()) {
+      this.discountError = 'Please sign in to use a discount code';
+      return;
+    }
+    
+    this.discountError = '';
+    this.discountValidating = true;
+    
+    this.http.post<{ valid: boolean; discountPercent: number; discountAmount: number; message?: string }>(
+      `${environment.apiUrl}/discount-codes/validate`,
+      { code: this.discountCode.trim(), subtotal: this.cartService.getTotal() }
+    ).subscribe({
+      next: (res) => {
+        this.discountValidating = false;
+        if (res.valid) {
+          this.discountPercent = res.discountPercent;
+          this.discountApplied = true;
+          this.discountError = '';
+        } else {
+          this.discountApplied = false;
+          this.discountPercent = 0;
+          this.discountError = res.message || 'Invalid code';
+        }
+      },
+      error: () => {
+        this.discountValidating = false;
+        this.discountError = 'Failed to validate code. Please try again.';
+      }
+    });
+  }
+  
+  removeDiscount(): void {
+    this.discountApplied = false;
+    this.discountPercent = 0;
+    this.discountCode = '';
+    this.discountError = '';
+  }
+  
   checkout(): void {
     // Check if user is authenticated
     if (!this.authService.isAuthenticated()) {
@@ -472,7 +534,8 @@ export class CartComponent implements OnInit {
       shippingCity: 'Default City',
       shippingPostalCode: '00000',
       shippingCountry: 'FR',
-      customerNotes: 'Order created from cart'
+      customerNotes: 'Order created from cart',
+      discountCode: this.discountApplied ? this.discountCode.trim().toUpperCase() : undefined
     };
 
     // Create order via backend API (backend returns the order entity directly)
@@ -592,6 +655,12 @@ export class CartComponent implements OnInit {
             this.isCheckingOut = false;
             alert(`Payment successful! Order #${response!.orderNumber}`);
             this.router.navigate(['/account']);
+          } else if (response!.status === 'REFUNDED') {
+            this.paymentError = 'This item is no longer available. Your payment has been refunded.';
+            this.isCheckingOut = false;
+          } else if (response!.status === 'REFUND_FAILED') {
+            this.paymentError = 'This item is no longer available. Please contact support so we can complete your refund.';
+            this.isCheckingOut = false;
           } else {
             this.paymentError = 'Payment was not completed. Please try again.';
             this.isCheckingOut = false;

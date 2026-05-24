@@ -56,6 +56,11 @@ export class ProductCardComponent implements OnDestroy {
     return !!(this.product.audio && this.product.audio.length > 0);
   }
 
+  get discountPercent(): number {
+    if (!this.product.originalPrice || this.product.originalPrice <= this.product.price) return 0;
+    return Math.round((1 - this.product.price / this.product.originalPrice) * 100);
+  }
+
   get formattedCurrentTime(): string {
     return this.formatTime(this.audioCurrentTime);
   }

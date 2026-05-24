@@ -7,7 +7,8 @@ import {
   Client,
   Environment,
   LogLevel,
-  OrdersController,
+  OrdersController as PayPalOrdersController,
+  PaymentsController as PayPalPaymentsController,
   CheckoutPaymentIntent,
   OrderRequest,
 } from '@paypal/paypal-server-sdk';
@@ -21,7 +22,8 @@ import { OrdersService } from '../orders/orders.service';
 export class PaymentsService {
   private stripe: Stripe;
   private paypalClient: Client;
-  private paypalOrdersController: OrdersController;
+  private paypalOrdersController: PayPalOrdersController;
+  private paypalPaymentsController: PayPalPaymentsController;
 
   constructor(
     @InjectRepository(Payment)
@@ -57,7 +59,8 @@ export class PaymentsService {
       },
     });
     
-    this.paypalOrdersController = new OrdersController(this.paypalClient);
+    this.paypalOrdersController = new PayPalOrdersController(this.paypalClient);
+    this.paypalPaymentsController = new PayPalPaymentsController(this.paypalClient);
   }
 
   async createPaymentIntent(orderId: string) {
@@ -184,9 +187,30 @@ export class PaymentsService {
 
     if (payment) {
       if (result.status === 'COMPLETED') {
+        try {
+          await this.ordersService.deductStockForOrder(payment.orderId);
+        } catch (error) {
+          const captureId = this.getPayPalCaptureId(result);
+          await this.refundPayPalCaptureForStockFailure(payment, captureId, error);
+
+          return {
+            status: payment.status === 'refunded' ? 'REFUNDED' : 'REFUND_FAILED',
+            orderId: payment.orderId,
+            orderNumber: payment.order?.orderNumber ?? null,
+          };
+        }
+
+        const paymentUpdated = await this.markPaymentSucceeded(payment, 'paypal');
+        if (!paymentUpdated) {
+          return {
+            status: result.status,
+            orderId: payment.orderId,
+            orderNumber: payment.order?.orderNumber ?? null,
+          };
+        }
+
         payment.status = 'succeeded';
         payment.paymentMethod = 'paypal';
-        await this.paymentsRepository.save(payment);
 
         payment.order.status = 'paid';
         await this.ordersRepository.save(payment.order);
@@ -197,7 +221,7 @@ export class PaymentsService {
         } catch (error) {
           console.error('Failed to send order confirmation email:', error.message);
         }
-      } else {
+      } else if (!['succeeded', 'refunded', 'partially_refunded'].includes(payment.status)) {
         payment.status = 'failed';
         payment.failureReason = `PayPal order status: ${result.status}`;
         await this.paymentsRepository.save(payment);
@@ -256,10 +280,35 @@ export class PaymentsService {
       relations: ['order'],
     });
 
-    if (payment && payment.status !== 'succeeded') {
+    if (!payment || payment.status === 'succeeded') {
+      return;
+    }
+
+    if (['refunded', 'partially_refunded'].includes(payment.status)) {
+      return;
+    }
+
+    if (['cancelled', 'refunded'].includes(payment.order.status)) {
+      await this.refundStripePaymentForStockFailure(
+        payment,
+        paymentIntent,
+        new Error(`Order is ${payment.order.status}`),
+      );
+      return;
+    }
+
+    try {
+      await this.ordersService.deductStockForOrder(payment.orderId);
+    } catch (error) {
+      await this.refundStripePaymentForStockFailure(payment, paymentIntent, error);
+      return;
+    }
+
+    const paymentMethod = paymentIntent.payment_method_types[0];
+    const paymentUpdated = await this.markPaymentSucceeded(payment, paymentMethod);
+    if (paymentUpdated) {
       payment.status = 'succeeded';
-      payment.paymentMethod = paymentIntent.payment_method_types[0];
-      await this.paymentsRepository.save(payment);
+      payment.paymentMethod = paymentMethod;
 
       payment.order.status = 'paid';
       await this.ordersRepository.save(payment.order);
@@ -272,6 +321,20 @@ export class PaymentsService {
         // Continue with payment processing even if email fails
       }
     }
+  }
+
+  private async markPaymentSucceeded(payment: Payment, paymentMethod: string): Promise<boolean> {
+    const result = await this.paymentsRepository
+      .createQueryBuilder()
+      .update(Payment)
+      .set({ status: 'succeeded', paymentMethod })
+      .where('id = :paymentId', { paymentId: payment.id })
+      .andWhere('status NOT IN (:...terminalStatuses)', {
+        terminalStatuses: ['succeeded', 'refunded', 'partially_refunded'],
+      })
+      .execute();
+
+    return result.affected === 1;
   }
 
   /**
@@ -294,7 +357,9 @@ export class PaymentsService {
     });
 
     return {
-      status: paymentIntent.status,
+      status: payment?.status ?? paymentIntent.status,
+      providerStatus: paymentIntent.status,
+      orderStatus: payment?.order?.status ?? null,
       orderId: payment?.orderId ?? null,
       orderNumber: payment?.order?.orderNumber ?? null,
     };
@@ -310,6 +375,11 @@ export class PaymentsService {
       // Only process if not already marked as failed (idempotency)
       if (payment.status === 'failed') {
         console.log(`Payment ${paymentIntent.id} already marked as failed, skipping`);
+        return;
+      }
+
+      if (['succeeded', 'refunded', 'partially_refunded'].includes(payment.status)) {
+        console.log(`Payment ${paymentIntent.id} is ${payment.status}, skipping failure handling`);
         return;
       }
 
@@ -349,5 +419,94 @@ export class PaymentsService {
         await this.ordersService.restoreStockForOrder(payment.orderId);
       }
     }
+  }
+
+  private async refundStripePaymentForStockFailure(
+    payment: Payment,
+    paymentIntent: Stripe.PaymentIntent,
+    error: unknown,
+  ) {
+    const reason = this.getErrorMessage(error);
+    payment.paymentMethod = paymentIntent.payment_method_types[0];
+
+    try {
+      const refund = await this.stripe.refunds.create({
+        payment_intent: paymentIntent.id,
+      });
+
+      payment.status = 'refunded';
+      payment.amountRefunded = refund.amount / 100;
+      payment.failureReason = `Payment succeeded but stock could not be deducted: ${reason}. Automatic refund ${refund.id} created.`;
+      await this.paymentsRepository.save(payment);
+
+      payment.order.status = 'refunded';
+      await this.ordersRepository.save(payment.order);
+    } catch (refundError) {
+      payment.status = 'failed';
+      payment.failureReason = `Payment succeeded but stock could not be deducted: ${reason}. Automatic refund failed: ${this.getErrorMessage(refundError)}`;
+      await this.paymentsRepository.save(payment);
+
+      payment.order.status = 'payment_failed';
+      await this.ordersRepository.save(payment.order);
+    }
+  }
+
+  private async refundPayPalCaptureForStockFailure(
+    payment: Payment,
+    captureId: string | null,
+    error: unknown,
+  ) {
+    const reason = this.getErrorMessage(error);
+    payment.paymentMethod = 'paypal';
+
+    if (!captureId) {
+      payment.status = 'failed';
+      payment.failureReason = `PayPal payment captured but stock could not be deducted: ${reason}. Capture ID missing; manual refund required.`;
+      await this.paymentsRepository.save(payment);
+
+      payment.order.status = 'payment_failed';
+      await this.ordersRepository.save(payment.order);
+      return;
+    }
+
+    try {
+      const { result } = await this.paypalPaymentsController.refundCapturedPayment({
+        captureId,
+        prefer: 'return=representation',
+      });
+
+      payment.status = 'refunded';
+      payment.amountRefunded = result.amount?.value
+        ? parseFloat(result.amount.value)
+        : parseFloat(payment.amount.toString());
+      payment.failureReason = `PayPal payment captured but stock could not be deducted: ${reason}. Automatic refund ${result.id} created.`;
+      await this.paymentsRepository.save(payment);
+
+      payment.order.status = 'refunded';
+      await this.ordersRepository.save(payment.order);
+    } catch (refundError) {
+      payment.status = 'failed';
+      payment.failureReason = `PayPal payment captured but stock could not be deducted: ${reason}. Automatic refund failed: ${this.getErrorMessage(refundError)}`;
+      await this.paymentsRepository.save(payment);
+
+      payment.order.status = 'payment_failed';
+      await this.ordersRepository.save(payment.order);
+    }
+  }
+
+  private getPayPalCaptureId(paypalOrder: any): string | null {
+    const captures = paypalOrder.purchaseUnits
+      ?.flatMap((purchaseUnit) => purchaseUnit.payments?.captures || [])
+      ?.filter((capture) => capture.status === 'COMPLETED' || capture.status === undefined);
+
+    return captures?.[0]?.id ?? null;
+  }
+
+  private getErrorMessage(error: unknown): string {
+    if (error instanceof Error) {
+      return error.message;
+    }
+
+    return String(error);
   }
 }

@@ -39,15 +39,27 @@ export class AccountComponent implements OnInit, OnDestroy {
     const redirectStatus = params.get('redirect_status');
 
     if (paymentIntentId && redirectStatus === 'succeeded') {
-      // Clear the cart immediately on the frontend
-      this.cartService.clearCart();
-      // Then verify with the backend to mark order as paid (needed when webhook is unavailable locally)
+      // Verify with the backend to mark order as paid (needed when webhook is unavailable locally)
       this.orderService.verifyPayment(paymentIntentId).subscribe({
         next: (result) => {
-          if (result.orderNumber) {
+          const isPaid = result.status === 'succeeded' && result.orderStatus === 'paid';
+          const isRefunded = result.status === 'refunded' || result.orderStatus === 'refunded';
+          const isFailed = result.status === 'failed' || result.orderStatus === 'payment_failed';
+
+          if (isPaid && result.orderNumber) {
+            this.cartService.clearCart();
             this.paymentSuccessMessage = `Order #${result.orderNumber} confirmed! Thank you for your purchase.`;
-          } else {
+          } else if (isPaid) {
+            this.cartService.clearCart();
             this.paymentSuccessMessage = 'Payment successful! Thank you for your purchase.';
+          } else if (isRefunded) {
+            this.paymentSuccessMessage = result.orderNumber
+              ? `Order #${result.orderNumber} could not be completed because an item is no longer available. The payment has been refunded.`
+              : 'Payment was refunded because an item is no longer available.';
+          } else if (isFailed) {
+            this.paymentSuccessMessage = 'Payment could not be completed. Your cart has not been cleared.';
+          } else {
+            this.paymentSuccessMessage = 'Payment received. Your order is being processed.';
           }
           // Clean Stripe params from URL
           this.router.navigate([], { replaceUrl: true, queryParams: {} });

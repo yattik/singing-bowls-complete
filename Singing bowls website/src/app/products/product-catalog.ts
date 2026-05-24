@@ -23,6 +23,7 @@ export interface Product {
   chakra: ChakraKey;
   weight: number;
   price: number;
+  originalPrice?: number;
   bg: string;
   stockQuantity: number;
   featured?: boolean;
@@ -346,6 +347,7 @@ export class ProductCatalogService {
       chakra: (bp.chakra || 'heart') as ChakraKey,
       weight: bp.weight ? bp.weight * 1000 : 0, // Convert kg to grams
       price: bp.price,
+      originalPrice: bp.originalPrice ?? undefined,
       bg: bp.primaryImage ? `url('${bp.primaryImage}')` : bg,
       stockQuantity: bp.stockQuantity,
       featured: bp.featured,

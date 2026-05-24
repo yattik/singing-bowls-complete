@@ -81,6 +81,12 @@ export class CreateOrderDto {
   @IsOptional()
   @IsString()
   customerNotes?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  discountCode?: string;
 }
 
 export class UpdateOrderStatusDto {

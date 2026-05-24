@@ -24,11 +24,14 @@
     "CONTINUE_SHOPPING": "Continuer mes achats",
     "SUBTOTAL": "Sous-total",
     "SHIPPING": "Frais de livraison",
+    "DISCOUNT": "Réduction",
     "TOTAL": "Total",
     "CHECKOUT": "Commander",
     "PROCESSING": "Traitement en cours...",
     "MAX_STOCK": "Stock maximum atteint",
-    "FREE_SHIPPING_THRESHOLD": "Ajoutez {{amount}}€ pour bénéficier de la livraison gratuite"
+    "FREE_SHIPPING_THRESHOLD": "Ajoutez {{amount}}€ pour bénéficier de la livraison gratuite",
+    "DISCOUNT_PLACEHOLDER": "Code de réduction",
+    "APPLY": "Appliquer"
   },
   "BOWLS": {
     "PLAIN": "Bol chantant sans gravure",

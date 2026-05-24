@@ -82,8 +82,20 @@ export class OrderService {
     return this.http.patch<Order>(`${this.apiUrl}/orders/${orderId}/cancel`, {});
   }
 
-  verifyPayment(paymentIntentId: string): Observable<{ status: string; orderId: string | null; orderNumber: string | null }> {
-    return this.http.post<{ status: string; orderId: string | null; orderNumber: string | null }>(
+  verifyPayment(paymentIntentId: string): Observable<{
+    status: string;
+    providerStatus?: string;
+    orderStatus?: string | null;
+    orderId: string | null;
+    orderNumber: string | null;
+  }> {
+    return this.http.post<{
+      status: string;
+      providerStatus?: string;
+      orderStatus?: string | null;
+      orderId: string | null;
+      orderNumber: string | null;
+    }>(
       `${this.apiUrl}/payments/verify-intent`,
       { paymentIntentId }
     );

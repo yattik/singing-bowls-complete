@@ -81,6 +81,11 @@ export class ProductDetailComponent implements OnInit {
     this.selectedImageIndex = index;
   }
 
+  get discountPercent(): number {
+    if (!this.product?.originalPrice || this.product.originalPrice <= this.product.price) return 0;
+    return Math.round((1 - this.product.price / this.product.originalPrice) * 100);
+  }
+
   updateQuantityFromInput(value: number): void {
     if (!this.product) {
       return;

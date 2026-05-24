@@ -36,6 +36,29 @@
         <span>{{ 'CART.SUBTOTAL' | translate }}</span>
         <span>€{{ cartService.getTotal() | number:'1.2-2' }}</span>
       </div>
+
+      <!-- Discount Code Input -->
+      <div class="discount-code-section">
+        <div class="discount-input-row" *ngIf="!discountApplied">
+          <input type="text" [(ngModel)]="discountCode" placeholder="{{ 'CART.DISCOUNT_PLACEHOLDER' | translate }}" class="discount-input" (keyup.enter)="applyDiscountCode()" />
+          <button class="discount-apply-btn" (click)="applyDiscountCode()" [disabled]="discountValidating">
+            {{ discountValidating ? '...' : ('CART.APPLY' | translate) }}
+          </button>
+        </div>
+        <div class="discount-applied" *ngIf="discountApplied">
+          <span class="discount-tag">
+            <code>{{ discountCode | uppercase }}</code> — {{ discountPercent }}% OFF
+          </span>
+          <button class="discount-remove-btn" (click)="removeDiscount()">&times;</button>
+        </div>
+        <p class="discount-error" *ngIf="discountError">{{ discountError }}</p>
+      </div>
+
+      <!-- Discount Amount Row -->
+      <div class="summary-row discount-row" *ngIf="discountApplied">
+        <span>{{ 'CART.DISCOUNT' | translate }}</span>
+        <span class="discount-amount">-€{{ cartService.getDiscountAmount(discountPercent) | number:'1.2-2' }}</span>
+      </div>
       
       <div class="summary-row shipping-carrier-info">
         <div class="carrier-details">
@@ -50,7 +73,7 @@
 
       <div class="summary-row total">
         <span>{{ 'CART.TOTAL' | translate }}</span>
-        <span>€{{ cartService.getFinalTotal() | number:'1.2-2' }}</span>
+        <span>€{{ (discountApplied ? cartService.getDiscountedTotal(discountPercent) : cartService.getFinalTotal()) | number:'1.2-2' }}</span>
       </div>
 
       <div class="payment-method-selector" style="margin-top: 15px; margin-bottom: 15px;">

@@ -142,7 +142,13 @@
           </ul>
 
           <div class="product-hero__price">
-            <span class="price">€{{ product.price }}</span>
+            <div class="price-group">
+              <span class="price">€{{ product.price }}</span>
+              <span class="original-price" *ngIf="product.originalPrice && product.originalPrice > product.price">€{{ product.originalPrice }}</span>
+            </div>
+            <span class="discount-badge" *ngIf="product.originalPrice && product.originalPrice > product.price">
+              -{{ ((1 - product.price / product.originalPrice!) * 100) | number:'1.0-0' }}% OFF
+            </span>
             <span class="stock" [class.low-stock]="product.stockQuantity > 0 && product.stockQuantity <= 3" [class.out]="product.stockQuantity === 0">
               {{ product.stockQuantity > 0 ? ('PRODUCTS.IN_STOCK' | translate: { count: product.stockQuantity }) : ('PRODUCTS.OUT_OF_STOCK' | translate) }}
             </span>

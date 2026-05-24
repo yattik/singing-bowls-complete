@@ -17,6 +17,7 @@ import { MediaModule } from './media/media.module';
 import { AdminModule } from './admin/admin.module';
 import { FeaturedProductsModule } from './featured-products/featured-products.module';
 import { ContactModule } from './contact/contact.module';
+import { DiscountCodesModule } from './discount-codes/discount-codes.module';
 
 @Module({
   imports: [
@@ -67,6 +68,7 @@ import { ContactModule } from './contact/contact.module';
     AdminModule,
     FeaturedProductsModule,
     ContactModule,
+    DiscountCodesModule,
   ],
   providers: [
     {

@@ -81,6 +81,9 @@ export class Order {
   @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
   discount: number;
 
+  @Column({ length: 50, nullable: true })
+  discountCode: string;
+
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   total: number;
 
@@ -111,6 +114,10 @@ export class Order {
   // This prevents double-restoring stock if webhooks fire multiple times
   @Column({ type: 'boolean', default: false })
   stockRestored: boolean;
+
+  // True only while this order is currently consuming product stock.
+  @Column({ type: 'boolean', default: false })
+  stockDeducted: boolean;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

@@ -7,6 +7,7 @@ import { OrderItem } from './entities/order-item.entity';
 import { Product } from '../products/entities/product.entity';
 import { CreateOrderDto, UpdateOrderStatusDto } from './dto/order.dto';
 import { EmailService } from '../email/email.service';
+import { DiscountCodesService } from '../discount-codes/discount-codes.service';
 
 @Injectable()
 export class OrdersService {
@@ -19,6 +20,7 @@ export class OrdersService {
     private productsRepository: Repository<Product>,
     private configService: ConfigService,
     private emailService: EmailService,
+    private discountCodesService: DiscountCodesService,
   ) {}
 
   private generateOrderNumber(): string {
@@ -32,7 +34,7 @@ export class OrdersService {
   }
 
   async create(createOrderDto: CreateOrderDto, userId?: string) {
-    const { items, ...shippingInfo } = createOrderDto;
+    const { items, discountCode, ...shippingInfo } = createOrderDto;
 
     const orderId = await this.ordersRepository.manager.transaction(
       async (transactionalEntityManager) => {
@@ -44,8 +46,12 @@ export class OrdersService {
         let subtotal = 0;
         let totalWeightKg = 0;
         const orderItems = [];
+        const requestedQuantities = new Map<string, number>();
 
         for (const item of items) {
+          const requestedQuantity = (requestedQuantities.get(item.productId) || 0) + item.quantity;
+          requestedQuantities.set(item.productId, requestedQuantity);
+
           const product = await transactionalProductsRepo.findOne({
             where: { id: item.productId },
             relations: ['translations'],
@@ -55,7 +61,7 @@ export class OrdersService {
             throw new NotFoundException(`Product ${item.productId} not found`);
           }
 
-          if (product.stockQuantity < item.quantity) {
+          if (product.stockQuantity < requestedQuantity) {
             throw new BadRequestException(`Insufficient stock for ${product.sku}`);
           }
 
@@ -73,10 +79,6 @@ export class OrdersService {
             unitPrice: product.price,
             subtotal: itemSubtotal,
           });
-
-          // Decrease stock in the same transaction as order creation.
-          product.stockQuantity -= item.quantity;
-          await transactionalProductsRepo.save(product);
         }
 
         // Calculate shipping
@@ -92,7 +94,16 @@ export class OrdersService {
           else shippingCost = 25; // more than 5kg
         }
 
-        const total = subtotal + shippingCost;
+        // Apply discount code (discount applies to product subtotal only, NOT shipping)
+        let discountAmount = 0;
+        if (discountCode && userId) {
+          const validation = await this.discountCodesService.validate(discountCode, subtotal, userId);
+          if (validation.valid) {
+            discountAmount = validation.discountAmount;
+          }
+        }
+
+        const total = subtotal - discountAmount + shippingCost;
 
         // Generate order number that fits DB constraint.
         const orderNumber = this.generateOrderNumber();
@@ -103,11 +114,18 @@ export class OrdersService {
           ...shippingInfo,
           subtotal,
           shippingCost,
+          discount: discountAmount,
+          discountCode: discountAmount > 0 ? discountCode?.toUpperCase() : null,
           total,
           status: 'pending',
         });
 
         await transactionalOrdersRepo.save(order);
+
+        // Record discount code usage
+        if (discountCode && userId && discountAmount > 0) {
+          await this.discountCodesService.recordUsage(discountCode, userId, order.id);
+        }
 
         for (const itemData of orderItems) {
           const orderItem = transactionalOrderItemsRepo.create({
@@ -201,6 +219,51 @@ export class OrdersService {
     return this.findOne(id);
   }
 
+  async deductStockForOrder(orderId: string): Promise<boolean> {
+    return await this.ordersRepository.manager.transaction(
+      async (transactionalEntityManager) => {
+        const transactionalOrdersRepo = transactionalEntityManager.getRepository(Order);
+        const transactionalProductsRepo = transactionalEntityManager.getRepository(Product);
+
+        const order = await transactionalOrdersRepo.findOne({
+          where: { id: orderId },
+          relations: ['items'],
+          lock: { mode: 'pessimistic_write' },
+        });
+
+        if (!order) {
+          throw new NotFoundException('Order not found');
+        }
+
+        if (order.stockDeducted) {
+          console.log(`Stock already deducted for order ${order.orderNumber}, skipping`);
+          return false;
+        }
+
+        for (const item of order.items) {
+          const result = await transactionalProductsRepo
+            .createQueryBuilder()
+            .update(Product)
+            .set({ stockQuantity: () => `"stockQuantity" - ${item.quantity}` })
+            .where('id = :productId', { productId: item.productId })
+            .andWhere('"stockQuantity" >= :quantity', { quantity: item.quantity })
+            .execute();
+
+          if (result.affected !== 1) {
+            throw new BadRequestException(`Insufficient stock for ${item.productSku}`);
+          }
+        }
+
+        order.stockDeducted = true;
+        order.stockRestored = false;
+        await transactionalOrdersRepo.save(order);
+
+        console.log(`Stock deducted for order ${order.orderNumber}`);
+        return true;
+      },
+    );
+  }
+
   /**
    * Idempotent stock restoration method.
    * This method can be safely called multiple times - it will only restore stock once.
@@ -226,6 +289,15 @@ export class OrdersService {
           throw new NotFoundException('Order not found');
         }
 
+        if (!order.stockDeducted) {
+          if (!order.stockRestored) {
+            order.stockRestored = true;
+            await transactionalOrdersRepo.save(order);
+          }
+          console.log(`No stock was deducted for order ${order.orderNumber}, skipping restore`);
+          return false;
+        }
+
         // Check if stock was already restored (idempotency check)
         if (order.stockRestored) {
           console.log(`Stock already restored for order ${order.orderNumber}, skipping`);
@@ -243,6 +315,7 @@ export class OrdersService {
 
         // Mark stock as restored
         order.stockRestored = true;
+        order.stockDeducted = false;
         await transactionalOrdersRepo.save(order);
 
         console.log(`Stock restored for order ${order.orderNumber}`);

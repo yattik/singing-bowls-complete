@@ -502,6 +502,9 @@ export class CartComponent implements OnInit {
       this.router.navigate(['/signin']);
       return;
     }
+
+    // Prevent double-click / multiple submissions
+    if (this.isCheckingOut) return;
     
     if (this.cartService.items.length === 0) {
       alert('Your cart is empty!');
@@ -606,12 +609,11 @@ export class CartComponent implements OnInit {
       }
     });
 
+    // This code only runs if there's an immediate error (e.g. validation failure).
+    // On success, the browser is redirected to /account before reaching here.
     if (error) {
       this.paymentError = error.message || 'An unexpected error occurred.';
       this.isCheckingOut = false;
-    } else {
-      // Clear cart
-      this.cartService.clearCart();
     }
   }
   

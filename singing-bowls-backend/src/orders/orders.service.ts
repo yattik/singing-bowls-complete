@@ -224,10 +224,11 @@ export class OrdersService {
       async (transactionalEntityManager) => {
         const transactionalOrdersRepo = transactionalEntityManager.getRepository(Order);
         const transactionalProductsRepo = transactionalEntityManager.getRepository(Product);
+        const transactionalItemsRepo = transactionalEntityManager.getRepository(OrderItem);
 
+        // Lock the order row WITHOUT relations to avoid FOR UPDATE + LEFT JOIN issues
         const order = await transactionalOrdersRepo.findOne({
           where: { id: orderId },
-          relations: ['items'],
           lock: { mode: 'pessimistic_write' },
         });
 
@@ -240,17 +241,48 @@ export class OrdersService {
           return false;
         }
 
-        for (const item of order.items) {
+        // Load items separately within the same transaction
+        const items = await transactionalItemsRepo.find({
+          where: { orderId: order.id },
+        });
+
+        if (!items || items.length === 0) {
+          throw new BadRequestException(`Order ${order.orderNumber} has no items`);
+        }
+
+        for (const item of items) {
+          const qty = Number(item.quantity);
+          if (!Number.isInteger(qty) || qty < 1) {
+            throw new BadRequestException(`Invalid quantity for ${item.productSku}`);
+          }
+
+          // Check current stock level for logging
+          const product = await transactionalProductsRepo.findOne({
+            where: { id: item.productId },
+          });
+          console.log(
+            `[deductStock] order=${order.orderNumber}, product=${item.productSku}, ` +
+            `currentStock=${product?.stockQuantity ?? 'NOT_FOUND'}, requested=${qty}`,
+          );
+
+          if (!product) {
+            throw new BadRequestException(
+              `Product ${item.productSku} not found when deducting stock`,
+            );
+          }
+
           const result = await transactionalProductsRepo
             .createQueryBuilder()
             .update(Product)
-            .set({ stockQuantity: () => `"stockQuantity" - ${item.quantity}` })
+            .set({ stockQuantity: () => `"stockQuantity" - ${qty}` })
             .where('id = :productId', { productId: item.productId })
-            .andWhere('"stockQuantity" >= :quantity', { quantity: item.quantity })
+            .andWhere('"stockQuantity" >= :minQty', { minQty: qty })
             .execute();
 
-          if (result.affected !== 1) {
-            throw new BadRequestException(`Insufficient stock for ${item.productSku}`);
+          if (!result.affected || result.affected < 1) {
+            throw new BadRequestException(
+              `Insufficient stock for ${item.productSku}: requested ${qty}, available ${product.stockQuantity}`,
+            );
           }
         }
 
@@ -258,7 +290,7 @@ export class OrdersService {
         order.stockRestored = false;
         await transactionalOrdersRepo.save(order);
 
-        console.log(`Stock deducted for order ${order.orderNumber}`);
+        console.log(`Stock deducted successfully for order ${order.orderNumber}`);
         return true;
       },
     );
@@ -277,11 +309,11 @@ export class OrdersService {
       async (transactionalEntityManager) => {
         const transactionalOrdersRepo = transactionalEntityManager.getRepository(Order);
         const transactionalProductsRepo = transactionalEntityManager.getRepository(Product);
+        const transactionalItemsRepo = transactionalEntityManager.getRepository(OrderItem);
 
-        // Lock the order row to prevent concurrent modifications
+        // Lock the order row WITHOUT relations to avoid FOR UPDATE + LEFT JOIN issues
         const order = await transactionalOrdersRepo.findOne({
           where: { id: orderId },
-          relations: ['items'],
           lock: { mode: 'pessimistic_write' },
         });
 
@@ -304,8 +336,13 @@ export class OrdersService {
           return false;
         }
 
+        // Load items separately within the same transaction
+        const items = await transactionalItemsRepo.find({
+          where: { orderId: order.id },
+        });
+
         // Restore stock for each item
-        for (const item of order.items) {
+        for (const item of items) {
           await transactionalProductsRepo.increment(
             { id: item.productId },
             'stockQuantity',

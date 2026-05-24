@@ -38,39 +38,71 @@ export class AccountComponent implements OnInit, OnDestroy {
     const paymentIntentId = params.get('payment_intent');
     const redirectStatus = params.get('redirect_status');
 
-    if (paymentIntentId && redirectStatus === 'succeeded') {
-      // Verify with the backend to mark order as paid (needed when webhook is unavailable locally)
-      this.orderService.verifyPayment(paymentIntentId).subscribe({
-        next: (result) => {
-          const isPaid = result.status === 'succeeded' && result.orderStatus === 'paid';
-          const isRefunded = result.status === 'refunded' || result.orderStatus === 'refunded';
-          const isFailed = result.status === 'failed' || result.orderStatus === 'payment_failed';
+    if (paymentIntentId) {
+      if (redirectStatus === 'succeeded') {
+        // Verify with the backend to mark order as paid
+        this.orderService.verifyPayment(paymentIntentId).subscribe({
+          next: (result) => {
+            const isPaid = result.status === 'succeeded' && result.orderStatus === 'paid';
+            const isRefunded = result.status === 'refunded' || result.orderStatus === 'refunded';
+            const isFailed = result.status === 'failed' || result.orderStatus === 'payment_failed';
+            const isProcessing = result.providerStatus === 'processing';
 
-          if (isPaid && result.orderNumber) {
-            this.cartService.clearCart();
-            this.paymentSuccessMessage = `Order #${result.orderNumber} confirmed! Thank you for your purchase.`;
-          } else if (isPaid) {
-            this.cartService.clearCart();
-            this.paymentSuccessMessage = 'Payment successful! Thank you for your purchase.';
-          } else if (isRefunded) {
-            this.paymentSuccessMessage = result.orderNumber
-              ? `Order #${result.orderNumber} could not be completed because an item is no longer available. The payment has been refunded.`
-              : 'Payment was refunded because an item is no longer available.';
-          } else if (isFailed) {
-            this.paymentSuccessMessage = 'Payment could not be completed. Your cart has not been cleared.';
-          } else {
+            if (isPaid && result.orderNumber) {
+              this.cartService.clearCart();
+              this.paymentSuccessMessage = `Order #${result.orderNumber} confirmed! Thank you for your purchase.`;
+            } else if (isPaid) {
+              this.cartService.clearCart();
+              this.paymentSuccessMessage = 'Payment successful! Thank you for your purchase.';
+            } else if (isRefunded) {
+              this.paymentSuccessMessage = result.orderNumber
+                ? `Order #${result.orderNumber} could not be completed because an item is no longer available. The payment has been refunded.`
+                : 'Payment was refunded because an item is no longer available.';
+            } else if (isFailed) {
+              this.paymentSuccessMessage = 'Payment could not be completed. Your cart has not been cleared.';
+            } else if (isProcessing) {
+              this.paymentSuccessMessage = 'Payment is being processed. Your order will be confirmed shortly.';
+            } else {
+              this.paymentSuccessMessage = 'Payment received. Your order is being processed.';
+            }
+            this.router.navigate([], { replaceUrl: true, queryParams: {} });
+            this.loadOrders();
+          },
+          error: () => {
             this.paymentSuccessMessage = 'Payment received. Your order is being processed.';
+            this.router.navigate([], { replaceUrl: true, queryParams: {} });
+            this.loadOrders();
           }
-          // Clean Stripe params from URL
-          this.router.navigate([], { replaceUrl: true, queryParams: {} });
-          this.loadOrders();
-        },
-        error: () => {
-          this.paymentSuccessMessage = 'Payment received. Your order is being processed.';
-          this.router.navigate([], { replaceUrl: true, queryParams: {} });
-          this.loadOrders(); // Always load orders so isLoading doesn't get stuck
-        }
-      });
+        });
+      } else if (redirectStatus === 'failed') {
+        this.paymentSuccessMessage = 'Payment failed. Please try again from your cart.';
+        this.router.navigate([], { replaceUrl: true, queryParams: {} });
+        this.loadOrders();
+      } else if (redirectStatus === 'processing') {
+        this.paymentSuccessMessage = 'Payment is being processed. Your order will be confirmed shortly.';
+        this.router.navigate([], { replaceUrl: true, queryParams: {} });
+        this.loadOrders();
+      } else {
+        // Unknown status — verify with backend to be safe
+        this.orderService.verifyPayment(paymentIntentId).subscribe({
+          next: (result) => {
+            if (result.status === 'succeeded' && result.orderStatus === 'paid') {
+              this.cartService.clearCart();
+              this.paymentSuccessMessage = result.orderNumber
+                ? `Order #${result.orderNumber} confirmed! Thank you for your purchase.`
+                : 'Payment successful! Thank you for your purchase.';
+            } else {
+              this.paymentSuccessMessage = 'Payment received. Your order is being processed.';
+            }
+            this.router.navigate([], { replaceUrl: true, queryParams: {} });
+            this.loadOrders();
+          },
+          error: () => {
+            this.router.navigate([], { replaceUrl: true, queryParams: {} });
+            this.loadOrders();
+          }
+        });
+      }
     }
 
     // Subscribe to current user.

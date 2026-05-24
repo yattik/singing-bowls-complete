@@ -190,6 +190,11 @@ export class PaymentsService {
         try {
           await this.ordersService.deductStockForOrder(payment.orderId);
         } catch (error) {
+          console.error(
+            `[capturePayPalOrder] Stock deduction failed for order ${payment.orderId}, ` +
+            `PayPal order ${paypalOrderId}. Issuing automatic refund.`,
+            error instanceof Error ? error.message : error,
+          );
           const captureId = this.getPayPalCaptureId(result);
           await this.refundPayPalCaptureForStockFailure(payment, captureId, error);
 
@@ -300,6 +305,11 @@ export class PaymentsService {
     try {
       await this.ordersService.deductStockForOrder(payment.orderId);
     } catch (error) {
+      console.error(
+        `[handlePaymentSuccess] Stock deduction failed for order ${payment.orderId}, ` +
+        `payment intent ${paymentIntent.id}. Issuing automatic refund.`,
+        error instanceof Error ? error.message : error,
+      );
       await this.refundStripePaymentForStockFailure(payment, paymentIntent, error);
       return;
     }
@@ -347,9 +357,13 @@ export class PaymentsService {
 
     if (paymentIntent.status === 'succeeded') {
       await this.handlePaymentSuccess(paymentIntent);
-    } else if (paymentIntent.status === 'canceled' || paymentIntent.last_payment_error) {
+    } else if (
+      paymentIntent.status === 'canceled' ||
+      paymentIntent.last_payment_error
+    ) {
       await this.handlePaymentFailed(paymentIntent);
     }
+    // 'requires_action' and 'processing' are transitional states — no action needed
 
     const payment = await this.paymentsRepository.findOne({
       where: { stripePaymentIntentId: paymentIntentId },

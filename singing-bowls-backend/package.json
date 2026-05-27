@@ -24,7 +24,8 @@
     "migration:revert": "typeorm-ts-node-commonjs migration:revert",
     "seed:products": "ts-node -r tsconfig-paths/register src/seeds/seed-products.ts",
     "seed:featured": "ts-node -r tsconfig-paths/register src/seeds/seed-featured-products.ts",
-    "seed:admin": "ts-node -r tsconfig-paths/register src/seeds/seed-admin-user.ts"
+    "seed:admin": "ts-node -r tsconfig-paths/register src/seeds/seed-admin-user.ts",
+    "seed:test-user": "ts-node -r tsconfig-paths/register src/seeds/seed-test-user.ts"
   },
   "dependencies": {
     "@nestjs-modules/mailer": "^1.10.3",

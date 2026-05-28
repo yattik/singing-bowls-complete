@@ -1,0 +1,284 @@
+<div class="order-detail">
+  <!-- Back Link -->
+  <button class="back-link" (click)="goBack()">
+    <i class="fas fa-arrow-left"></i> Back to Orders
+  </button>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="loading">
+    <i class="fas fa-spinner fa-spin"></i> Loading order...
+  </div>
+
+  <!-- Error -->
+  <div class="error-message" *ngIf="error">
+    <i class="fas fa-exclamation-triangle"></i> {{ error }}
+  </div>
+
+  <div *ngIf="order && !loading">
+    <!-- Header -->
+    <div class="detail-header">
+      <div class="header-info">
+        <h1>Order <code>{{ order.orderNumber }}</code></h1>
+        <span class="order-date">{{ order.createdAt | date:'MMMM d, y — HH:mm' }}</span>
+      </div>
+      <div class="header-actions">
+        <span class="status-badge" [ngClass]="getStatusClass(order.status)">
+          {{ formatStatus(order.status) }}
+        </span>
+        <button class="btn-update-status" *ngIf="availableStatuses.length > 0" (click)="openStatusModal()">
+          <i class="fas fa-edit"></i> Update Status
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="detail-grid">
+      <!-- ── Left Column ──────────────────── -->
+      <div class="detail-left">
+
+        <!-- Order Items -->
+        <div class="detail-card">
+          <h2><i class="fas fa-box"></i> Items ({{ order.items.length }})</h2>
+          <div class="items-list">
+            <div class="item-row" *ngFor="let item of order.items">
+              <div class="item-thumb">
+                <img *ngIf="getItemImage(item)" [src]="getItemImage(item)" [alt]="item.productTitle" />
+                <div *ngIf="!getItemImage(item)" class="no-image"><i class="fas fa-image"></i></div>
+              </div>
+              <div class="item-info">
+                <span class="item-title">{{ item.productTitle }}</span>
+                <span class="item-sku">SKU: {{ item.productSku }}</span>
+              </div>
+              <div class="item-qty">× {{ item.quantity }}</div>
+              <div class="item-price">€{{ item.unitPrice | number:'1.2-2' }}</div>
+              <div class="item-subtotal">€{{ item.subtotal | number:'1.2-2' }}</div>
+            </div>
+          </div>
+
+          <div class="order-totals">
+            <div class="total-row">
+              <span>Subtotal</span>
+              <span>€{{ order.subtotal | number:'1.2-2' }}</span>
+            </div>
+            <div class="total-row" *ngIf="order.discount > 0">
+              <span class="discount-label">
+                Discount
+                <code *ngIf="order.discountCode">{{ order.discountCode }}</code>
+              </span>
+              <span class="discount-value">-€{{ order.discount | number:'1.2-2' }}</span>
+            </div>
+            <div class="total-row">
+              <span>Shipping</span>
+              <span>{{ order.shippingCost == 0 ? 'Free' : ('€' + (order.shippingCost | number:'1.2-2')) }}</span>
+            </div>
+            <div class="total-row grand-total">
+              <span>Total</span>
+              <span>€{{ order.total | number:'1.2-2' }} {{ order.currency }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Info -->
+        <div class="detail-card" *ngIf="order.payment">
+          <h2><i class="fas fa-credit-card"></i> Payment</h2>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Provider</span>
+              <span class="info-value capitalize">{{ order.payment.paymentProvider }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Status</span>
+              <span class="info-value">
+                <span class="status-badge" [ngClass]="getStatusClass(order.payment.status)">
+                  {{ formatStatus(order.payment.status) }}
+                </span>
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Amount</span>
+              <span class="info-value">€{{ order.payment.amount | number:'1.2-2' }}</span>
+            </div>
+            <div class="info-item" *ngIf="order.payment.paymentMethod">
+              <span class="info-label">Method</span>
+              <span class="info-value">{{ order.payment.paymentMethod }}</span>
+            </div>
+            <div class="info-item" *ngIf="order.payment.stripePaymentIntentId">
+              <span class="info-label">Stripe PI</span>
+              <span class="info-value mono">{{ order.payment.stripePaymentIntentId }}</span>
+            </div>
+            <div class="info-item" *ngIf="order.payment.paypalOrderId">
+              <span class="info-label">PayPal Order</span>
+              <span class="info-value mono">{{ order.payment.paypalOrderId }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tracking -->
+        <div class="detail-card" *ngIf="order.trackingNumber || order.shippedAt || order.deliveredAt">
+          <h2><i class="fas fa-shipping-fast"></i> Tracking</h2>
+          <div class="info-grid">
+            <div class="info-item" *ngIf="order.trackingNumber">
+              <span class="info-label">Tracking #</span>
+              <span class="info-value mono">{{ order.trackingNumber }}</span>
+            </div>
+            <div class="info-item" *ngIf="order.carrier">
+              <span class="info-label">Carrier</span>
+              <span class="info-value">{{ order.carrier }}</span>
+            </div>
+            <div class="info-item" *ngIf="order.shippedAt">
+              <span class="info-label">Shipped</span>
+              <span class="info-value">{{ order.shippedAt | date:'MMM d, y HH:mm' }}</span>
+            </div>
+            <div class="info-item" *ngIf="order.deliveredAt">
+              <span class="info-label">Delivered</span>
+              <span class="info-value">{{ order.deliveredAt | date:'MMM d, y HH:mm' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="detail-card" *ngIf="order.customerNotes || order.adminNotes">
+          <h2><i class="fas fa-sticky-note"></i> Notes</h2>
+          <div class="notes-section" *ngIf="order.customerNotes">
+            <strong>Customer Note</strong>
+            <p>{{ order.customerNotes }}</p>
+          </div>
+          <div class="notes-section" *ngIf="order.adminNotes">
+            <strong>Admin Note</strong>
+            <p>{{ order.adminNotes }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Right Column ─────────────────── -->
+      <div class="detail-right">
+
+        <!-- Customer -->
+        <div class="detail-card">
+          <h2><i class="fas fa-user"></i> Customer</h2>
+          <div class="customer-info" *ngIf="order.user">
+            <p class="customer-name">{{ order.user.firstName }} {{ order.user.lastName }}</p>
+            <p class="customer-email-link">{{ order.user.email }}</p>
+          </div>
+          <div class="customer-info" *ngIf="!order.user">
+            <p class="text-muted">Guest order</p>
+          </div>
+        </div>
+
+        <!-- Shipping Address -->
+        <div class="detail-card">
+          <h2><i class="fas fa-truck"></i> Shipping Address</h2>
+          <div class="address-block">
+            <p class="addr-name">{{ order.shippingFullName }}</p>
+            <p>{{ order.shippingAddressLine1 }}</p>
+            <p *ngIf="order.shippingAddressLine2">{{ order.shippingAddressLine2 }}</p>
+            <p>{{ order.shippingCity }}<span *ngIf="order.shippingState">, {{ order.shippingState }}</span> {{ order.shippingPostalCode }}</p>
+            <p>{{ order.shippingCountry }}</p>
+            <div class="addr-contacts">
+              <p><i class="fas fa-envelope"></i> {{ order.shippingEmail }}</p>
+              <p *ngIf="order.shippingPhone"><i class="fas fa-phone"></i> {{ order.shippingPhone }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Billing Address -->
+        <div class="detail-card" *ngIf="order.billingAddressLine1">
+          <h2><i class="fas fa-file-invoice"></i> Billing Address</h2>
+          <div class="address-block">
+            <p class="addr-name">{{ order.billingFullName }}</p>
+            <p>{{ order.billingAddressLine1 }}</p>
+            <p *ngIf="order.billingAddressLine2">{{ order.billingAddressLine2 }}</p>
+            <p>{{ order.billingCity }}<span *ngIf="order.billingState">, {{ order.billingState }}</span> {{ order.billingPostalCode }}</p>
+            <p>{{ order.billingCountry }}</p>
+            <div class="addr-contacts">
+              <p *ngIf="order.billingEmail"><i class="fas fa-envelope"></i> {{ order.billingEmail }}</p>
+              <p *ngIf="order.billingPhone"><i class="fas fa-phone"></i> {{ order.billingPhone }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="detail-card" *ngIf="!order.billingAddressLine1">
+          <h2><i class="fas fa-file-invoice"></i> Billing Address</h2>
+          <p class="text-muted">Same as shipping address</p>
+        </div>
+
+        <!-- Timeline -->
+        <div class="detail-card">
+          <h2><i class="fas fa-clock"></i> Timeline</h2>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">
+                <span class="timeline-label">Created</span>
+                <span class="timeline-date">{{ order.createdAt | date:'MMM d, y HH:mm' }}</span>
+              </div>
+            </div>
+            <div class="timeline-item" *ngIf="order.updatedAt !== order.createdAt">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">
+                <span class="timeline-label">Last Updated</span>
+                <span class="timeline-date">{{ order.updatedAt | date:'MMM d, y HH:mm' }}</span>
+              </div>
+            </div>
+            <div class="timeline-item" *ngIf="order.shippedAt">
+              <div class="timeline-dot shipped"></div>
+              <div class="timeline-content">
+                <span class="timeline-label">Shipped</span>
+                <span class="timeline-date">{{ order.shippedAt | date:'MMM d, y HH:mm' }}</span>
+              </div>
+            </div>
+            <div class="timeline-item" *ngIf="order.deliveredAt">
+              <div class="timeline-dot delivered"></div>
+              <div class="timeline-content">
+                <span class="timeline-label">Delivered</span>
+                <span class="timeline-date">{{ order.deliveredAt | date:'MMM d, y HH:mm' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Update Modal -->
+  <div class="modal-overlay" *ngIf="showStatusModal" (click)="closeStatusModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Update Order Status</h3>
+        <button class="modal-close" (click)="closeStatusModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-field">
+          <label>New Status</label>
+          <select [(ngModel)]="newStatus" class="modal-select">
+            <option *ngFor="let s of availableStatuses" [value]="s">{{ formatStatus(s) }}</option>
+          </select>
+        </div>
+
+        <div class="modal-field" *ngIf="newStatus === 'shipped'">
+          <label>Tracking Number</label>
+          <input type="text" [(ngModel)]="trackingNumber" placeholder="e.g. 1Z999AA10123456784" class="modal-input" />
+        </div>
+
+        <div class="modal-field" *ngIf="newStatus === 'shipped'">
+          <label>Carrier</label>
+          <input type="text" [(ngModel)]="carrier" placeholder="e.g. Colissimo, DHL, UPS" class="modal-input" />
+        </div>
+
+        <div class="modal-field">
+          <label>Admin Notes <span class="optional">(optional)</span></label>
+          <textarea [(ngModel)]="adminNotes" placeholder="Internal note..." class="modal-textarea" rows="3"></textarea>
+        </div>
+
+        <div class="modal-error" *ngIf="statusError">
+          <i class="fas fa-exclamation-circle"></i> {{ statusError }}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeStatusModal()">Cancel</button>
+        <button class="btn-confirm" (click)="updateStatus()" [disabled]="updatingStatus || !newStatus">
+          {{ updatingStatus ? 'Updating...' : 'Update Status' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

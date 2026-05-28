@@ -9,6 +9,7 @@ import { ProductTranslation } from '../products/entities/product-translation.ent
 import { ProductMedia } from '../products/entities/product-media.entity';
 import { FeaturedProduct } from '../featured-products/entities/featured-product.entity';
 import { User } from '../users/entities/user.entity';
+import { OrdersModule } from '../orders/orders.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { User } from '../users/entities/user.entity';
       FeaturedProduct,
       User,
     ]),
+    OrdersModule,
   ],
   controllers: [AdminController],
   providers: [AdminService, AdminBootstrapService],

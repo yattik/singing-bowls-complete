@@ -84,7 +84,14 @@ export class AdminService {
     };
   }
 
-  async getAllOrders(page: number = 1, limit: number = 20, status?: string) {
+  async getAllOrders(
+    page: number = 1,
+    limit: number = 20,
+    status?: string,
+    search?: string,
+    dateFrom?: string,
+    dateTo?: string,
+  ) {
     const query = this.ordersRepository
       .createQueryBuilder('order')
       .leftJoinAndSelect('order.items', 'items')
@@ -92,7 +99,23 @@ export class AdminService {
       .orderBy('order.createdAt', 'DESC');
 
     if (status) {
-      query.where('order.status = :status', { status });
+      query.andWhere('order.status = :status', { status });
+    }
+
+    if (search) {
+      query.andWhere(
+        '(order.orderNumber ILIKE :search OR order.shippingFullName ILIKE :search OR order.shippingEmail ILIKE :search)',
+        { search: `%${search}%` },
+      );
+    }
+
+    if (dateFrom) {
+      query.andWhere('order.createdAt >= :dateFrom', { dateFrom });
+    }
+    if (dateTo) {
+      const toDate = new Date(dateTo);
+      toDate.setDate(toDate.getDate() + 1);
+      query.andWhere('order.createdAt < :dateTo', { dateTo: toDate.toISOString() });
     }
 
     const skip = (page - 1) * limit;
@@ -109,6 +132,19 @@ export class AdminService {
         totalPages: Math.ceil(total / limit),
       },
     };
+  }
+
+  async getOrderDetail(id: string) {
+    const order = await this.ordersRepository.findOne({
+      where: { id },
+      relations: ['items', 'items.product', 'items.product.media', 'user', 'payment'],
+    });
+
+    if (!order) {
+      throw new NotFoundException('Order not found');
+    }
+
+    return order;
   }
 
   // ─── Product CRUD ────────────────────────────────────────

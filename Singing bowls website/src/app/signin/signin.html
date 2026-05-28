@@ -65,9 +65,9 @@
         </span>
       </button>
 
-      <p class="switch-mode">
-        <a (click)="switchMode('signin')">{{ 'AUTH.BACK_TO_SIGN_IN' | translate }}</a>
-      </p>
+      <button type="button" class="btn btn-back" (click)="switchMode('signin')">
+        <i class="fas fa-arrow-left"></i> {{ 'AUTH.BACK_TO_SIGN_IN' | translate }}
+      </button>
     </form>
 
     <!-- Reset Password with OTP -->

@@ -1,0 +1,516 @@
+<section class="checkout-page">
+  <!-- Breadcrumb -->
+  <div class="checkout-breadcrumb">
+    <a routerLink="/cart" class="breadcrumb-link">
+      <i class="fas fa-arrow-left"></i> Back to Cart
+    </a>
+  </div>
+
+  <!-- Progress Stepper -->
+  <div class="stepper">
+    <div class="step" [class.active]="currentStep >= 1" [class.completed]="currentStep > 1" (click)="goToStep(1)">
+      <div class="step-circle">
+        <span *ngIf="currentStep <= 1">1</span>
+        <i *ngIf="currentStep > 1" class="fas fa-check"></i>
+      </div>
+      <span class="step-label">Shipping</span>
+    </div>
+    <div class="step-line" [class.active]="currentStep >= 2"></div>
+    <div class="step" [class.active]="currentStep >= 2" [class.completed]="currentStep > 2" (click)="goToStep(2)">
+      <div class="step-circle">
+        <span *ngIf="currentStep <= 2">2</span>
+        <i *ngIf="currentStep > 2" class="fas fa-check"></i>
+      </div>
+      <span class="step-label">Billing & Review</span>
+    </div>
+    <div class="step-line" [class.active]="currentStep >= 3"></div>
+    <div class="step" [class.active]="currentStep >= 3" (click)="goToStep(3)">
+      <div class="step-circle">3</div>
+      <span class="step-label">Payment</span>
+    </div>
+  </div>
+
+  <div class="checkout-layout">
+    <!-- ────────── LEFT: FORM AREA ────────── -->
+    <div class="checkout-form-area">
+
+      <!-- ═══ STEP 1: SHIPPING ADDRESS ═══ -->
+      <div class="form-section" *ngIf="currentStep === 1">
+        <h2><i class="fas fa-truck"></i> Shipping Address</h2>
+        <p class="section-subtitle">Where should we deliver your order?</p>
+
+        <!-- Saved Addresses Picker -->
+        <div class="saved-addr-picker" *ngIf="savedAddresses.length > 0">
+          <div class="saved-addr-picker-label">
+            <i class="fas fa-bookmark"></i>
+            <span>Use a saved address</span>
+          </div>
+          <div class="saved-addr-cards">
+            <button
+              type="button"
+              class="saved-addr-card"
+              *ngFor="let addr of savedAddresses"
+              [class.saved-addr-card-selected]="selectedSavedAddressId === addr.id"
+              (click)="applySavedAddress(addr)"
+            >
+              <div class="saved-addr-card-top">
+                <span class="saved-addr-name">{{ addr.fullName }}</span>
+                <span class="saved-addr-default-badge" *ngIf="addr.isDefault">
+                  <i class="fas fa-star"></i> Default
+                </span>
+                <i class="fas fa-check-circle saved-addr-check" *ngIf="selectedSavedAddressId === addr.id"></i>
+              </div>
+              <p class="saved-addr-text">{{ addr.addressLine1 }}<span *ngIf="addr.addressLine2">, {{ addr.addressLine2 }}</span></p>
+              <p class="saved-addr-text">{{ addr.postalCode }} {{ addr.city }}, {{ addr.country }}</p>
+            </button>
+            <button
+              type="button"
+              class="saved-addr-card saved-addr-card-new"
+              [class.saved-addr-card-selected]="selectedSavedAddressId === null"
+              (click)="selectedSavedAddressId = null"
+            >
+              <i class="fas fa-plus-circle"></i>
+              <span>Enter new address</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="ship-name">Full Name <span class="required">*</span></label>
+            <input id="ship-name" type="text" [(ngModel)]="shipping.fullName"
+                   (blur)="onShippingFieldBlur('fullName')"
+                   [class.invalid]="shippingErrors.fullName && shippingTouched.has('fullName')"
+                   placeholder="e.g. Jean Dupont" maxlength="200" />
+            <span class="field-error" *ngIf="shippingErrors.fullName && shippingTouched.has('fullName')">
+              {{ shippingErrors.fullName }}
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="ship-email">Email <span class="required">*</span></label>
+            <input id="ship-email" type="email" [(ngModel)]="shipping.email"
+                   (blur)="onShippingFieldBlur('email')"
+                   [class.invalid]="shippingErrors.email && shippingTouched.has('email')"
+                   placeholder="you@example.com" maxlength="255" />
+            <span class="field-error" *ngIf="shippingErrors.email && shippingTouched.has('email')">
+              {{ shippingErrors.email }}
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="ship-phone">Phone <span class="optional">(optional)</span></label>
+            <input id="ship-phone" type="tel" [(ngModel)]="shipping.phone"
+                   (blur)="onShippingFieldBlur('phone')"
+                   [class.invalid]="shippingErrors.phone && shippingTouched.has('phone')"
+                   placeholder="+33 6 12 34 56 78" maxlength="20" />
+            <span class="field-error" *ngIf="shippingErrors.phone && shippingTouched.has('phone')">
+              {{ shippingErrors.phone }}
+            </span>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="ship-addr1">Address Line 1 <span class="required">*</span></label>
+            <input id="ship-addr1" type="text" [(ngModel)]="shipping.addressLine1"
+                   (blur)="onShippingFieldBlur('addressLine1')"
+                   [class.invalid]="shippingErrors.addressLine1 && shippingTouched.has('addressLine1')"
+                   placeholder="Street address, P.O. box" maxlength="500" />
+            <span class="field-error" *ngIf="shippingErrors.addressLine1 && shippingTouched.has('addressLine1')">
+              {{ shippingErrors.addressLine1 }}
+            </span>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="ship-addr2">Address Line 2 <span class="optional">(optional)</span></label>
+            <input id="ship-addr2" type="text" [(ngModel)]="shipping.addressLine2"
+                   placeholder="Apartment, suite, unit, floor, etc." maxlength="500" />
+          </div>
+
+          <div class="form-group">
+            <label for="ship-city">City <span class="required">*</span></label>
+            <input id="ship-city" type="text" [(ngModel)]="shipping.city"
+                   (blur)="onShippingFieldBlur('city')"
+                   [class.invalid]="shippingErrors.city && shippingTouched.has('city')"
+                   placeholder="Paris" maxlength="100" />
+            <span class="field-error" *ngIf="shippingErrors.city && shippingTouched.has('city')">
+              {{ shippingErrors.city }}
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="ship-state">State / Region <span class="optional">(optional)</span></label>
+            <input id="ship-state" type="text" [(ngModel)]="shipping.state"
+                   placeholder="Île-de-France" maxlength="100" />
+          </div>
+
+          <div class="form-group">
+            <label for="ship-zip">Postal Code <span class="required">*</span></label>
+            <input id="ship-zip" type="text" [(ngModel)]="shipping.postalCode"
+                   (blur)="onShippingFieldBlur('postalCode')"
+                   [class.invalid]="shippingErrors.postalCode && shippingTouched.has('postalCode')"
+                   placeholder="75001" maxlength="10" />
+            <span class="field-error" *ngIf="shippingErrors.postalCode && shippingTouched.has('postalCode')">
+              {{ shippingErrors.postalCode }}
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="ship-country">Country <span class="required">*</span></label>
+            <select id="ship-country" [(ngModel)]="shipping.country"
+                    (blur)="onShippingFieldBlur('country')"
+                    [class.invalid]="shippingErrors.country && shippingTouched.has('country')">
+              <option value="" disabled>Select a country</option>
+              <option *ngFor="let c of countries" [value]="c.code">{{ c.name }}</option>
+            </select>
+            <span class="field-error" *ngIf="shippingErrors.country && shippingTouched.has('country')">
+              {{ shippingErrors.country }}
+            </span>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <a routerLink="/cart" class="btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Cart
+          </a>
+          <button class="btn-primary" (click)="nextStep()">
+            Continue to Billing <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ═══ STEP 2: BILLING & REVIEW ═══ -->
+      <div class="form-section" *ngIf="currentStep === 2">
+        <h2><i class="fas fa-file-invoice"></i> Billing Address</h2>
+
+        <div class="same-as-shipping">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="sameAsShipping" />
+            <span class="checkmark"></span>
+            Same as shipping address
+          </label>
+        </div>
+
+        <!-- Billing form (only if NOT same as shipping) -->
+        <div class="form-grid" *ngIf="!sameAsShipping">
+          <div class="form-group full-width">
+            <label for="bill-name">Full Name <span class="required">*</span></label>
+            <input id="bill-name" type="text" [(ngModel)]="billing.fullName"
+                   (blur)="onBillingFieldBlur('fullName')"
+                   [class.invalid]="billingErrors.fullName && billingTouched.has('fullName')"
+                   placeholder="e.g. Jean Dupont" maxlength="200" />
+            <span class="field-error" *ngIf="billingErrors.fullName && billingTouched.has('fullName')">
+              {{ billingErrors.fullName }}
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="bill-email">Email <span class="required">*</span></label>
+            <input id="bill-email" type="email" [(ngModel)]="billing.email"
+                   (blur)="onBillingFieldBlur('email')"
+                   [class.invalid]="billingErrors.email && billingTouched.has('email')"
+                   placeholder="you@example.com" maxlength="255" />
+            <span class="field-error" *ngIf="billingErrors.email && billingTouched.has('email')">
+              {{ billingErrors.email }}
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="bill-phone">Phone <span class="optional">(optional)</span></label>
+            <input id="bill-phone" type="tel" [(ngModel)]="billing.phone"
+                   (blur)="onBillingFieldBlur('phone')"
+                   [class.invalid]="billingErrors.phone && billingTouched.has('phone')"
+                   placeholder="+33 6 12 34 56 78" maxlength="20" />
+            <span class="field-error" *ngIf="billingErrors.phone && billingTouched.has('phone')">
+              {{ billingErrors.phone }}
+            </span>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="bill-addr1">Address Line 1 <span class="required">*</span></label>
+            <input id="bill-addr1" type="text" [(ngModel)]="billing.addressLine1"
+                   (blur)="onBillingFieldBlur('addressLine1')"
+                   [class.invalid]="billingErrors.addressLine1 && billingTouched.has('addressLine1')"
+                   placeholder="Street address, P.O. box" maxlength="500" />
+            <span class="field-error" *ngIf="billingErrors.addressLine1 && billingTouched.has('addressLine1')">
+              {{ billingErrors.addressLine1 }}
+            </span>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="bill-addr2">Address Line 2 <span class="optional">(optional)</span></label>
+            <input id="bill-addr2" type="text" [(ngModel)]="billing.addressLine2"
+                   placeholder="Apartment, suite, unit, floor, etc." maxlength="500" />
+          </div>
+
+          <div class="form-group">
+            <label for="bill-city">City <span class="required">*</span></label>
+            <input id="bill-city" type="text" [(ngModel)]="billing.city"
+                   (blur)="onBillingFieldBlur('city')"
+                   [class.invalid]="billingErrors.city && billingTouched.has('city')"
+                   placeholder="Paris" maxlength="100" />
+            <span class="field-error" *ngIf="billingErrors.city && billingTouched.has('city')">
+              {{ billingErrors.city }}
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="bill-state">State / Region <span class="optional">(optional)</span></label>
+            <input id="bill-state" type="text" [(ngModel)]="billing.state"
+                   placeholder="Île-de-France" maxlength="100" />
+          </div>
+
+          <div class="form-group">
+            <label for="bill-zip">Postal Code <span class="required">*</span></label>
+            <input id="bill-zip" type="text" [(ngModel)]="billing.postalCode"
+                   (blur)="onBillingFieldBlur('postalCode')"
+                   [class.invalid]="billingErrors.postalCode && billingTouched.has('postalCode')"
+                   placeholder="75001" maxlength="10" />
+            <span class="field-error" *ngIf="billingErrors.postalCode && billingTouched.has('postalCode')">
+              {{ billingErrors.postalCode }}
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="bill-country">Country <span class="required">*</span></label>
+            <select id="bill-country" [(ngModel)]="billing.country"
+                    (blur)="onBillingFieldBlur('country')"
+                    [class.invalid]="billingErrors.country && billingTouched.has('country')">
+              <option value="" disabled>Select a country</option>
+              <option *ngFor="let c of countries" [value]="c.code">{{ c.name }}</option>
+            </select>
+            <span class="field-error" *ngIf="billingErrors.country && billingTouched.has('country')">
+              {{ billingErrors.country }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Address Review Cards -->
+        <div class="address-review">
+          <h3>Review Addresses</h3>
+          <div class="address-cards">
+            <div class="address-card">
+              <div class="address-card-header">
+                <i class="fas fa-truck"></i> Shipping Address
+                <button class="edit-link" (click)="goToStep(1)">Edit</button>
+              </div>
+              <div class="address-card-body">
+                <p class="addr-name">{{ shipping.fullName }}</p>
+                <p>{{ shipping.addressLine1 }}</p>
+                <p *ngIf="shipping.addressLine2">{{ shipping.addressLine2 }}</p>
+                <p>{{ shipping.city }}<span *ngIf="shipping.state">, {{ shipping.state }}</span> {{ shipping.postalCode }}</p>
+                <p>{{ getCountryName(shipping.country) }}</p>
+                <p class="addr-contact">{{ shipping.email }}</p>
+                <p class="addr-contact" *ngIf="shipping.phone">{{ shipping.phone }}</p>
+              </div>
+            </div>
+            <div class="address-card">
+              <div class="address-card-header">
+                <i class="fas fa-file-invoice"></i> Billing Address
+                <span class="badge" *ngIf="sameAsShipping">Same as shipping</span>
+              </div>
+              <div class="address-card-body">
+                <ng-container *ngIf="sameAsShipping">
+                  <p class="addr-name">{{ shipping.fullName }}</p>
+                  <p>{{ shipping.addressLine1 }}</p>
+                  <p *ngIf="shipping.addressLine2">{{ shipping.addressLine2 }}</p>
+                  <p>{{ shipping.city }}<span *ngIf="shipping.state">, {{ shipping.state }}</span> {{ shipping.postalCode }}</p>
+                  <p>{{ getCountryName(shipping.country) }}</p>
+                </ng-container>
+                <ng-container *ngIf="!sameAsShipping">
+                  <p class="addr-name">{{ billing.fullName }}</p>
+                  <p>{{ billing.addressLine1 }}</p>
+                  <p *ngIf="billing.addressLine2">{{ billing.addressLine2 }}</p>
+                  <p>{{ billing.city }}<span *ngIf="billing.state">, {{ billing.state }}</span> {{ billing.postalCode }}</p>
+                  <p>{{ getCountryName(billing.country) }}</p>
+                  <p class="addr-contact">{{ billing.email }}</p>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button class="btn-secondary" (click)="prevStep()">
+            <i class="fas fa-arrow-left"></i> Back
+          </button>
+          <button class="btn-primary" (click)="nextStep()">
+            Continue to Payment <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ═══ STEP 3: PAYMENT ═══ -->
+      <div class="form-section" *ngIf="currentStep === 3">
+        <h2><i class="fas fa-credit-card"></i> Payment</h2>
+        <p class="section-subtitle">Choose your payment method and complete your purchase.</p>
+
+        <!-- Coupon Code Section -->
+        <div class="coupon-section">
+          <h3><i class="fas fa-tag"></i> Discount Code</h3>
+          <div class="discount-input-row" *ngIf="!discountApplied">
+            <input type="text" [(ngModel)]="discountCode" 
+                   placeholder="Enter discount code"
+                   class="discount-input"
+                   (keyup.enter)="applyDiscountCode()" />
+            <button class="discount-apply-btn" (click)="applyDiscountCode()" [disabled]="discountValidating">
+              {{ discountValidating ? '...' : 'Apply' }}
+            </button>
+          </div>
+          <div class="discount-applied" *ngIf="discountApplied">
+            <span class="discount-tag">
+              <i class="fas fa-check-circle"></i>
+              <code>{{ discountCode | uppercase }}</code> — {{ discountPercent }}% OFF
+            </span>
+            <button class="discount-remove-btn" (click)="removeDiscount()">&times;</button>
+          </div>
+          <p class="discount-error" *ngIf="discountError">{{ discountError }}</p>
+        </div>
+
+        <!-- Payment Method Selection -->
+        <div class="payment-methods" *ngIf="!showPaymentForm && !showPayPalButtons">
+          <h3>Payment Method</h3>
+          <div class="method-options">
+            <label class="method-card" [class.selected]="paymentMethod === 'stripe'">
+              <input type="radio" name="paymentMethod" value="stripe" [(ngModel)]="paymentMethod" />
+              <div class="method-content">
+                <img src="assets/stripe-logo.png" alt="Stripe" class="method-logo" />
+                <span>Credit / Debit Card</span>
+              </div>
+            </label>
+            <label class="method-card" [class.selected]="paymentMethod === 'paypal'">
+              <input type="radio" name="paymentMethod" value="paypal" [(ngModel)]="paymentMethod" />
+              <div class="method-content">
+                <img src="assets/paypal-logo.png" alt="PayPal" class="method-logo" />
+                <span>PayPal</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Place Order Button -->
+        <button class="place-order-btn" (click)="placeOrder()"
+                [disabled]="isProcessing"
+                *ngIf="!showPaymentForm && !showPayPalButtons">
+          <i class="fas fa-lock"></i>
+          {{ isProcessing ? 'Processing...' : 'Place Order & Pay' }}
+        </button>
+
+        <!-- Stripe Payment Form -->
+        <div class="payment-form-container" *ngIf="showPaymentForm">
+          <div class="payment-form-header">
+            <h3><i class="fas fa-credit-card"></i> Complete Payment</h3>
+            <button class="close-btn" (click)="closePaymentModal()">&times;</button>
+          </div>
+          <div #paymentElement class="stripe-element"></div>
+          <div *ngIf="paymentError" class="payment-error-msg">
+            <i class="fas fa-exclamation-circle"></i> {{ paymentError }}
+          </div>
+          <button class="place-order-btn" (click)="confirmStripePayment()" [disabled]="isProcessing">
+            <i class="fas fa-lock"></i>
+            {{ isProcessing ? 'Processing Payment...' : 'Pay Now' }}
+          </button>
+        </div>
+
+        <!-- PayPal Buttons -->
+        <div class="payment-form-container" *ngIf="showPayPalButtons">
+          <div class="payment-form-header">
+            <h3><i class="fab fa-paypal"></i> Complete Payment with PayPal</h3>
+            <button class="close-btn" (click)="closePaymentModal()">&times;</button>
+          </div>
+          <div *ngIf="paymentError" class="payment-error-msg">
+            <i class="fas fa-exclamation-circle"></i> {{ paymentError }}
+          </div>
+          <div #paypalButtonContainer class="paypal-container"></div>
+          <div *ngIf="isProcessing" class="processing-indicator">
+            <i class="fas fa-spinner fa-spin"></i> Processing payment...
+          </div>
+        </div>
+
+        <div class="step-actions" *ngIf="!showPaymentForm && !showPayPalButtons">
+          <button class="btn-secondary" (click)="prevStep()">
+            <i class="fas fa-arrow-left"></i> Back
+          </button>
+        </div>
+
+        <div class="security-note">
+          <i class="fas fa-shield-alt"></i>
+          Your payment is secured with SSL encryption. We never store your card details.
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────── RIGHT: ORDER SUMMARY ────────── -->
+    <div class="order-summary-sidebar">
+      <div class="summary-card">
+        <h3>Order Summary</h3>
+        <div class="summary-items">
+          <div class="summary-item" *ngFor="let item of cartService.items">
+            <div class="summary-item-image">
+              <img *ngIf="item.image" [src]="item.image" [alt]="item.title" />
+              <span class="item-qty-badge">{{ item.quantity }}</span>
+            </div>
+            <div class="summary-item-details">
+              <span class="summary-item-title">{{ item.title }}</span>
+              <span class="summary-item-price">€{{ (item.price * item.quantity) | number:'1.2-2' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>€{{ cartService.getTotal() | number:'1.2-2' }}</span>
+        </div>
+
+        <div class="summary-row" *ngIf="discountApplied">
+          <span class="discount-label">
+            <i class="fas fa-tag"></i> <code>{{ discountCode | uppercase }}</code> ({{ discountPercent }}%)
+          </span>
+          <span class="discount-value">-€{{ cartService.getDiscountAmount(discountPercent) | number:'1.2-2' }}</span>
+        </div>
+
+        <div class="summary-row">
+          <div class="shipping-label">
+            <span>Shipping</span>
+            <img src="assets/colissimoLogo.jpg" alt="Colissimo" class="carrier-logo" />
+          </div>
+          <span>{{ cartService.getShippingCost() === 0 ? 'Free' : ('€' + (cartService.getShippingCost() | number:'1.2-2')) }}</span>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="summary-row total-row">
+          <span>Total</span>
+          <span>€{{ (discountApplied ? cartService.getDiscountedTotal(discountPercent) : cartService.getFinalTotal()) | number:'1.2-2' }}</span>
+        </div>
+
+        <div class="free-shipping-note" *ngIf="cartService.getTotal() < 200">
+          <i class="fas fa-info-circle"></i>
+          Add €{{ (200 - cartService.getTotal()) | number:'1.0-0' }} more for free shipping
+        </div>
+
+        <!-- Compact coupon in sidebar (visible on all steps) -->
+        <div class="sidebar-coupon" *ngIf="currentStep !== 3">
+          <div class="sidebar-coupon-applied" *ngIf="discountApplied">
+            <span class="sidebar-coupon-tag">
+              <i class="fas fa-check-circle"></i>
+              <code>{{ discountCode | uppercase }}</code> — {{ discountPercent }}% OFF
+            </span>
+            <button class="discount-remove-btn" (click)="removeDiscount()">&times;</button>
+          </div>
+          <div class="sidebar-coupon-input" *ngIf="!discountApplied">
+            <input type="text" [(ngModel)]="discountCode"
+                   placeholder="Discount code"
+                   class="sidebar-coupon-field"
+                   (keyup.enter)="applyDiscountCode()" />
+            <button class="sidebar-coupon-btn" (click)="applyDiscountCode()" [disabled]="discountValidating">
+              {{ discountValidating ? '...' : 'Apply' }}
+            </button>
+          </div>
+          <p class="discount-error" *ngIf="discountError">{{ discountError }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

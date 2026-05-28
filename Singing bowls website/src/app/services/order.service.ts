@@ -31,7 +31,17 @@ export interface CreateOrderData {
   shippingState?: string;
   shippingPostalCode: string;
   shippingCountry: string;
+  billingFullName?: string;
+  billingEmail?: string;
+  billingPhone?: string;
+  billingAddressLine1?: string;
+  billingAddressLine2?: string;
+  billingCity?: string;
+  billingState?: string;
+  billingPostalCode?: string;
+  billingCountry?: string;
   customerNotes?: string;
+  discountCode?: string;
 }
 
 export interface Order {

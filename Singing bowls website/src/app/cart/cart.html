@@ -76,45 +76,9 @@
         <span>€{{ (discountApplied ? cartService.getDiscountedTotal(discountPercent) : cartService.getFinalTotal()) | number:'1.2-2' }}</span>
       </div>
 
-      <div class="payment-method-selector" style="margin-top: 15px; margin-bottom: 15px;">
-        <h4>Select Payment Method</h4>
-        <div style="display: flex; gap: 15px; margin-top: 10px;">
-          <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
-            <input type="radio" name="paymentMethod" value="stripe" [(ngModel)]="paymentMethod"> 
-            <img src="assets/stripe-logo.png" alt="Stripe" style="height: 24px; object-fit: contain;">
-          </label>
-          <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
-            <input type="radio" name="paymentMethod" value="paypal" [(ngModel)]="paymentMethod"> 
-            <img src="assets/paypal-logo.png" alt="PayPal" style="height: 24px; object-fit: contain;">
-          </label>
-        </div>
-      </div>
-
-      <button class="checkout-btn" (click)="checkout()" [disabled]="isCheckingOut" *ngIf="!showPaymentForm && !showPayPalButtons">
-        {{ isCheckingOut ? ('CART.PROCESSING' | translate) : ('CART.CHECKOUT' | translate) }}
+      <button class="checkout-btn" (click)="checkout()">
+        {{ 'CART.CHECKOUT' | translate }} →
       </button>
-
-      <div class="stripe-payment-form" *ngIf="showPaymentForm" style="margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 8px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-          <h4 style="margin: 0;">Complete Payment</h4>
-          <button (click)="closePaymentModal()" style="background: none; border: none; font-size: 20px; cursor: pointer;">&times;</button>
-        </div>
-        <div #paymentElement style="margin-bottom: 15px;"></div>
-        <div *ngIf="paymentError" class="payment-error" style="color: red; margin-bottom: 10px;">{{ paymentError }}</div>
-        <button class="checkout-btn" (click)="confirmStripePayment()" [disabled]="isCheckingOut">
-          {{ isCheckingOut ? 'Processing Payment...' : 'Pay Now' }}
-        </button>
-      </div>
-
-      <div class="paypal-payment-form" *ngIf="showPayPalButtons" style="margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 8px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-          <h4 style="margin: 0;">Complete Payment with PayPal</h4>
-          <button (click)="closePaymentModal()" style="background: none; border: none; font-size: 20px; cursor: pointer;">&times;</button>
-        </div>
-        <div *ngIf="paymentError" class="payment-error" style="color: red; margin-bottom: 10px;">{{ paymentError }}</div>
-        <div #paypalButtonContainer style="min-height: 150px;"></div>
-        <div *ngIf="isCheckingOut" style="text-align: center; margin-top: 10px;">Processing payment...</div>
-      </div>
 
       <div class="shipping-note" *ngIf="cartService.getTotal() < 200">
         {{ 'CART.FREE_SHIPPING_THRESHOLD' | translate: { amount: 200 - cartService.getTotal() } }}

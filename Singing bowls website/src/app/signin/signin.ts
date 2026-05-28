@@ -202,6 +202,7 @@ export class SignInComponent implements OnInit {
           // Clear messages before showing OTP screen
           this.errorMessage = '';
           this.successMessage = '';
+          this.isLoading = false;
           this.mode = 'otp-verification';
           console.log('🔐 Switched to OTP verification mode');
           console.log('📧 OTP sent to:', this.pendingEmail);
@@ -281,6 +282,7 @@ export class SignInComponent implements OnInit {
     this.pendingEmail = '';
     this.errorMessage = '';
     this.successMessage = '';
+    this.isLoading = false;
     // Reset form to allow re-registration
     this.signUpData = {
       email: this.signUpData.email, // Keep email for convenience

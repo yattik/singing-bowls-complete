@@ -66,19 +66,19 @@
   <div class="tab-navigation">
     <button
       class="tab-button"
-      [class.active]="activeTab === 'orders'"
-      (click)="switchTab('orders')"
-    >
-      <i class="fas fa-box"></i>
-      {{ 'ACCOUNT.MY_ORDERS' | translate }}
-    </button>
-    <button
-      class="tab-button"
       [class.active]="activeTab === 'profile'"
       (click)="switchTab('profile')"
     >
       <i class="fas fa-user"></i>
       {{ 'ACCOUNT.MY_PROFILE' | translate }}
+    </button>
+    <button
+      class="tab-button"
+      [class.active]="activeTab === 'orders'"
+      (click)="switchTab('orders')"
+    >
+      <i class="fas fa-box"></i>
+      {{ 'ACCOUNT.MY_ORDERS' | translate }}
     </button>
   </div>
 
@@ -132,7 +132,12 @@
 
         <div class="order-items">
           <div class="order-item" *ngFor="let item of (order.items || [])">
-            <img [src]="item.product?.media?.[0]?.url || ''" [alt]="item.productTitle" class="item-image" />
+            <img
+              [src]="getItemImage(item)"
+              [alt]="item.productTitle"
+              class="item-image"
+              (error)="$any($event.target).src='assets/images/placeholder.png'"
+            />
             <div class="item-details">
               <h4>{{ item.productTitle }}</h4>
               <p class="item-price">{{ formatPrice(item.unitPrice) }} × {{ item.quantity }}</p>
@@ -190,6 +195,80 @@
         <div class="info-row">
           <span class="info-label">{{ 'ACCOUNT.LAST_LOGIN' | translate }}:</span>
           <span class="info-value">{{ formatDate(user.lastLogin) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Saved Addresses Section -->
+    <div class="saved-addresses-section">
+      <div class="saved-addresses-header">
+        <div class="saved-addresses-title">
+          <i class="fas fa-map-marker-alt"></i>
+          <h2>Saved Addresses</h2>
+        </div>
+        <p class="saved-addresses-subtitle">Your shipping addresses are saved automatically after placing an order.</p>
+      </div>
+
+      <!-- Loading -->
+      <div class="addresses-loading" *ngIf="isLoadingAddresses">
+        <i class="fas fa-spinner fa-spin"></i>
+        <span>Loading addresses…</span>
+      </div>
+
+      <!-- Error -->
+      <div class="addresses-error" *ngIf="addressError && !isLoadingAddresses">
+        <i class="fas fa-exclamation-circle"></i>
+        {{ addressError }}
+      </div>
+
+      <!-- Empty state -->
+      <div class="addresses-empty" *ngIf="!isLoadingAddresses && !addressError && savedAddresses.length === 0">
+        <div class="addresses-empty-icon">
+          <i class="fas fa-map-marked-alt"></i>
+        </div>
+        <p>No saved addresses yet.</p>
+        <span>Your delivery address will be saved automatically when you place your first order.</span>
+      </div>
+
+      <!-- Address Cards -->
+      <div class="addresses-grid" *ngIf="!isLoadingAddresses && savedAddresses.length > 0">
+        <div
+          class="address-card"
+          *ngFor="let addr of savedAddresses"
+          [class.address-card-default]="addr.isDefault"
+        >
+          <div class="address-card-header">
+            <div class="address-card-badge" *ngIf="addr.isDefault">
+              <i class="fas fa-star"></i> Default
+            </div>
+            <div class="address-card-actions">
+              <button
+                class="addr-btn addr-btn-default"
+                *ngIf="!addr.isDefault"
+                (click)="setDefaultAddress(addr)"
+                title="Set as default"
+              >
+                <i class="far fa-star"></i> Set default
+              </button>
+              <button
+                class="addr-btn addr-btn-delete"
+                (click)="deleteAddress(addr)"
+                [disabled]="deletingAddressId === addr.id"
+                title="Delete address"
+              >
+                <i class="fas" [ngClass]="deletingAddressId === addr.id ? 'fa-spinner fa-spin' : 'fa-trash'"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="address-card-body">
+            <p class="addr-name">{{ addr.fullName }}</p>
+            <p class="addr-line">{{ addr.addressLine1 }}</p>
+            <p class="addr-line" *ngIf="addr.addressLine2">{{ addr.addressLine2 }}</p>
+            <p class="addr-line">{{ addr.postalCode }} {{ addr.city }}<span *ngIf="addr.state">, {{ addr.state }}</span></p>
+            <p class="addr-line">{{ getCountryName(addr.country) }}</p>
+            <p class="addr-phone" *ngIf="addr.phone"><i class="fas fa-phone"></i> {{ addr.phone }}</p>
+          </div>
         </div>
       </div>
     </div>

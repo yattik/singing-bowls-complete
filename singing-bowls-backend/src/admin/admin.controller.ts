@@ -17,6 +17,9 @@ import { AdminGuard } from '../auth/guards/admin.guard';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 
+import { OrdersService } from '../orders/orders.service';
+import { UpdateOrderStatusDto } from '../orders/dto/order.dto';
+
 const SUPPORTED_LANGUAGES = new Set(['en', 'fr', 'de']);
 
 function resolveLanguage(acceptLanguage?: string): string {
@@ -32,7 +35,10 @@ function resolveLanguage(acceptLanguage?: string): string {
 @UseGuards(JwtAuthGuard, AdminGuard)
 @ApiBearerAuth()
 export class AdminController {
-  constructor(private readonly adminService: AdminService) {}
+  constructor(
+    private readonly adminService: AdminService,
+    private readonly ordersService: OrdersService,
+  ) {}
 
   @Get('dashboard')
   @ApiOperation({ summary: 'Get dashboard statistics' })
@@ -46,8 +52,26 @@ export class AdminController {
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 20,
     @Query('status') status?: string,
+    @Query('search') search?: string,
+    @Query('dateFrom') dateFrom?: string,
+    @Query('dateTo') dateTo?: string,
   ) {
-    return this.adminService.getAllOrders(page, limit, status);
+    return this.adminService.getAllOrders(page, limit, status, search, dateFrom, dateTo);
+  }
+
+  @Get('orders/:id')
+  @ApiOperation({ summary: 'Get single order details (admin)' })
+  async getOrder(@Param('id') id: string) {
+    return this.adminService.getOrderDetail(id);
+  }
+
+  @Patch('orders/:id/status')
+  @ApiOperation({ summary: 'Update order status (admin)' })
+  async updateOrderStatus(
+    @Param('id') id: string,
+    @Body() dto: UpdateOrderStatusDto,
+  ) {
+    return this.ordersService.updateStatus(id, dto);
   }
 
   // ─── Product Management ─────────────────────────────────

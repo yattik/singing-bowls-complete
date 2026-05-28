@@ -275,7 +275,8 @@
     "MEMBER_SINCE": "Miembro desde",
     "CONFIRM_LOGOUT": "¿Estás seguro de que quieres cerrar sesión?",
     "FILL_TEST_CREDENTIALS": "Rellenar credenciales de prueba",
-    "TEST_NOTE": "Prueba rápida: test@test.com / test"
+    "TEST_NOTE": "Prueba rápida: test@test.com / test",
+    "BACK_TO_SIGN_IN": "Volver a iniciar sesión"
   },
   "ACCOUNT": {
     "TOTAL_ORDERS": "Pedidos totales",

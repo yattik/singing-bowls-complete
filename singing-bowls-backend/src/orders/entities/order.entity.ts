@@ -68,6 +68,34 @@ export class Order {
   @Column({ length: 2 })
   shippingCountry: string;
 
+  // Billing Address
+  @Column({ length: 200, nullable: true })
+  billingFullName: string;
+
+  @Column({ length: 255, nullable: true })
+  billingEmail: string;
+
+  @Column({ length: 20, nullable: true })
+  billingPhone: string;
+
+  @Column({ length: 500, nullable: true })
+  billingAddressLine1: string;
+
+  @Column({ length: 500, nullable: true })
+  billingAddressLine2: string;
+
+  @Column({ length: 100, nullable: true })
+  billingCity: string;
+
+  @Column({ length: 100, nullable: true })
+  billingState: string;
+
+  @Column({ length: 20, nullable: true })
+  billingPostalCode: string;
+
+  @Column({ length: 2, nullable: true })
+  billingCountry: string;
+
   // Pricing
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   subtotal: number;

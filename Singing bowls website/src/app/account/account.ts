@@ -5,6 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Subject, takeUntil, distinctUntilChanged } from 'rxjs';
 import { AuthService, User } from '../services/auth.service';
 import { OrderService, Order } from '../services/order.service';
+import { UserService, UserAddress } from '../services/user.service';
 import { CartService } from '../cart/cart';
 import { ConfirmationDialogComponent } from '../shared/confirmation-dialog/confirmation-dialog';
 
@@ -19,14 +20,21 @@ export class AccountComponent implements OnInit, OnDestroy {
   user: User | null = null;
   orders: Order[] = [];
   isLoading = true;
-  activeTab: 'profile' | 'orders' = 'orders';
+  activeTab: 'profile' | 'orders' = 'profile';
   showLogoutDialog = false;
   paymentSuccessMessage: string | null = null;
   private destroy$ = new Subject<void>();
 
+  // Saved addresses
+  savedAddresses: UserAddress[] = [];
+  isLoadingAddresses = false;
+  addressError: string | null = null;
+  deletingAddressId: string | null = null;
+
   constructor(
     private authService: AuthService,
     private orderService: OrderService,
+    private userService: UserService,
     private cartService: CartService,
     private router: Router,
     private route: ActivatedRoute
@@ -37,6 +45,12 @@ export class AccountComponent implements OnInit, OnDestroy {
     const params = this.route.snapshot.queryParamMap;
     const paymentIntentId = params.get('payment_intent');
     const redirectStatus = params.get('redirect_status');
+
+    // Respect explicit tab query param (e.g. ?tab=orders from nav dropdown)
+    const tabParam = params.get('tab');
+    if (tabParam === 'orders' || tabParam === 'profile') {
+      this.activeTab = tabParam;
+    }
 
     if (paymentIntentId) {
       if (redirectStatus === 'succeeded') {
@@ -119,6 +133,7 @@ export class AccountComponent implements OnInit, OnDestroy {
           if (!paymentIntentId) {
             this.loadOrders();
           }
+          this.loadAddresses();
         } else if (!localStorage.getItem('accessToken')) {
           // Only redirect if there's no token at all
           // If there's a token but no user yet, we're still loading
@@ -155,6 +170,66 @@ export class AccountComponent implements OnInit, OnDestroy {
 
   switchTab(tab: 'profile' | 'orders'): void {
     this.activeTab = tab;
+  }
+
+  loadAddresses(): void {
+    this.isLoadingAddresses = true;
+    this.addressError = null;
+    this.userService.getAddresses()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (addresses) => {
+          this.savedAddresses = addresses;
+          this.isLoadingAddresses = false;
+        },
+        error: () => {
+          this.addressError = 'Could not load saved addresses.';
+          this.isLoadingAddresses = false;
+        }
+      });
+  }
+
+  setDefaultAddress(address: UserAddress): void {
+    if (!address.id || address.isDefault) return;
+    this.userService.updateAddress(address.id, { isDefault: true })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.savedAddresses.forEach(a => a.isDefault = false);
+          address.isDefault = true;
+        }
+      });
+  }
+
+  deleteAddress(address: UserAddress): void {
+    if (!address.id) return;
+    this.deletingAddressId = address.id;
+    this.userService.deleteAddress(address.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.savedAddresses = this.savedAddresses.filter(a => a.id !== address.id);
+          this.deletingAddressId = null;
+        },
+        error: () => {
+          this.deletingAddressId = null;
+          this.addressError = 'Could not delete address. Please try again.';
+        }
+      });
+  }
+
+  getCountryName(code: string): string {
+    const countries: Record<string, string> = {
+      FR: 'France', DE: 'Germany', ES: 'Spain', IT: 'Italy', BE: 'Belgium',
+      NL: 'Netherlands', PT: 'Portugal', AT: 'Austria', CH: 'Switzerland',
+      LU: 'Luxembourg', IE: 'Ireland', GB: 'United Kingdom', DK: 'Denmark',
+      SE: 'Sweden', FI: 'Finland', NO: 'Norway', PL: 'Poland',
+      CZ: 'Czech Republic', GR: 'Greece', RO: 'Romania', HU: 'Hungary',
+      HR: 'Croatia', BG: 'Bulgaria', SK: 'Slovakia', SI: 'Slovenia',
+      LT: 'Lithuania', LV: 'Latvia', EE: 'Estonia', MT: 'Malta',
+      CY: 'Cyprus', US: 'United States', CA: 'Canada',
+    };
+    return countries[code] || code;
   }
 
   onSignOut(): void {
@@ -214,6 +289,17 @@ export class AccountComponent implements OnInit, OnDestroy {
     // TypeORM returns decimal columns as strings; coerce to number before calling toFixed
     const n = parseFloat(String(price ?? 0));
     return `€${(isNaN(n) ? 0 : n).toFixed(2)}`;
+  }
+
+  getItemImage(item: any): string {
+    if (item.productImageUrl) return item.productImageUrl;
+    const media = item.product?.media;
+    if (media) {
+      const primary = media.find((m: any) => m.mediaType === 'image' && m.isPrimary);
+      if (primary?.url) return primary.url;
+      if (media[0]?.url) return media[0].url;
+    }
+    return 'assets/images/placeholder.png';
   }
 
   private getTranslation(key: string): string {

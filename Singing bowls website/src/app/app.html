@@ -89,7 +89,7 @@
             <i class="fas fa-user"></i>
             {{ 'AUTH.MY_ACCOUNT' | translate }}
           </a>
-          <a routerLink="/account" (click)="onNavClick()" class="user-dropdown-item">
+          <a routerLink="/account" [queryParams]="{ tab: 'orders' }" (click)="onNavClick()" class="user-dropdown-item">
             <i class="fas fa-box"></i>
             {{ 'ACCOUNT.MY_ORDERS' | translate }}
           </a>

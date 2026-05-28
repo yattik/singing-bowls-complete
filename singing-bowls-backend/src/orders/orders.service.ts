@@ -54,7 +54,7 @@ export class OrdersService {
 
           const product = await transactionalProductsRepo.findOne({
             where: { id: item.productId },
-            relations: ['translations'],
+            relations: ['translations', 'media'],
           });
 
           if (!product) {
@@ -78,6 +78,10 @@ export class OrdersService {
             quantity: item.quantity,
             unitPrice: product.price,
             subtotal: itemSubtotal,
+            productImageUrl:
+              product.media?.find(m => m.mediaType === 'image' && m.isPrimary)?.url ||
+              product.media?.find(m => m.mediaType === 'image')?.url ||
+              null,
           });
         }
 

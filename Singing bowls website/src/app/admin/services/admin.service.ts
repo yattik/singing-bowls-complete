@@ -48,6 +48,73 @@ export interface DashboardStats {
   users: { total: number; recent: number };
 }
 
+export interface AdminOrder {
+  id: string;
+  orderNumber: string;
+  status: string;
+  shippingFullName: string;
+  shippingEmail: string;
+  shippingPhone?: string;
+  shippingAddressLine1: string;
+  shippingAddressLine2?: string;
+  shippingCity: string;
+  shippingState?: string;
+  shippingPostalCode: string;
+  shippingCountry: string;
+  billingFullName?: string;
+  billingEmail?: string;
+  billingPhone?: string;
+  billingAddressLine1?: string;
+  billingAddressLine2?: string;
+  billingCity?: string;
+  billingState?: string;
+  billingPostalCode?: string;
+  billingCountry?: string;
+  subtotal: number;
+  shippingCost: number;
+  tax: number;
+  discount: number;
+  discountCode?: string;
+  total: number;
+  currency: string;
+  trackingNumber?: string;
+  carrier?: string;
+  shippedAt?: string;
+  deliveredAt?: string;
+  customerNotes?: string;
+  adminNotes?: string;
+  createdAt: string;
+  updatedAt: string;
+  items: AdminOrderItem[];
+  user?: { id: string; email: string; firstName: string; lastName: string };
+  payment?: { id: string; paymentProvider: string; status: string; amount: number; paymentMethod?: string; stripePaymentIntentId?: string; paypalOrderId?: string };
+}
+
+export interface AdminOrderItem {
+  id: string;
+  productId: string;
+  productSku: string;
+  productTitle: string;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+  product?: { id: string; media?: { url: string; isPrimary: boolean }[] };
+}
+
+export interface AdminOrdersResponse {
+  data: AdminOrder[];
+  pagination: { page: number; limit: number; total: number; totalPages: number };
+}
+
+export interface OrderFilters {
+  page?: number;
+  limit?: number;
+  status?: string;
+  search?: string;
+  dateFrom?: string;
+  dateTo?: string;
+}
+
 export interface CreateProductPayload {
   sku: string;
   slug: string;
@@ -116,5 +183,32 @@ export class AdminService {
 
   toggleActive(id: string): Observable<{ isActive: boolean }> {
     return this.http.patch<{ isActive: boolean }>(`${this.apiUrl}/products/${id}/toggle-active`, {});
+  }
+
+  // ─── Orders ──────────────────────────────────────────
+
+  getOrders(filters: OrderFilters = {}): Observable<AdminOrdersResponse> {
+    let params = new HttpParams();
+    if (filters.page) params = params.set('page', filters.page.toString());
+    if (filters.limit) params = params.set('limit', filters.limit.toString());
+    if (filters.status) params = params.set('status', filters.status);
+    if (filters.search?.trim()) params = params.set('search', filters.search.trim());
+    if (filters.dateFrom) params = params.set('dateFrom', filters.dateFrom);
+    if (filters.dateTo) params = params.set('dateTo', filters.dateTo);
+
+    return this.http.get<AdminOrdersResponse>(`${this.apiUrl}/orders`, { params }).pipe(
+      catchError(error => {
+        console.error('Error fetching admin orders:', error);
+        return of({ data: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } });
+      })
+    );
+  }
+
+  getOrder(id: string): Observable<AdminOrder> {
+    return this.http.get<AdminOrder>(`${this.apiUrl}/orders/${id}`);
+  }
+
+  updateOrderStatus(id: string, payload: { status: string; trackingNumber?: string; carrier?: string; adminNotes?: string }): Observable<AdminOrder> {
+    return this.http.patch<AdminOrder>(`${this.apiUrl}/orders/${id}/status`, payload);
   }
 }

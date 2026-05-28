@@ -287,7 +287,8 @@
     "MEMBER_SINCE": "Member since",
     "CONFIRM_LOGOUT": "Are you sure you want to sign out?",
     "FILL_TEST_CREDENTIALS": "Fill Test Credentials",
-    "TEST_NOTE": "Quick test: test@test.com / test"
+    "TEST_NOTE": "Quick test: test@test.com / test",
+    "BACK_TO_SIGN_IN": "Back to Sign In"
   },
   "ACCOUNT": {
     "TOTAL_ORDERS": "Total Orders",

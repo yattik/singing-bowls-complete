@@ -10,7 +10,7 @@
       <span class="shipping-note">{{ 'TOP.MIN_SHIPPING' | translate }}</span>
       <a routerLink="/about">{{ 'TOP.REVIEWS' | translate }}</a>
       <a routerLink="/about">{{ 'TOP.ABOUT' | translate }}</a>
-      <a routerLink="/products" [queryParams]="{ gift: true }">{{ 'TOP.GIFTS' | translate }}</a>
+      <!--<a routerLink="/products" [queryParams]="{ gift: true }">{{ 'TOP.GIFTS' | translate }}</a>-->
       <select class="language-select" [(ngModel)]="currentLang" (ngModelChange)="switchLanguage($event)">
         <option value="fr">🇫🇷 Français</option>
         <option value="en">🇬🇧 English</option>

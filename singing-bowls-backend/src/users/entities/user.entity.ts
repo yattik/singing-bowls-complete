@@ -77,6 +77,13 @@ export class User {
   @Column({ default: false })
   isAdmin: boolean;
 
+  // Authoritative store-credit balance (refunds for returns, goodwill grants,
+  // etc.). Mutated only inside pessimistic-locked transactions in
+  // StoreCreditService so concurrent checkouts can't double-spend. The
+  // store_credit_transactions table is the audit trail for every change here.
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  storeCreditBalance: number;
+
   @Column({ type: 'timestamptz', nullable: true })
   lastLoginAt: Date;
 

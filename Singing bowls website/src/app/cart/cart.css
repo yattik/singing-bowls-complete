@@ -295,3 +295,38 @@
   color: var(--accent);
   text-align: center;
 }
+
+
+/* Out-of-stock cart item warning */
+.cart-item-out-of-stock {
+  outline: 1px solid #f5c2c7;
+  background: #fdf3f4;
+}
+
+.item-stock-warning {
+  margin: 0.25rem 0 0;
+  color: #b3261e;
+  font-size: 0.85rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cart-stock-error {
+  margin: 0.5rem 0 1rem;
+  padding: 0.75rem 1rem;
+  background: #f8d7da;
+  color: #842029;
+  border: 1px solid #f5c2c7;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.checkout-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

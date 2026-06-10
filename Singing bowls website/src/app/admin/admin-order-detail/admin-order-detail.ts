@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { AdminService, AdminOrder } from '../services/admin.service';
+import { StoreCreditService } from '../../services/store-credit.service';
 
 const STATUS_TRANSITIONS: Record<string, string[]> = {
   pending: ['paid', 'cancelled'],
@@ -37,8 +38,17 @@ export class AdminOrderDetailComponent implements OnInit {
   statusError = '';
   availableStatuses: string[] = [];
 
+  // Issue store credit (e.g. for a returned item)
+  showCreditModal = false;
+  creditAmount: number | null = null;
+  creditNote = '';
+  issuingCredit = false;
+  creditError = '';
+  creditSuccess = '';
+
   constructor(
     private adminService: AdminService,
+    private storeCreditService: StoreCreditService,
     private route: ActivatedRoute,
     private router: Router
   ) {}
@@ -108,8 +118,65 @@ export class AdminOrderDetailComponent implements OnInit {
     });
   }
 
-  getStatusClass(status: string): string {
-    const map: Record<string, string> = {
+  // ── Issue store credit ────────────────────────────
+
+  get canIssueCredit(): boolean {
+    // Only registered customers (not guest orders) can hold store credit.
+    return !!this.order?.user?.id;
+  }
+
+  openCreditModal(): void {
+    this.creditError = '';
+    this.creditSuccess = '';
+    // Pre-fill with the order total as a sensible default for a full return.
+    this.creditAmount = this.order ? Number(this.order.total) : null;
+    this.creditNote = this.order ? `Refund for returned order ${this.order.orderNumber}` : '';
+    this.showCreditModal = true;
+  }
+
+  closeCreditModal(): void {
+    this.showCreditModal = false;
+    this.creditError = '';
+  }
+
+  issueCredit(): void {
+    if (!this.order?.user?.id) {
+      this.creditError = 'This order has no associated customer account.';
+      return;
+    }
+    const amount = Number(this.creditAmount);
+    if (!amount || amount <= 0) {
+      this.creditError = 'Enter an amount greater than 0.';
+      return;
+    }
+    if (amount > 100000) {
+      this.creditError = 'Amount is unrealistically large. Please check the value.';
+      return;
+    }
+
+    this.issuingCredit = true;
+    this.creditError = '';
+    this.creditSuccess = '';
+
+    this.storeCreditService.issueCredit({
+      userId: this.order.user.id,
+      amount: Math.round(amount * 100) / 100,
+      orderId: this.order.id,
+      note: this.creditNote.trim() || undefined,
+    }).subscribe({
+      next: (res) => {
+        this.issuingCredit = false;
+        this.showCreditModal = false;
+        this.creditSuccess = `€${(Math.round(amount * 100) / 100).toFixed(2)} store credit issued. New balance: €${res.balance.toFixed(2)}.`;
+      },
+      error: (err) => {
+        this.issuingCredit = false;
+        this.creditError = err.error?.message || 'Failed to issue store credit.';
+      }
+    });
+  }
+
+  getStatusClass(status: string): string {    const map: Record<string, string> = {
       pending: 'status-pending',
       paid: 'status-paid',
       processing: 'status-processing',

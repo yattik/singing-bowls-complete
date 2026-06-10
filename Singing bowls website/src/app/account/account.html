@@ -50,14 +50,25 @@
         <div class="stat-label">{{ 'ACCOUNT.COMPLETED_ORDERS' | translate }}</div>
       </div>
     </div>
+  </div>
 
-    <div class="stat-card">
-      <div class="stat-icon">
-        <i class="fas fa-euro-sign"></i>
+  <!-- Store Credit Wallet Banner -->
+  <div class="store-credit-wallet" *ngIf="storeCreditBalance > 0 || storeCreditTransactions.length > 0">
+    <div class="wallet-banner">
+      <div class="wallet-banner-left">
+        <div class="wallet-icon-wrapper">
+          <i class="fas fa-wallet"></i>
+        </div>
+        <div class="wallet-text">
+          <span class="wallet-label">{{ 'STORE_CREDIT.BALANCE' | translate }}</span>
+          <span class="wallet-amount">€{{ storeCreditBalance | number:'1.2-2' }}</span>
+        </div>
       </div>
-      <div class="stat-info">
-        <div class="stat-value">{{ formatPrice(getTotalSpent()) }}</div>
-        <div class="stat-label">{{ 'ACCOUNT.TOTAL_SPENT' | translate }}</div>
+      <div class="wallet-banner-right">
+        <span class="wallet-hint">{{ 'STORE_CREDIT.USABLE_AT_CHECKOUT' | translate }}</span>
+        <a routerLink="/products" class="wallet-shop-btn">
+          <i class="fas fa-shopping-cart"></i> {{ 'STORE_CREDIT.SHOP_NOW' | translate }}
+        </a>
       </div>
     </div>
   </div>
@@ -103,11 +114,15 @@
     </div>
 
     <div class="orders-list" *ngIf="!isLoading && orders.length > 0">
-      <div class="order-card" *ngFor="let order of orders">
+      <div class="order-card"
+           *ngFor="let order of orders"
+           [attr.data-order-id]="order.id"
+           [attr.data-order-number]="order.orderNumber"
+           [class.order-card-highlighted]="isHighlightedOrder(order)">
         <div class="order-header">
           <div class="order-id">
             <span class="label">{{ 'ACCOUNT.ORDER_NUMBER' | translate }}:</span>
-            <strong>{{ order.id }}</strong>
+            <strong>{{ order.orderNumber || order.id }}</strong>
           </div>
           <div class="order-status" [ngClass]="getStatusClass(order.status)">
             <i class="fas" [ngClass]="getStatusIcon(order.status)"></i>
@@ -268,6 +283,54 @@
             <p class="addr-line">{{ addr.postalCode }} {{ addr.city }}<span *ngIf="addr.state">, {{ addr.state }}</span></p>
             <p class="addr-line">{{ getCountryName(addr.country) }}</p>
             <p class="addr-phone" *ngIf="addr.phone"><i class="fas fa-phone"></i> {{ addr.phone }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Store Credit History -->
+    <div class="store-credit-section" *ngIf="storeCreditBalance > 0 || storeCreditTransactions.length > 0">
+      <div class="store-credit-section-header">
+        <h2><i class="fas fa-history"></i> {{ 'STORE_CREDIT.CREDIT_HISTORY' | translate }}</h2>
+      </div>
+
+      <div class="addresses-loading" *ngIf="isLoadingStoreCredit">
+        <i class="fas fa-spinner fa-spin"></i>
+        <span>{{ 'ACCOUNT.LOADING_ORDERS' | translate }}</span>
+      </div>
+
+      <!-- Empty -->
+      <div class="store-credit-empty" *ngIf="!isLoadingStoreCredit && storeCreditTransactions.length === 0">
+        <i class="fas fa-receipt"></i>
+        <p>{{ 'STORE_CREDIT.NO_TRANSACTIONS' | translate }}</p>
+        <span>{{ 'STORE_CREDIT.NO_TRANSACTIONS_TEXT' | translate }}</span>
+      </div>
+
+      <!-- Transactions Timeline -->
+      <div class="store-credit-timeline" *ngIf="!isLoadingStoreCredit && storeCreditTransactions.length > 0">
+        <div class="sc-timeline-item" *ngFor="let tx of storeCreditTransactions"
+             [class.sc-timeline-credit]="tx.type === 'credit'"
+             [class.sc-timeline-debit]="tx.type === 'debit'">
+          <div class="sc-timeline-indicator">
+            <div class="sc-timeline-dot">
+              <i class="fas" [ngClass]="tx.type === 'credit' ? 'fa-arrow-down' : 'fa-arrow-up'"></i>
+            </div>
+            <div class="sc-timeline-line"></div>
+          </div>
+          <div class="sc-timeline-content">
+            <div class="sc-timeline-top">
+              <span class="sc-timeline-label">{{ storeCreditReasonLabel(tx.reason) | translate }}</span>
+              <span class="sc-timeline-amount"
+                    [class.credit]="tx.type === 'credit'"
+                    [class.debit]="tx.type === 'debit'">
+                {{ tx.type === 'credit' ? '+' : '-' }}€{{ tx.amount | number:'1.2-2' }}
+              </span>
+            </div>
+            <div class="sc-timeline-meta">
+              <span class="sc-timeline-date">{{ formatDate(tx.createdAt) }}</span>
+              <span class="sc-timeline-balance">{{ 'STORE_CREDIT.BALANCE_AFTER' | translate }} : €{{ tx.balanceAfter | number:'1.2-2' }}</span>
+            </div>
+            <p class="sc-timeline-note" *ngIf="tx.note">{{ tx.note }}</p>
           </div>
         </div>
       </div>

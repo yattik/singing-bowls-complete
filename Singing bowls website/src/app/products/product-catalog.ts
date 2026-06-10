@@ -441,6 +441,7 @@ export class ProductCatalogService {
     minWeight?: number;
     maxWeight?: number;
     featured?: boolean;
+    hasDiscount?: boolean;
     page?: number;
     limit?: number;
     sort?: string;
@@ -458,6 +459,7 @@ export class ProductCatalogService {
       if (filters.minWeight !== undefined) params.minWeight = filters.minWeight.toString();
       if (filters.maxWeight !== undefined) params.maxWeight = filters.maxWeight.toString();
       if (filters.featured !== undefined) params.featured = filters.featured.toString();
+      if (filters.hasDiscount !== undefined) params.hasDiscount = filters.hasDiscount.toString();
       if (filters.page) params.page = filters.page.toString();
       if (filters.limit) params.limit = filters.limit.toString();
       if (filters.sort) params.sort = filters.sort;

@@ -275,6 +275,12 @@
         </div>
       </div>
 
+      <!-- reCAPTCHA widget -->
+      <div class="form-group recaptcha-container">
+        <div id="signup-recaptcha"></div>
+        <small *ngIf="captchaError" class="captcha-error">{{ captchaError }}</small>
+      </div>
+
       <button type="submit" class="btn btn-primary" [disabled]="isLoading">
         <span *ngIf="!isLoading">{{ 'AUTH.CREATE_ACCOUNT_BTN' | translate }}</span>
         <span *ngIf="isLoading">

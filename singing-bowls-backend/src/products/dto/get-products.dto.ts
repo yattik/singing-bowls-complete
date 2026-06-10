@@ -74,6 +74,12 @@ export class GetProductsDto {
   @IsString()
   search?: string;
 
+  @ApiPropertyOptional({ description: 'Filter products that have a discount (originalPrice > price)' })
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  hasDiscount?: boolean;
+
   @ApiPropertyOptional({ enum: ['price', 'title', 'createdAt', 'weight'] })
   @IsOptional()
   @IsEnum(['price', 'title', 'createdAt', 'weight'])

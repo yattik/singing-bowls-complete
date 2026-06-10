@@ -8,13 +8,19 @@
 
   <div class="cart-content" *ngIf="cartService.items.length > 0">
     <div class="cart-items">
-      <div class="cart-item" *ngFor="let item of cartService.items">
+      <div class="cart-item" *ngFor="let item of cartService.items"
+           [class.cart-item-out-of-stock]="item.stockQuantity !== undefined && item.quantity > item.stockQuantity">
         <a class="item-image" [routerLink]="['/products', item.productId]">
           <img *ngIf="item.image" [src]="item.image" [alt]="item.title" />
         </a>
         <div class="item-details">
           <h3><a [routerLink]="['/products', item.productId]" class="item-title-link">{{ item.title }}</a></h3>
           <p class="item-price">€{{ item.price }}</p>
+          <p class="item-stock-warning"
+             *ngIf="item.stockQuantity !== undefined && item.quantity > item.stockQuantity">
+            <i class="fas fa-exclamation-triangle"></i>
+            Only {{ item.stockQuantity }} left in stock
+          </p>
         </div>
         <div class="item-quantity">
           <button class="qty-btn" (click)="decrementQuantity(item.productId!)">-</button>
@@ -76,8 +82,14 @@
         <span>€{{ (discountApplied ? cartService.getDiscountedTotal(discountPercent) : cartService.getFinalTotal()) | number:'1.2-2' }}</span>
       </div>
 
-      <button class="checkout-btn" (click)="checkout()">
-        {{ 'CART.CHECKOUT' | translate }} →
+      <p class="cart-stock-error" *ngIf="stockError">
+        <i class="fas fa-exclamation-triangle"></i>
+        {{ stockError }}
+      </p>
+
+      <button class="checkout-btn" (click)="checkout()" [disabled]="isValidatingStock">
+        <ng-container *ngIf="!isValidatingStock">{{ 'CART.CHECKOUT' | translate }} →</ng-container>
+        <ng-container *ngIf="isValidatingStock">…</ng-container>
       </button>
 
       <div class="shipping-note" *ngIf="cartService.getTotal() < 200">

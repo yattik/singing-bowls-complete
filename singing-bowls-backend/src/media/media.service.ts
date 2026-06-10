@@ -9,9 +9,16 @@ export class MediaService {
   private bucket: string;
 
   constructor(private configService: ConfigService) {
+    const accessKeyId = configService.get('AWS_ACCESS_KEY_ID');
+    const secretAccessKey = configService.get('AWS_SECRET_ACCESS_KEY');
+
+    // Only pass explicit credentials when both are provided. When omitted (e.g.
+    // running on ECS/EC2 with an IAM role), the AWS SDK resolves credentials from
+    // the instance/task role automatically.
     this.s3 = new AWS.S3({
-      accessKeyId: configService.get('AWS_ACCESS_KEY_ID'),
-      secretAccessKey: configService.get('AWS_SECRET_ACCESS_KEY'),
+      ...(accessKeyId && secretAccessKey
+        ? { accessKeyId, secretAccessKey }
+        : {}),
       region: configService.get('AWS_REGION'),
     });
     this.bucket = configService.get('AWS_S3_BUCKET');

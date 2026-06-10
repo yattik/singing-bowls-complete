@@ -42,6 +42,7 @@ export interface CreateOrderData {
   billingCountry?: string;
   customerNotes?: string;
   discountCode?: string;
+  storeCreditAmount?: number;
 }
 
 export interface Order {
@@ -54,6 +55,7 @@ export interface Order {
   discount: number;
   total: number;
   currency: string;
+  storeCreditApplied?: number;
   items?: any[];
   shippingFullName: string;
   shippingEmail: string;
@@ -90,6 +92,11 @@ export class OrderService {
 
   cancelOrder(orderId: string): Observable<Order> {
     return this.http.patch<Order>(`${this.apiUrl}/orders/${orderId}/cancel`, {});
+  }
+
+  /** Finalize an order fully covered by store credit (nothing to pay). */
+  completeFreeOrder(orderId: string): Observable<Order> {
+    return this.http.post<Order>(`${this.apiUrl}/orders/${orderId}/complete-free`, {});
   }
 
   verifyPayment(paymentIntentId: string): Observable<{

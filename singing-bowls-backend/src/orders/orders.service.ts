@@ -8,6 +8,7 @@ import { Product } from '../products/entities/product.entity';
 import { CreateOrderDto, UpdateOrderStatusDto } from './dto/order.dto';
 import { EmailService } from '../email/email.service';
 import { DiscountCodesService } from '../discount-codes/discount-codes.service';
+import { StoreCreditService } from '../store-credit/store-credit.service';
 
 @Injectable()
 export class OrdersService {
@@ -21,6 +22,7 @@ export class OrdersService {
     private configService: ConfigService,
     private emailService: EmailService,
     private discountCodesService: DiscountCodesService,
+    private storeCreditService: StoreCreditService,
   ) {}
 
   private generateOrderNumber(): string {
@@ -34,7 +36,7 @@ export class OrdersService {
   }
 
   async create(createOrderDto: CreateOrderDto, userId?: string) {
-    const { items, discountCode, ...shippingInfo } = createOrderDto;
+    const { items, discountCode, storeCreditAmount, ...shippingInfo } = createOrderDto;
 
     const orderId = await this.ordersRepository.manager.transaction(
       async (transactionalEntityManager) => {
@@ -99,11 +101,28 @@ export class OrdersService {
         }
 
         // Apply discount code (discount applies to product subtotal only, NOT shipping)
+        // We don't call recordUsage here — that's deferred until payment success
+        // (see PaymentsService) so failed/cancelled orders don't consume a slot.
         let discountAmount = 0;
         if (discountCode && userId) {
+          // Discount codes and store credit are mutually exclusive.
+          if (storeCreditAmount && storeCreditAmount > 0) {
+            throw new BadRequestException(
+              'Discount codes cannot be used together with store credit',
+            );
+          }
+
           const validation = await this.discountCodesService.validate(discountCode, subtotal, userId);
           if (validation.valid) {
             discountAmount = validation.discountAmount;
+          } else {
+            // Surface a clear error instead of silently dropping the discount.
+            // The frontend should re-validate before placing the order, but if a
+            // race slips through (e.g. the code expired between cart and submit),
+            // tell the user honestly rather than charging them full price.
+            throw new BadRequestException(
+              validation.message || 'Discount code is no longer valid',
+            );
           }
         }
 
@@ -120,16 +139,12 @@ export class OrdersService {
           shippingCost,
           discount: discountAmount,
           discountCode: discountAmount > 0 ? discountCode?.toUpperCase() : null,
+          storeCreditApplied: 0,
           total,
           status: 'pending',
         });
 
         await transactionalOrdersRepo.save(order);
-
-        // Record discount code usage
-        if (discountCode && userId && discountAmount > 0) {
-          await this.discountCodesService.recordUsage(discountCode, userId, order.id);
-        }
 
         for (const itemData of orderItems) {
           const orderItem = transactionalOrderItemsRepo.create({
@@ -139,6 +154,28 @@ export class OrdersService {
           await transactionalOrderItemsRepo.save(orderItem);
         }
 
+        // Apply store credit AFTER the order exists (reserveForOrder keys on the
+        // order id and runs in this same transaction, so the debit + order are
+        // committed atomically). Only authenticated users have a balance.
+        // Credit is reserved (debited) now to prevent double-spend across
+        // concurrent checkouts; it's returned if the order fails/cancels/refunds.
+        if (userId && storeCreditAmount && storeCreditAmount > 0) {
+          const { appliedAmount, remainingTotal } =
+            await this.storeCreditService.reserveForOrder(
+              transactionalEntityManager,
+              userId,
+              storeCreditAmount,
+              total,
+              order.id,
+            );
+
+          if (appliedAmount > 0) {
+            order.storeCreditApplied = appliedAmount;
+            order.total = remainingTotal;
+            await transactionalOrdersRepo.save(order);
+          }
+        }
+
         return order.id;
       },
     );
@@ -146,8 +183,88 @@ export class OrdersService {
     return this.findOne(orderId);
   }
 
-  async findAll(userId: string) {
-    const orders = await this.ordersRepository.find({
+  /**
+   * Settle an order whose total is fully covered by store credit (€0 to pay),
+   * so there's no Stripe/PayPal charge to make. Deducts stock and marks the
+   * order paid, mirroring the payment-success path. If stock can't be
+   * deducted, the order is failed and the reserved store credit is returned.
+   *
+   * Only valid for the order's owner, a pending order, and a zero total that
+   * actually used store credit (so this can't be abused to free-checkout a
+   * normal order).
+   */
+  async completeFreeOrder(orderId: string, userId: string) {
+    const order = await this.findOne(orderId);
+
+    if (order.userId !== userId) {
+      throw new BadRequestException('Unauthorized');
+    }
+    if (order.status !== 'pending') {
+      // Idempotent: if it's already paid, just return it.
+      if (order.status === 'paid') return order;
+      throw new BadRequestException('Order cannot be completed in its current status');
+    }
+    if (Number(order.total) > 0 || Number(order.storeCreditApplied) <= 0) {
+      throw new BadRequestException(
+        'This order has an outstanding balance and must be paid',
+      );
+    }
+
+    // Deduct stock first. If it fails (item sold out between create and
+    // settle), fail the order and return the reserved credit.
+    try {
+      await this.deductStockForOrder(orderId);
+    } catch (error) {
+      order.status = 'payment_failed';
+      await this.ordersRepository.save(order);
+      await this.storeCreditService
+        .releaseForOrder(orderId)
+        .catch((err) =>
+          console.error(
+            `Failed to release store credit for free order ${orderId}:`,
+            err instanceof Error ? err.message : err,
+          ),
+        );
+      await this.restoreStockForOrder(orderId).catch(() => undefined);
+      throw new BadRequestException(
+        error instanceof Error ? error.message : 'Item is no longer available',
+      );
+    }
+
+    order.status = 'paid';
+    await this.ordersRepository.save(order);
+
+    // Record discount-code usage now that the order is confirmed paid, matching
+    // the PaymentsService success path (idempotent on order id).
+    if (order.discountCode) {
+      try {
+        await this.discountCodesService.recordUsage(
+          order.discountCode,
+          order.userId,
+          order.id,
+        );
+      } catch (error) {
+        console.error(
+          `Failed to record discount code usage for free order ${order.id}:`,
+          error instanceof Error ? error.message : error,
+        );
+      }
+    }
+
+    // Confirmation email (non-blocking)
+    try {
+      await this.emailService.sendOrderConfirmation(order);
+    } catch (error) {
+      console.error(
+        'Failed to send order confirmation email:',
+        error instanceof Error ? error.message : error,
+      );
+    }
+
+    return this.findOne(orderId);
+  }
+
+  async findAll(userId: string) {    const orders = await this.ordersRepository.find({
       where: { userId },
       order: { createdAt: 'DESC' },
       relations: ['items', 'items.product', 'items.product.media'],
@@ -216,6 +333,32 @@ export class OrdersService {
 
     order.status = 'cancelled';
     await this.ordersRepository.save(order);
+
+    // Release any recorded discount-code usage so the customer can retry.
+    // Idempotent: if the code was never recorded (order never paid), no-op.
+    if (order.discountCode) {
+      try {
+        await this.discountCodesService.releaseUsageForOrder(order.id);
+      } catch (error) {
+        console.error(
+          `Failed to release discount code usage for order ${order.id}:`,
+          error instanceof Error ? error.message : error,
+        );
+      }
+    }
+
+    // Return any store credit reserved for this order to the customer's
+    // balance. Idempotent: no-op if nothing was reserved / already released.
+    if (Number(order.storeCreditApplied) > 0) {
+      try {
+        await this.storeCreditService.releaseForOrder(order.id);
+      } catch (error) {
+        console.error(
+          `Failed to release store credit for order ${order.id}:`,
+          error instanceof Error ? error.message : error,
+        );
+      }
+    }
 
     // Restore stock using the idempotent method
     await this.restoreStockForOrder(id);

@@ -75,7 +75,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   hasMore = false;
 
   query = '';
-  filters: any = { chakra: '', minWeight: 0, maxWeight: 0, minPrice: 0, maxPrice: 0 };
+  filters: any = { chakra: '', hasDiscount: false, minWeight: 0, maxWeight: 0, minPrice: 0, maxPrice: 0 };
   showFilters = false;
   visible: EnrichedProduct[] = [];
 
@@ -119,7 +119,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.route.queryParamMap.subscribe(qp => {
         const type = qp.get('type');
+        const promo = qp.get('promo');
         this.filters.type = type || '';
+        this.filters.hasDiscount = promo === 'true';
         if (!this.loading) {
           this.currentPage = 1;
           this.loadProducts();
@@ -168,6 +170,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
     if (this.filters.chakra) backendFilters.chakra = this.filters.chakra;
     if (this.query.trim()) backendFilters.search = this.query.trim();
+    if (this.filters.hasDiscount) backendFilters.hasDiscount = true;
 
     // Price filter - only send if not at full range
     if (this.filters.minPrice > this.filterRanges.price.min) {
@@ -307,6 +310,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.filters = {
       type: '',
       chakra: '',
+      hasDiscount: false,
       minWeight: this.filterRanges.weight.min,
       maxWeight: this.filterRanges.weight.max,
       minPrice: this.filterRanges.price.min,

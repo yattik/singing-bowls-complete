@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
@@ -17,9 +17,12 @@ import { Order } from '../orders/entities/order.entity';
 import { Product } from '../products/entities/product.entity';
 import { EmailService } from '../email/email.service';
 import { OrdersService } from '../orders/orders.service';
+import { DiscountCodesService } from '../discount-codes/discount-codes.service';
+import { StoreCreditService } from '../store-credit/store-credit.service';
 
 @Injectable()
 export class PaymentsService {
+  private readonly logger = new Logger(PaymentsService.name);
   private stripe: Stripe;
   private paypalClient: Client;
   private paypalOrdersController: PayPalOrdersController;
@@ -35,6 +38,8 @@ export class PaymentsService {
     private configService: ConfigService,
     private emailService: EmailService,
     private ordersService: OrdersService,
+    private discountCodesService: DiscountCodesService,
+    private storeCreditService: StoreCreditService,
   ) {
     this.stripe = new Stripe(configService.get('STRIPE_SECRET_KEY'), {
       apiVersion: '2023-10-16',
@@ -44,6 +49,17 @@ export class PaymentsService {
     const paypalClientId = configService.get('PAYPAL_CLIENT_ID');
     const paypalClientSecret = configService.get('PAYPAL_CLIENT_SECRET');
     const isProduction = configService.get('NODE_ENV') === 'production';
+
+    if (!paypalClientId || !paypalClientSecret) {
+      this.logger.warn(
+        'PayPal credentials are missing. PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET ' +
+          'must be set for PayPal checkout to work.',
+      );
+    } else {
+      this.logger.log(
+        `PayPal client initialized in ${isProduction ? 'Production' : 'Sandbox'} mode.`,
+      );
+    }
     
     this.paypalClient = new Client({
       clientCredentialsAuthCredentials: {
@@ -111,7 +127,66 @@ export class PaymentsService {
     });
 
     if (!order) {
-      throw new Error('Order not found');
+      throw new BadRequestException('Order not found');
+    }
+
+    if (!order.items || order.items.length === 0) {
+      throw new BadRequestException('Order has no items');
+    }
+
+    // Idempotency: if a pending PayPal payment already exists for this order,
+    // reuse it instead of creating a new one (avoids OneToOne constraint violation
+    // when the user clicks PayPal twice).
+    const existingPayment = await this.paymentsRepository.findOne({
+      where: { orderId: order.id },
+    });
+    if (
+      existingPayment &&
+      existingPayment.paymentProvider === 'paypal' &&
+      existingPayment.status === 'pending' &&
+      existingPayment.paypalOrderId
+    ) {
+      this.logger.log(
+        `Reusing existing pending PayPal order ${existingPayment.paypalOrderId} for order ${order.id}`,
+      );
+      return {
+        paypalOrderId: existingPayment.paypalOrderId,
+        status: 'CREATED',
+      };
+    }
+
+    // PayPal requires:
+    //   amount.value === itemTotal + shipping + taxTotal + handling + insurance
+    //                    - discount - shippingDiscount
+    // and itemTotal === sum(items[i].unitAmount * items[i].quantity)
+    // Any mismatch returns PAYMENT_AMOUNT_NOT_PATTERN_MATCHING_ITEM_AMOUNT.
+    const subtotal = parseFloat(order.subtotal.toString());
+    const shippingCost = parseFloat(order.shippingCost.toString());
+    const tax = parseFloat((order.tax ?? 0).toString());
+    const discount = parseFloat((order.discount ?? 0).toString());
+    const total = parseFloat(order.total.toString());
+
+    const breakdown: any = {
+      itemTotal: {
+        currencyCode: order.currency,
+        value: subtotal.toFixed(2),
+      },
+      shipping: {
+        currencyCode: order.currency,
+        value: shippingCost.toFixed(2),
+      },
+    };
+    if (tax > 0) {
+      breakdown.taxTotal = {
+        currencyCode: order.currency,
+        value: tax.toFixed(2),
+      };
+    }
+    if (discount > 0) {
+      breakdown.discount = {
+        currencyCode: order.currency,
+        value: discount.toFixed(2),
+      };
     }
 
     const orderRequest: OrderRequest = {
@@ -122,20 +197,11 @@ export class PaymentsService {
           customId: order.orderNumber,
           amount: {
             currencyCode: order.currency,
-            value: parseFloat(order.total.toString()).toFixed(2),
-            breakdown: {
-              itemTotal: {
-                currencyCode: order.currency,
-                value: parseFloat(order.subtotal.toString()).toFixed(2),
-              },
-              shipping: {
-                currencyCode: order.currency,
-                value: parseFloat(order.shippingCost.toString()).toFixed(2),
-              },
-            },
+            value: total.toFixed(2),
+            breakdown,
           },
           items: order.items.map((item) => ({
-            name: item.productTitle || 'Product',
+            name: (item.productTitle || 'Product').slice(0, 127),
             quantity: item.quantity.toString(),
             unitAmount: {
               currencyCode: order.currency,
@@ -146,24 +212,44 @@ export class PaymentsService {
       ],
     };
 
-    const { result } = await this.paypalOrdersController.createOrder({
-      body: orderRequest,
-      prefer: 'return=representation',
-    });
+    let result: any;
+    try {
+      const response = await this.paypalOrdersController.createOrder({
+        body: orderRequest,
+        prefer: 'return=representation',
+      });
+      result = response.result;
+    } catch (error) {
+      this.logger.error(
+        `Failed to create PayPal order for order ${order.id}: ${this.getPayPalErrorDetails(error)}`,
+      );
+      throw new BadRequestException(
+        `PayPal order creation failed: ${this.getPayPalErrorDetails(error)}`,
+      );
+    }
 
     const paypalOrderId = result.id;
 
-    // Create payment record
-    const payment = this.paymentsRepository.create({
-      orderId: order.id,
-      paymentProvider: 'paypal',
-      paypalOrderId: paypalOrderId,
-      amount: order.total,
-      currency: order.currency,
-      status: 'pending',
-    });
-
-    await this.paymentsRepository.save(payment);
+    // Either update the existing payment record or create a new one.
+    if (existingPayment) {
+      existingPayment.paymentProvider = 'paypal';
+      existingPayment.paypalOrderId = paypalOrderId;
+      existingPayment.amount = order.total;
+      existingPayment.currency = order.currency;
+      existingPayment.status = 'pending';
+      existingPayment.failureReason = null;
+      await this.paymentsRepository.save(existingPayment);
+    } else {
+      const payment = this.paymentsRepository.create({
+        orderId: order.id,
+        paymentProvider: 'paypal',
+        paypalOrderId: paypalOrderId,
+        amount: order.total,
+        currency: order.currency,
+        status: 'pending',
+      });
+      await this.paymentsRepository.save(payment);
+    }
 
     return {
       paypalOrderId: paypalOrderId,
@@ -175,10 +261,21 @@ export class PaymentsService {
    * Capture a PayPal order after user approval
    */
   async capturePayPalOrder(paypalOrderId: string) {
-    const { result } = await this.paypalOrdersController.captureOrder({
-      id: paypalOrderId,
-      prefer: 'return=representation',
-    });
+    let result: any;
+    try {
+      const response = await this.paypalOrdersController.captureOrder({
+        id: paypalOrderId,
+        prefer: 'return=representation',
+      });
+      result = response.result;
+    } catch (error) {
+      this.logger.error(
+        `Failed to capture PayPal order ${paypalOrderId}: ${this.getPayPalErrorDetails(error)}`,
+      );
+      throw new BadRequestException(
+        `PayPal capture failed: ${this.getPayPalErrorDetails(error)}`,
+      );
+    }
 
     const payment = await this.paymentsRepository.findOne({
       where: { paypalOrderId },
@@ -198,6 +295,9 @@ export class PaymentsService {
           const captureId = this.getPayPalCaptureId(result);
           await this.refundPayPalCaptureForStockFailure(payment, captureId, error);
 
+          // Stock failure → automatic refund. The discount-code slot was never
+          // recorded (we only record after a confirmed paid state) so nothing
+          // to release here. Just return.
           return {
             status: payment.status === 'refunded' ? 'REFUNDED' : 'REFUND_FAILED',
             orderId: payment.orderId,
@@ -220,6 +320,25 @@ export class PaymentsService {
         payment.order.status = 'paid';
         await this.ordersRepository.save(payment.order);
 
+        // Now that the order is confirmed paid, record the discount-code usage.
+        // This is the single source of truth for "the customer used their slot",
+        // so cancelled / failed / refunded orders never consume a slot. The
+        // call is idempotent on (discountCodeId, orderId).
+        if (payment.order.discountCode) {
+          try {
+            await this.discountCodesService.recordUsage(
+              payment.order.discountCode,
+              payment.order.userId,
+              payment.order.id,
+            );
+          } catch (error) {
+            this.logger.error(
+              `Failed to record discount code usage for order ${payment.order.id}: ` +
+              (error instanceof Error ? error.message : error),
+            );
+          }
+        }
+
         // Send confirmation email (non-blocking)
         try {
           await this.emailService.sendOrderConfirmation(payment.order);
@@ -237,6 +356,20 @@ export class PaymentsService {
         // Restore stock using the idempotent method
         // This is safe to call multiple times - it will only restore once
         await this.ordersService.restoreStockForOrder(payment.orderId);
+
+        // Defensive release in case usage was somehow recorded for this order
+        // already (e.g. webhook + manual capture race). Idempotent no-op
+        // when there's nothing to release.
+        if (payment.order.discountCode) {
+          await this.discountCodesService
+            .releaseUsageForOrder(payment.order.id)
+            .catch((err) => this.logger.error(
+              `Failed to release discount code for failed order ${payment.order.id}: ${this.getErrorMessage(err)}`,
+            ));
+        }
+
+        // Return any reserved store credit so the customer gets it back.
+        await this.releaseStoreCreditForOrder(payment.order);
       }
     }
 
@@ -323,6 +456,23 @@ export class PaymentsService {
       payment.order.status = 'paid';
       await this.ordersRepository.save(payment.order);
 
+      // Record discount-code usage now that the order is confirmed paid.
+      // Idempotent — safe even if the webhook fires alongside verifyPaymentIntent.
+      if (payment.order.discountCode) {
+        try {
+          await this.discountCodesService.recordUsage(
+            payment.order.discountCode,
+            payment.order.userId,
+            payment.order.id,
+          );
+        } catch (error) {
+          this.logger.error(
+            `Failed to record discount code usage for order ${payment.order.id}: ` +
+            this.getErrorMessage(error),
+          );
+        }
+      }
+
       // Send confirmation email (non-blocking)
       try {
         await this.emailService.sendOrderConfirmation(payment.order);
@@ -407,6 +557,20 @@ export class PaymentsService {
       // Restore stock using the idempotent method
       // This is safe to call multiple times - it will only restore once
       await this.ordersService.restoreStockForOrder(payment.orderId);
+
+      // Release any recorded discount-code usage so the customer can retry.
+      // Idempotent if nothing was recorded yet (typical case for a failed
+      // payment, since recordUsage only fires on success).
+      if (payment.order.discountCode) {
+        await this.discountCodesService
+          .releaseUsageForOrder(payment.order.id)
+          .catch((err) => this.logger.error(
+            `Failed to release discount code for failed order ${payment.order.id}: ${this.getErrorMessage(err)}`,
+          ));
+      }
+
+      // Return any reserved store credit to the customer's balance.
+      await this.releaseStoreCreditForOrder(payment.order);
     }
   }
 
@@ -431,6 +595,19 @@ export class PaymentsService {
       // This is safe to call multiple times - it will only restore once
       if (isFullRefund) {
         await this.ordersService.restoreStockForOrder(payment.orderId);
+
+        // Release the discount-code slot so the customer can use it again.
+        if (payment.order.discountCode) {
+          await this.discountCodesService
+            .releaseUsageForOrder(payment.order.id)
+            .catch((err) => this.logger.error(
+              `Failed to release discount code for refunded order ${payment.order.id}: ${this.getErrorMessage(err)}`,
+            ));
+        }
+
+        // The card refund only returns the card-paid remainder. Return the
+        // store-credit portion to the balance too so the customer is whole.
+        await this.releaseStoreCreditForOrder(payment.order);
       }
     }
   }
@@ -455,6 +632,20 @@ export class PaymentsService {
 
       payment.order.status = 'refunded';
       await this.ordersRepository.save(payment.order);
+
+      // Defensive release. Usage shouldn't have been recorded yet (we record
+      // only after a successful markPaymentSucceeded), but with concurrent
+      // webhook/verify paths this stays safe and idempotent.
+      if (payment.order.discountCode) {
+        await this.discountCodesService
+          .releaseUsageForOrder(payment.order.id)
+          .catch((err) => this.logger.error(
+            `Failed to release discount code after stock-failure refund (order ${payment.order.id}): ${this.getErrorMessage(err)}`,
+          ));
+      }
+
+      // Return the store-credit portion to the customer's balance.
+      await this.releaseStoreCreditForOrder(payment.order);
     } catch (refundError) {
       payment.status = 'failed';
       payment.failureReason = `Payment succeeded but stock could not be deducted: ${reason}. Automatic refund failed: ${this.getErrorMessage(refundError)}`;
@@ -498,6 +689,18 @@ export class PaymentsService {
 
       payment.order.status = 'refunded';
       await this.ordersRepository.save(payment.order);
+
+      // Defensive release: see comment in refundStripePaymentForStockFailure.
+      if (payment.order.discountCode) {
+        await this.discountCodesService
+          .releaseUsageForOrder(payment.order.id)
+          .catch((err) => this.logger.error(
+            `Failed to release discount code after PayPal stock-failure refund (order ${payment.order.id}): ${this.getErrorMessage(err)}`,
+          ));
+      }
+
+      // Return the store-credit portion to the customer's balance.
+      await this.releaseStoreCreditForOrder(payment.order);
     } catch (refundError) {
       payment.status = 'failed';
       payment.failureReason = `PayPal payment captured but stock could not be deducted: ${reason}. Automatic refund failed: ${this.getErrorMessage(refundError)}`;
@@ -521,6 +724,56 @@ export class PaymentsService {
       return error.message;
     }
 
+    return String(error);
+  }
+
+  /**
+   * Return any store credit reserved for an order back to the customer.
+   * Idempotent and self-contained (logs its own failures) so it can be called
+   * defensively from every failure/refund path without extra try/catch noise.
+   */
+  private async releaseStoreCreditForOrder(order: Order): Promise<void> {
+    if (!order || Number(order.storeCreditApplied) <= 0) return;
+    await this.storeCreditService
+      .releaseForOrder(order.id)
+      .catch((err) =>
+        this.logger.error(
+          `Failed to release store credit for order ${order.id}: ${this.getErrorMessage(err)}`,
+        ),
+      );
+  }
+
+  /**
+   * Extract a useful error message from a PayPal SDK error so we can log the
+   * real reason (e.g. invalid breakdown, invalid currency, expired token) instead
+   * of a generic "Internal Server Error".
+   */
+  private getPayPalErrorDetails(error: unknown): string {
+    const anyErr = error as any;
+    if (anyErr?.body) {
+      try {
+        const body =
+          typeof anyErr.body === 'string' ? JSON.parse(anyErr.body) : anyErr.body;
+        const issue =
+          body?.details?.[0]?.issue ||
+          body?.name ||
+          body?.error ||
+          body?.message;
+        const description =
+          body?.details?.[0]?.description ||
+          body?.error_description ||
+          body?.message;
+        if (issue && description) {
+          return `${issue} - ${description}`;
+        }
+        return issue || description || JSON.stringify(body);
+      } catch {
+        return String(anyErr.body);
+      }
+    }
+    if (anyErr?.message) {
+      return anyErr.message;
+    }
     return String(error);
   }
 }

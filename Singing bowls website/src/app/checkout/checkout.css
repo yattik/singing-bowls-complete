@@ -937,3 +937,50 @@
     max-width: 100%;
   }
 }
+
+/* ── Store Credit ───────────────────────────────── */
+.store-credit-section {
+  margin-top: 16px;
+}
+
+.store-credit-balance-line {
+  margin: 4px 0 12px;
+  color: #6b635a;
+}
+
+.store-credit-toggle {
+  margin: 8px 0;
+}
+
+.store-credit-applied-note {
+  margin-top: 10px;
+  color: #2e7d32;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.summary-row.store-credit-row .discount-label {
+  color: #b8860b;
+}
+
+.summary-row.store-credit-row .discount-value {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+/* Disabled note (mutually exclusive discount/store-credit) */
+.discount-disabled-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  color: #7b6b2d;
+  font-size: 0.88rem;
+  margin-top: 8px;
+}

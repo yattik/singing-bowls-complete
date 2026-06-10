@@ -49,4 +49,14 @@ export class OrdersController {
   async cancel(@Param('id') id: string, @Request() req) {
     return this.ordersService.cancelOrder(id, req.user.id);
   }
+
+  @Post(':id/complete-free')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Finalize an order fully covered by store credit (nothing to pay)',
+  })
+  async completeFree(@Param('id') id: string, @Request() req) {
+    return this.ordersService.completeFreeOrder(id, req.user.id);
+  }
 }

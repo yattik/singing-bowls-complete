@@ -27,6 +27,7 @@ export class ProductsService {
       maxWeight,
       inStock,
       featured,
+      hasDiscount,
       search,
       sort = 'createdAt',
       order = 'asc',
@@ -81,6 +82,11 @@ export class ProductsService {
 
     if (featured === true) {
       queryBuilder.andWhere('product.featured = :featured', { featured: true });
+    }
+
+    if (hasDiscount === true) {
+      queryBuilder.andWhere('product.originalPrice IS NOT NULL');
+      queryBuilder.andWhere('product.originalPrice > product.price');
     }
 
     if (search) {

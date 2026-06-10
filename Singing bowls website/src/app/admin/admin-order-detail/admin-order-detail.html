@@ -28,7 +28,16 @@
         <button class="btn-update-status" *ngIf="availableStatuses.length > 0" (click)="openStatusModal()">
           <i class="fas fa-edit"></i> Update Status
         </button>
+        <button class="btn-update-status" *ngIf="canIssueCredit" (click)="openCreditModal()">
+          <i class="fas fa-wallet"></i> Issue Store Credit
+        </button>
       </div>
+    </div>
+
+    <!-- Store credit success banner -->
+    <div class="success-message" *ngIf="creditSuccess"
+         style="background:#d4edda;color:#155724;border:1px solid #c3e6cb;border-radius:8px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+      <i class="fas fa-check-circle"></i> {{ creditSuccess }}
     </div>
 
     <!-- Main Grid -->
@@ -70,6 +79,10 @@
             <div class="total-row">
               <span>Shipping</span>
               <span>{{ order.shippingCost == 0 ? 'Free' : ('€' + (order.shippingCost | number:'1.2-2')) }}</span>
+            </div>
+            <div class="total-row" *ngIf="order.storeCreditApplied && order.storeCreditApplied > 0">
+              <span class="discount-label"><i class="fas fa-wallet"></i> Store Credit</span>
+              <span class="discount-value">-€{{ order.storeCreditApplied | number:'1.2-2' }}</span>
             </div>
             <div class="total-row grand-total">
               <span>Total</span>
@@ -277,6 +290,43 @@
         <button class="btn-cancel" (click)="closeStatusModal()">Cancel</button>
         <button class="btn-confirm" (click)="updateStatus()" [disabled]="updatingStatus || !newStatus">
           {{ updatingStatus ? 'Updating...' : 'Update Status' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Issue Store Credit Modal -->
+  <div class="modal-overlay" *ngIf="showCreditModal" (click)="closeCreditModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Issue Store Credit</h3>
+        <button class="modal-close" (click)="closeCreditModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-hint" *ngIf="order?.user">
+          Credit will be added to <strong>{{ order?.user?.firstName }} {{ order?.user?.lastName }}</strong>
+          ({{ order?.user?.email }}). Use this to refund a returned item as store credit.
+        </p>
+
+        <div class="modal-field">
+          <label>Amount (€)</label>
+          <input type="number" min="0.01" step="0.01" [(ngModel)]="creditAmount"
+                 placeholder="0.00" class="modal-input" />
+        </div>
+
+        <div class="modal-field">
+          <label>Note <span class="optional">(optional)</span></label>
+          <textarea [(ngModel)]="creditNote" placeholder="Reason for the credit..." class="modal-textarea" rows="3"></textarea>
+        </div>
+
+        <div class="modal-error" *ngIf="creditError">
+          <i class="fas fa-exclamation-circle"></i> {{ creditError }}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeCreditModal()">Cancel</button>
+        <button class="btn-confirm" (click)="issueCredit()" [disabled]="issuingCredit || !creditAmount">
+          {{ issuingCredit ? 'Issuing...' : 'Issue Credit' }}
         </button>
       </div>
     </div>

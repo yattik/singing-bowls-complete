@@ -6,6 +6,7 @@ import { Subject, takeUntil, distinctUntilChanged } from 'rxjs';
 import { AuthService, User } from '../services/auth.service';
 import { OrderService, Order } from '../services/order.service';
 import { UserService, UserAddress } from '../services/user.service';
+import { StoreCreditService, StoreCreditTransaction } from '../services/store-credit.service';
 import { CartService } from '../cart/cart';
 import { ConfirmationDialogComponent } from '../shared/confirmation-dialog/confirmation-dialog';
 
@@ -23,6 +24,8 @@ export class AccountComponent implements OnInit, OnDestroy {
   activeTab: 'profile' | 'orders' = 'profile';
   showLogoutDialog = false;
   paymentSuccessMessage: string | null = null;
+  highlightedOrderNumber: string | null = null;
+  highlightedOrderId: string | null = null;
   private destroy$ = new Subject<void>();
 
   // Saved addresses
@@ -31,10 +34,16 @@ export class AccountComponent implements OnInit, OnDestroy {
   addressError: string | null = null;
   deletingAddressId: string | null = null;
 
+  // Store credit
+  storeCreditBalance = 0;
+  storeCreditTransactions: StoreCreditTransaction[] = [];
+  isLoadingStoreCredit = false;
+
   constructor(
     private authService: AuthService,
     private orderService: OrderService,
     private userService: UserService,
+    private storeCreditService: StoreCreditService,
     private cartService: CartService,
     private router: Router,
     private route: ActivatedRoute
@@ -52,6 +61,24 @@ export class AccountComponent implements OnInit, OnDestroy {
       this.activeTab = tabParam;
     }
 
+    // After a successful PayPal/Stripe payment we land here with the new
+    // order's number (and id) so we can switch to the Orders tab, highlight
+    // the new card, and show a confirmation banner.
+    const orderNumberParam = params.get('orderNumber');
+    const orderIdParam = params.get('orderId');
+    if (orderNumberParam || orderIdParam) {
+      this.activeTab = 'orders';
+      this.highlightedOrderNumber = orderNumberParam;
+      this.highlightedOrderId = orderIdParam;
+      if (orderNumberParam) {
+        this.paymentSuccessMessage = `Order #${orderNumberParam} confirmed! Thank you for your purchase.`;
+      } else {
+        this.paymentSuccessMessage = 'Payment successful! Thank you for your purchase.';
+      }
+      // Strip the query params from the URL so refresh doesn't re-trigger.
+      this.router.navigate([], { replaceUrl: true, queryParams: {} });
+    }
+
     if (paymentIntentId) {
       if (redirectStatus === 'succeeded') {
         // Verify with the backend to mark order as paid
@@ -63,10 +90,14 @@ export class AccountComponent implements OnInit, OnDestroy {
             const isProcessing = result.providerStatus === 'processing';
 
             if (isPaid && result.orderNumber) {
-              this.cartService.clearCart();
+              this.cartService.clearCart().subscribe();
+              this.activeTab = 'orders';
+              this.highlightedOrderNumber = result.orderNumber;
+              this.highlightedOrderId = result.orderId;
               this.paymentSuccessMessage = `Order #${result.orderNumber} confirmed! Thank you for your purchase.`;
             } else if (isPaid) {
-              this.cartService.clearCart();
+              this.cartService.clearCart().subscribe();
+              this.activeTab = 'orders';
               this.paymentSuccessMessage = 'Payment successful! Thank you for your purchase.';
             } else if (isRefunded) {
               this.paymentSuccessMessage = result.orderNumber
@@ -101,7 +132,10 @@ export class AccountComponent implements OnInit, OnDestroy {
         this.orderService.verifyPayment(paymentIntentId).subscribe({
           next: (result) => {
             if (result.status === 'succeeded' && result.orderStatus === 'paid') {
-              this.cartService.clearCart();
+              this.cartService.clearCart().subscribe();
+              this.activeTab = 'orders';
+              this.highlightedOrderNumber = result.orderNumber;
+              this.highlightedOrderId = result.orderId;
               this.paymentSuccessMessage = result.orderNumber
                 ? `Order #${result.orderNumber} confirmed! Thank you for your purchase.`
                 : 'Payment successful! Thank you for your purchase.';
@@ -134,6 +168,7 @@ export class AccountComponent implements OnInit, OnDestroy {
             this.loadOrders();
           }
           this.loadAddresses();
+          this.loadStoreCredit();
         } else if (!localStorage.getItem('accessToken')) {
           // Only redirect if there's no token at all
           // If there's a token but no user yet, we're still loading
@@ -159,6 +194,10 @@ export class AccountComponent implements OnInit, OnDestroy {
         next: (orders: Order[]) => {
           this.orders = orders;
           this.isLoading = false;
+          // Scroll the highlighted order into view once rendered.
+          if (this.highlightedOrderId || this.highlightedOrderNumber) {
+            setTimeout(() => this.scrollToHighlightedOrder(), 100);
+          }
         },
         error: (error: any) => {
           console.error('Error loading orders:', error);
@@ -166,6 +205,24 @@ export class AccountComponent implements OnInit, OnDestroy {
           this.isLoading = false;
         }
       });
+  }
+
+  isHighlightedOrder(order: Order): boolean {
+    if (this.highlightedOrderId && order.id === this.highlightedOrderId) return true;
+    if (this.highlightedOrderNumber && order.orderNumber === this.highlightedOrderNumber) return true;
+    return false;
+  }
+
+  private scrollToHighlightedOrder(): void {
+    if (typeof document === 'undefined') return;
+    const target = this.highlightedOrderId
+      ? document.querySelector(`[data-order-id="${this.highlightedOrderId}"]`)
+      : this.highlightedOrderNumber
+        ? document.querySelector(`[data-order-number="${this.highlightedOrderNumber}"]`)
+        : null;
+    if (target && (target as HTMLElement).scrollIntoView) {
+      (target as HTMLElement).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   }
 
   switchTab(tab: 'profile' | 'orders'): void {
@@ -187,6 +244,34 @@ export class AccountComponent implements OnInit, OnDestroy {
           this.isLoadingAddresses = false;
         }
       });
+  }
+
+  loadStoreCredit(): void {
+    this.isLoadingStoreCredit = true;
+    this.storeCreditService.getMine()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (summary) => {
+          this.storeCreditBalance = summary.balance || 0;
+          this.storeCreditTransactions = summary.transactions || [];
+          this.isLoadingStoreCredit = false;
+        },
+        error: () => {
+          this.storeCreditBalance = 0;
+          this.storeCreditTransactions = [];
+          this.isLoadingStoreCredit = false;
+        }
+      });
+  }
+
+  storeCreditReasonLabel(reason: string): string {
+    const keys: Record<string, string> = {
+      return_refund: 'STORE_CREDIT.REASON_RETURN_REFUND',
+      admin_adjustment: 'STORE_CREDIT.REASON_ADMIN_ADJUSTMENT',
+      order_payment: 'STORE_CREDIT.REASON_ORDER_PAYMENT',
+      order_release: 'STORE_CREDIT.REASON_ORDER_RELEASE',
+    };
+    return keys[reason] || reason;
   }
 
   setDefaultAddress(address: UserAddress): void {

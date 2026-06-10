@@ -5,6 +5,7 @@ import {
   IsArray,
   ValidateNested,
   IsInt,
+  IsNumber,
   Min,
   IsUUID,
   MaxLength,
@@ -141,6 +142,15 @@ export class CreateOrderDto {
   @IsString()
   @MaxLength(50)
   discountCode?: string;
+
+  // Amount of the customer's store-credit balance they wish to apply to this
+  // order. The backend clamps this to the available balance and the order
+  // total, so over-requesting is safe.
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  storeCreditAmount?: number;
 }
 
 export class UpdateOrderStatusDto {

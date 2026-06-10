@@ -81,45 +81,73 @@ export class CartService {
   }
   
   private loadCart(): void {
-    if (this.authService.isAuthenticated()) {
-      // Load from backend for authenticated users
-      this.http.get<{items: any[], subtotal: number, itemCount: number}>(`${this.apiUrl}/cart`, {
-        params: { sessionId: this.getSessionId() }
-      }).subscribe({
-        next: (response) => {
-          const items = response.items || [];
-          this._items = items.map((item: any) => ({
-            id: item.id,
-            productId: item.productId,
-            title: item.product?.title || item.title || '',
-            price: item.price,
-            quantity: item.quantity,
-            image: item.product?.image || '',
-            weightKg: item.product?.weightKg || 0.5, // Default to 0.5kg
-            stockQuantity: item.product?.stockQuantity // Load stock quantity
-          }));
-          this.cartItemsSubject.next(this._items);
-        },
-        error: (error) => {
-          console.error('Error loading cart from backend', error);
-          this._items = [];
-          this.cartItemsSubject.next(this._items);
+    this.refreshCart().subscribe({
+      error: (error) => console.error('Error loading cart', error)
+    });
+  }
+
+  /**
+   * Refresh the cart from the backend (or localStorage for guests) and return
+   * an Observable that emits the loaded items. Use this when fresh stock data
+   * is needed (e.g. before transitioning to checkout / payment).
+   */
+  refreshCart(): Observable<CartItem[]> {
+    return new Observable<CartItem[]>(observer => {
+      if (this.authService.isAuthenticated()) {
+        this.http.get<{ items: any[], subtotal: number, itemCount: number }>(`${this.apiUrl}/cart`, {
+          params: { sessionId: this.getSessionId() }
+        }).subscribe({
+          next: (response) => {
+            const items = response.items || [];
+            this._items = items.map((item: any) => ({
+              id: item.id,
+              productId: item.productId,
+              title: item.product?.title || item.title || '',
+              price: item.price,
+              quantity: item.quantity,
+              image: item.product?.image || '',
+              weightKg: item.product?.weightKg || 0.5,
+              stockQuantity: item.product?.stockQuantity
+            }));
+            this.cartItemsSubject.next(this._items);
+            observer.next(this._items);
+            observer.complete();
+          },
+          error: (error) => {
+            console.error('Error loading cart from backend', error);
+            this._items = [];
+            this.cartItemsSubject.next(this._items);
+            observer.error(error);
+          }
+        });
+      } else {
+        const savedCart = localStorage.getItem('cart');
+        if (savedCart) {
+          try {
+            this._items = JSON.parse(savedCart);
+            this.cartItemsSubject.next(this._items);
+          } catch (e) {
+            console.error('Error loading cart from localStorage', e);
+            this._items = [];
+            this.cartItemsSubject.next(this._items);
+          }
         }
-      });
-    } else {
-      // Load from localStorage for guests
-      const savedCart = localStorage.getItem('cart');
-      if (savedCart) {
-        try {
-          this._items = JSON.parse(savedCart);
-          this.cartItemsSubject.next(this._items);
-        } catch (e) {
-          console.error('Error loading cart from localStorage', e);
-          this._items = [];
-          this.cartItemsSubject.next(this._items);
-        }
+        observer.next(this._items);
+        observer.complete();
       }
-    }
+    });
+  }
+
+  /**
+   * Returns cart items whose requested quantity exceeds the latest known stock.
+   * Items with no stockQuantity field are ignored (backend will validate).
+   */
+  getOutOfStockItems(): CartItem[] {
+    return this._items.filter(item =>
+      item.stockQuantity !== undefined &&
+      item.stockQuantity !== null &&
+      item.quantity > item.stockQuantity
+    );
   }
   
   private saveCartLocally(): void {
@@ -278,25 +306,47 @@ export class CartService {
     }
   }
   
-  clearCart(): void {
-    if (this.authService.isAuthenticated()) {
-      // Clear backend cart
-      this.http.delete(`${this.apiUrl}/cart`, {
-        params: { sessionId: this.getSessionId() }
-      }).subscribe({
-        next: () => {
-          this._items = [];
-          this.cartItemsSubject.next(this._items);
-        },
-        error: (error) => {
-          console.error('Error clearing cart', error);
-        }
-      });
-    } else {
-      // Clear localStorage
-      this._items = [];
-      this.saveCartLocally();
-    }
+  /**
+   * Clear the cart. Local items + discount state are wiped synchronously
+   * (optimistic) so the UI reflects the empty cart immediately. The backend
+   * DELETE is fired in the background; failures are logged but do not roll
+   * back the local clear (the next loadCart will reconcile).
+   *
+   * Returns an Observable that completes once the backend DELETE is done,
+   * for callers that want to wait (e.g. before navigating after payment).
+   * For guests, completes synchronously.
+   */
+  clearCart(): Observable<void> {
+    // Optimistic local clear — UI updates immediately, navigation is safe.
+    this._items = [];
+    this.cartItemsSubject.next(this._items);
+    this.removeDiscount();
+
+    return new Observable<void>(observer => {
+      if (this.authService.isAuthenticated()) {
+        this.http.delete(`${this.apiUrl}/cart`, {
+          params: { sessionId: this.getSessionId() }
+        }).subscribe({
+          next: () => {
+            observer.next();
+            observer.complete();
+          },
+          error: (error) => {
+            console.error('Error clearing cart on backend', error);
+            // Local cart is already empty; complete successfully so the UI
+            // flow doesn't hang on a backend hiccup. The next loadCart will
+            // reconcile if needed.
+            observer.next();
+            observer.complete();
+          }
+        });
+      } else {
+        // Guest cart lives in localStorage — wipe it.
+        localStorage.removeItem('cart');
+        observer.next();
+        observer.complete();
+      }
+    });
   }
   
   mergeGuestCart(): Observable<any> {
@@ -392,7 +442,62 @@ export class CartService {
     this.discountPercent = 0;
     this.discountApplied = false;
   }
-  
+
+  /**
+   * Re-validate the currently-applied discount code against the current cart
+   * subtotal. If the backend rejects (expired, used, minimum-order changed,
+   * etc.) the discount is removed locally and the rejection message is
+   * returned. If no discount is applied this is a no-op that resolves to
+   * `{ valid: true }`.
+   *
+   * Use this:
+   *   - on entering /checkout (so the user never proceeds with a stale code)
+   *   - on cart subtotal changes (so the cart reflects the truth)
+   *   - immediately before placing an order (last line of defence)
+   */
+  revalidateDiscount(): Observable<{ valid: boolean; message?: string }> {
+    if (!this.discountApplied || !this.discountCode) {
+      return new Observable(observer => {
+        observer.next({ valid: true });
+        observer.complete();
+      });
+    }
+
+    if (!this.authService.isAuthenticated()) {
+      // Guests can't have a code applied; keep this defensive clear.
+      this.removeDiscount();
+      return new Observable(observer => {
+        observer.next({ valid: false, message: 'Please sign in to use a discount code.' });
+        observer.complete();
+      });
+    }
+
+    const code = this.discountCode;
+    return new Observable<{ valid: boolean; message?: string }>(observer => {
+      this.http.post<{ valid: boolean; discountPercent: number; message?: string }>(
+        `${this.apiUrl}/discount-codes/validate`,
+        { code, subtotal: this.getTotal() }
+      ).subscribe({
+        next: (res) => {
+          if (res.valid) {
+            // Refresh the percent in case admin updated it.
+            this.applyDiscount(code, res.discountPercent);
+            observer.next({ valid: true });
+          } else {
+            this.removeDiscount();
+            observer.next({ valid: false, message: res.message || 'Discount code is no longer valid' });
+          }
+          observer.complete();
+        },
+        error: () => {
+          // Network error — leave the code in place; the order endpoint will
+          // do a final authoritative check.
+          observer.next({ valid: true });
+          observer.complete();
+        }
+      });
+    });
+  }
 }
 
 @Component({
@@ -407,14 +512,21 @@ export class CartComponent implements OnInit {
   discountError = '';
   discountValidating = false;
 
+  // Stock-validation UI state
+  isValidatingStock = false;
+  stockError: string | null = null;
+
   constructor(
     public cartService: CartService,
     private authService: AuthService,
     private router: Router,
-    private http: HttpClient
+    private http: HttpClient,
+    private toastService: ToastService
   ) {}
 
   async ngOnInit() {
+    // Re-fetch the cart on entry so stockQuantity is current.
+    this.cartService.refreshCart().subscribe();
   }
 
   incrementQuantity(productId: string): void {
@@ -424,18 +536,38 @@ export class CartComponent implements OnInit {
         return; // Prevent exceeding stock
       }
       this.cartService.updateQuantity(productId, item.quantity + 1);
+      this.maybeRevalidateDiscount();
     }
   }
-  
+
   decrementQuantity(productId: string): void {
     const item = this.cartService.items.find(item => item.productId === productId);
     if (item && item.quantity > 1) {
       this.cartService.updateQuantity(productId, item.quantity - 1);
+      this.maybeRevalidateDiscount();
     }
   }
-  
+
   removeItem(productId: string): void {
     this.cartService.removeItem(productId);
+    this.maybeRevalidateDiscount();
+  }
+
+  /**
+   * If a discount code is currently applied, re-validate it against the new
+   * subtotal. Removes the code locally if it no longer qualifies (e.g. cart
+   * dropped below a minimum-order threshold). Quietly no-ops when nothing
+   * is applied.
+   */
+  private maybeRevalidateDiscount(): void {
+    if (!this.cartService.discountApplied) return;
+    // Slight debounce — backend HTTP is in-flight for the quantity update,
+    // and the local subtotal reflects the new value already.
+    this.cartService.revalidateDiscount().subscribe(result => {
+      if (!result.valid) {
+        this.discountError = result.message || 'Discount code no longer applies to this cart';
+      }
+    });
   }
   
   get discountCode(): string { return this.cartService.discountCode; }
@@ -496,7 +628,55 @@ export class CartComponent implements OnInit {
       return;
     }
 
-    // Navigate to the checkout page
-    this.router.navigate(['/checkout']);
+    if (this.isValidatingStock) return;
+
+    // Refresh stock from the backend before letting the user proceed.
+    // Prevents going to checkout/payment with items that are now out of stock.
+    this.isValidatingStock = true;
+    this.stockError = null;
+
+    this.cartService.refreshCart().subscribe({
+      next: () => {
+        if (this.cartService.items.length === 0) {
+          this.isValidatingStock = false;
+          this.stockError = null;
+          return;
+        }
+
+        const outOfStock = this.cartService.getOutOfStockItems();
+        if (outOfStock.length > 0) {
+          this.isValidatingStock = false;
+          const names = outOfStock.map(i => i.title).join(', ');
+          this.stockError = `Some items are no longer available in the requested quantity: ${names}. Please update your cart.`;
+          this.toastService.error(this.stockError);
+          return;
+        }
+
+        // Re-validate any applied discount before letting the user proceed.
+        this.cartService.revalidateDiscount().subscribe({
+          next: (result) => {
+            this.isValidatingStock = false;
+            if (!result.valid) {
+              this.discountError = result.message || 'Your discount code is no longer valid and was removed.';
+              this.toastService.warning(this.discountError);
+              // Don't block — the cart is still checkoutable at full price.
+              // Let the user see the cleared coupon state, then click again.
+              return;
+            }
+            this.router.navigate(['/checkout']);
+          },
+          error: () => {
+            // Network error on revalidate — proceed; checkout will re-check.
+            this.isValidatingStock = false;
+            this.router.navigate(['/checkout']);
+          }
+        });
+      },
+      error: () => {
+        this.isValidatingStock = false;
+        this.stockError = 'Could not verify stock. Please try again.';
+        this.toastService.error(this.stockError);
+      }
+    });
   }
 }

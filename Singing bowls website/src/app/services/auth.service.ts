@@ -158,6 +158,7 @@ export class AuthService {
     confirmPassword: string;
     firstName: string;
     lastName: string;
+    captchaToken: string;
   }): Observable<PendingRegistrationResponse> {
     return this.http.post<PendingRegistrationResponse>(`${this.apiUrl}/auth/register`, data);
   }

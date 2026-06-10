@@ -112,6 +112,11 @@ export class Order {
   @Column({ length: 50, nullable: true })
   discountCode: string;
 
+  // Store credit applied to this order at checkout (debited from the user's
+  // balance). Returned to the balance if the order is cancelled/failed/refunded.
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  storeCreditApplied: number;
+
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   total: number;
 

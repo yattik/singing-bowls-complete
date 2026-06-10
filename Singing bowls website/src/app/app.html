@@ -1,12 +1,13 @@
 <header class="site-header">
   <div class="top-info-bar">
     <div class="top-left">
-      <a class="contact-link" href="mailto:contact@aumvibrations.com">contact@aumvibrations.com</a>
-      <a class="contact-link" href="tel:+33123456789">+33 1 23 45 67 89</a>
+      <a class="contact-link" href="mailto:aumvibrations7@gmail.com">aumvibrations7&#64;gmail.com</a>
+      <a class="contact-link" href="tel:+330755626864">+33 07 55 62 68 64</a>
       <a class="social-link" href="https://www.facebook.com/aumvibrations" aria-label="Facebook" rel="noopener" target="_blank"><i class="fab fa-facebook-f"></i></a>
       <a class="social-link" href="https://www.instagram.com/aumvibrations" aria-label="Instagram" rel="noopener" target="_blank"><i class="fab fa-instagram"></i></a>
     </div>
     <div class="top-right">
+      <a class="promo-link" routerLink="/products" [queryParams]="{ promo: 'true' }"><i class="fas fa-tag" aria-hidden="true"></i> {{ 'NAV.PROMOTIONS' | translate }}</a>
       <span class="shipping-note">{{ 'TOP.MIN_SHIPPING' | translate }}</span>
       <a routerLink="/about">{{ 'TOP.REVIEWS' | translate }}</a>
       <a routerLink="/about">{{ 'TOP.ABOUT' | translate }}</a>
@@ -67,7 +68,8 @@
         </ul>
       </li>
 
-      <li class="menu-item" role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'gifts' }" (click)="onNavClick()">{{ 'NAV.GIFT_CARDS' | translate }}</a></li>
+      <!-- Gift Cards disabled -->
+      <!-- <li class="menu-item" role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'gifts' }" (click)="onNavClick()">{{ 'NAV.GIFT_CARDS' | translate }}</a></li> -->
       <li class="menu-item" role="none"><a role="menuitem" routerLink="/about" (click)="onNavClick()">{{ 'NAV.ABOUT' | translate }}</a></li>
       <li class="menu-item" role="none"><a role="menuitem" routerLink="/contact" (click)="onNavClick()">{{ 'NAV.CONTACT' | translate }}</a></li>
     </ul>
@@ -127,25 +129,36 @@
 
 <footer class="site-footer">
   <div class="footer-columns">
-    <div class="footer-brand">
-        <div class="footer-logo"><img src="/logo_bowl-removebg-preview.png" alt="AUMVIBRATIONS Logo" class="footer-icon"></div>
-      <p>{{ 'FOOTER.TAGLINE' | translate }}</p>
-    </div>
-    <div class="footer-links">
-      <h4>{{ 'FOOTER.CUSTOMER_CARE' | translate }}</h4>
-      <a routerLink="/contact">{{ 'FOOTER.CONTACT' | translate }}</a>
-      <a routerLink="/info/payments">{{ 'FOOTER.PAYMENTS' | translate }}</a>
-      <a routerLink="/info/shipping">{{ 'FOOTER.SHIPPING' | translate }}</a>
-      <a routerLink="/info/returns">{{ 'FOOTER.RETURNS' | translate }}</a>
-    </div>
-    <div class="footer-legal">
-      <h4>{{ 'FOOTER.LEGAL' | translate }}</h4>
-      <a routerLink="/info/terms">{{ 'FOOTER.TERMS' | translate }}</a>
-      <a routerLink="/info/privacy">{{ 'FOOTER.PRIVACY' | translate }}</a>
+    <div class="footer-col">
+      <h4>{{ 'FOOTER.COL_ABOUT' | translate }}</h4>
+      <a routerLink="/info/qui-nous-sommes">{{ 'FOOTER.WHO_WE_ARE' | translate }}</a>
+      <a routerLink="/info/guarantee">{{ 'FOOTER.GUARANTEE' | translate }}</a>
+      <a routerLink="/info/shipping">{{ 'FOOTER.SHIPPING_RETURNS' | translate }}</a>
       <a routerLink="/info/legal-notice">{{ 'FOOTER.LEGAL_NOTICE' | translate }}</a>
+      <a routerLink="/info/terms">{{ 'FOOTER.TERMS' | translate }}</a>
+      <a routerLink="/info/payments">{{ 'FOOTER.SECURE_PAYMENT' | translate }}</a>
+      <a routerLink="/info/nos-conseils">{{ 'FOOTER.FAQ_ADVICE' | translate }}</a>
+      <a routerLink="/info/essayer-bols">{{ 'FOOTER.TRY_BOWLS' | translate }}</a>
+      <a routerLink="/info/nos-formations">{{ 'FOOTER.TRAINING' | translate }}</a>
+    </div>
+    <div class="footer-col">
+      <h4>{{ 'FOOTER.COL_PRODUCTS' | translate }}</h4>
+      <a routerLink="/products">{{ 'FOOTER.OUR_PRODUCTS' | translate }}</a>
+      <a routerLink="/products" [queryParams]="{ sort: 'newest' }">{{ 'FOOTER.NEW_PRODUCTS' | translate }}</a>
+      <a routerLink="/products" [queryParams]="{ promo: 'true' }">{{ 'FOOTER.PROMOTIONS' | translate }}</a>
+    </div>
+    <div class="footer-col footer-contact">
+      <h4>{{ 'FOOTER.COL_CONTACT' | translate }}</h4>
+      <p class="footer-brand-name">AumVibrations</p>
+      <p>800 avenue de la libération, 62780 Cucq</p>
+      <p><a href="tel:+330755626864">07 55 62 68 64</a></p>
+      <p><a href="mailto:aumvibrations7@gmail.com">aumvibrations7&#64;gmail.com</a></p>
     </div>
   </div>
-  <p class="copyright">&copy; 2026 {{ 'BRAND' | translate }} — {{ 'FOOTER.RIGHTS' | translate }}</p>
+  <div class="footer-bottom">
+    <div class="footer-logo"><img src="/logo_bowl-removebg-preview.png" alt="AUMVIBRATIONS Logo" class="footer-icon"></div>
+    <p class="copyright">&copy; 2026 {{ 'BRAND' | translate }} — {{ 'FOOTER.RIGHTS' | translate }}</p>
+  </div>
 </footer>
 
 <app-toast></app-toast>

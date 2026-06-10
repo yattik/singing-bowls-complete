@@ -4,6 +4,7 @@ import {
   MinLength,
   MaxLength,
   Matches,
+  IsNotEmpty,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -39,6 +40,11 @@ export class RegisterDto {
   @MinLength(2)
   @MaxLength(100)
   lastName: string;
+
+  @ApiProperty({ description: 'reCAPTCHA token from the client' })
+  @IsString()
+  @IsNotEmpty({ message: 'CAPTCHA verification is required' })
+  captchaToken: string;
 }
 
 export class LoginDto {

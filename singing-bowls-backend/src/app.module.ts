@@ -18,6 +18,7 @@ import { AdminModule } from './admin/admin.module';
 import { FeaturedProductsModule } from './featured-products/featured-products.module';
 import { ContactModule } from './contact/contact.module';
 import { DiscountCodesModule } from './discount-codes/discount-codes.module';
+import { StoreCreditModule } from './store-credit/store-credit.module';
 
 @Module({
   imports: [
@@ -30,17 +31,34 @@ import { DiscountCodesModule } from './discount-codes/discount-codes.module';
     // Database
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get('DB_HOST'),
-        port: +configService.get('DB_PORT'),
-        username: configService.get('DB_USERNAME'),
-        password: configService.get('DB_PASSWORD'),
-        database: configService.get('DB_NAME'),
-        entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        synchronize: configService.get('NODE_ENV') === 'development',
-        logging: configService.get('NODE_ENV') === 'development',
-      }),
+      useFactory: (configService: ConfigService) => {
+        const nodeEnv = configService.get('NODE_ENV');
+        const isDevelopment = nodeEnv === 'development';
+
+        // Schema auto-sync: always on in development. In other environments it is
+        // opt-in via DB_SYNCHRONIZE=true (used once to bootstrap the schema on a
+        // fresh database, then turned back off). Never leave it on in production
+        // long-term — it can alter/drop columns.
+        const synchronize =
+          isDevelopment || configService.get('DB_SYNCHRONIZE') === 'true';
+
+        // SSL: managed databases like AWS RDS often require/force SSL. Enable with
+        // DB_SSL=true. Left off by default so local Postgres keeps working unchanged.
+        const sslEnabled = configService.get('DB_SSL') === 'true';
+
+        return {
+          type: 'postgres',
+          host: configService.get('DB_HOST'),
+          port: +configService.get('DB_PORT'),
+          username: configService.get('DB_USERNAME'),
+          password: configService.get('DB_PASSWORD'),
+          database: configService.get('DB_NAME'),
+          entities: [__dirname + '/**/*.entity{.ts,.js}'],
+          synchronize,
+          logging: isDevelopment,
+          ssl: sslEnabled ? { rejectUnauthorized: false } : false,
+        };
+      },
       inject: [ConfigService],
     }),
 
@@ -69,6 +87,7 @@ import { DiscountCodesModule } from './discount-codes/discount-codes.module';
     FeaturedProductsModule,
     ContactModule,
     DiscountCodesModule,
+    StoreCreditModule,
   ],
   providers: [
     {

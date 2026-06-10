@@ -115,8 +115,11 @@ export class AdminDiscountCodesComponent implements OnInit {
 
     this.saving = true;
 
-    const payload: any = {
-      code: this.formCode.trim().toUpperCase(),
+    // Fields shared between create and update. `code` is intentionally omitted
+    // from the update payload — it's immutable post-creation, and the backend
+    // ValidationPipe runs with `forbidNonWhitelisted: true`, so sending an
+    // unknown property would 400 with "property code should not exist".
+    const sharedPayload = {
       percentage: this.formPercentage,
       partnerName: this.formPartnerName.trim() || null,
       minimumOrderAmount: this.formMinimumOrderAmount || 0,
@@ -127,7 +130,7 @@ export class AdminDiscountCodesComponent implements OnInit {
     };
 
     if (this.editingId) {
-      this.http.patch<DiscountCode>(`${this.apiUrl}/discount-codes/${this.editingId}`, payload).subscribe({
+      this.http.patch<DiscountCode>(`${this.apiUrl}/discount-codes/${this.editingId}`, sharedPayload).subscribe({
         next: () => {
           this.saving = false;
           this.showForm = false;
@@ -139,7 +142,11 @@ export class AdminDiscountCodesComponent implements OnInit {
         }
       });
     } else {
-      this.http.post<DiscountCode>(`${this.apiUrl}/discount-codes`, payload).subscribe({
+      const createPayload = {
+        code: this.formCode.trim().toUpperCase(),
+        ...sharedPayload,
+      };
+      this.http.post<DiscountCode>(`${this.apiUrl}/discount-codes`, createPayload).subscribe({
         next: () => {
           this.saving = false;
           this.showForm = false;

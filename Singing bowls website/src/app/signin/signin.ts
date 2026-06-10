@@ -10,6 +10,7 @@ import { OtpVerificationComponent } from '../otp-verification/otp-verification';
 import { environment } from '../../environments/environment';
 
 declare const google: any;
+declare const grecaptcha: any;
 
 @Component({
   selector: 'app-signin',
@@ -50,6 +51,11 @@ export class SignInComponent implements OnInit {
   showPassword = false;
   showConfirmPassword = false;
 
+  // reCAPTCHA
+  captchaToken: string = '';
+  captchaError: string = '';
+  private recaptchaWidgetId: number | null = null;
+
   constructor(
     private authService: AuthService,
     private cartService: CartService,
@@ -64,6 +70,35 @@ export class SignInComponent implements OnInit {
     // Initialize Google Sign-In
     if (isPlatformBrowser(this.platformId)) {
       this.loadGoogleSignIn();
+      this.initRecaptcha();
+    }
+  }
+
+  private initRecaptcha(): void {
+    // Wait for reCAPTCHA script to load, then render when in signup mode
+    const checkRecaptcha = () => {
+      if (typeof grecaptcha !== 'undefined' && grecaptcha.render) {
+        this.renderRecaptcha();
+      } else {
+        setTimeout(checkRecaptcha, 200);
+      }
+    };
+    checkRecaptcha();
+  }
+
+  private renderRecaptcha(): void {
+    const container = document.getElementById('signup-recaptcha');
+    if (container && this.recaptchaWidgetId === null) {
+      this.recaptchaWidgetId = grecaptcha.render('signup-recaptcha', {
+        sitekey: environment.recaptchaSiteKey,
+        callback: (token: string) => {
+          this.captchaToken = token;
+          this.captchaError = '';
+        },
+        'expired-callback': () => {
+          this.captchaToken = '';
+        }
+      });
     }
   }
 
@@ -135,6 +170,12 @@ export class SignInComponent implements OnInit {
     this.mode = mode;
     this.errorMessage = '';
     this.successMessage = '';
+    this.captchaError = '';
+
+    // Render reCAPTCHA when switching to signup mode
+    if (mode === 'signup') {
+      setTimeout(() => this.renderRecaptcha(), 100);
+    }
   }
 
   togglePasswordVisibility(): void {
@@ -188,11 +229,19 @@ export class SignInComponent implements OnInit {
   onSignUp(): void {
     this.errorMessage = '';
     this.successMessage = '';
+    this.captchaError = '';
+
+    // Validate reCAPTCHA
+    if (!this.captchaToken) {
+      this.captchaError = 'Please complete the CAPTCHA verification.';
+      return;
+    }
+
     this.isLoading = true;
 
     console.log('📝 Submitting registration for:', this.signUpData.email);
 
-    this.authService.register(this.signUpData).subscribe({
+    this.authService.register({ ...this.signUpData, captchaToken: this.captchaToken }).subscribe({
       next: (response) => {
         console.log('✅ Registration API response:', response);
         console.log('📧 Email from response:', response.email);
@@ -217,8 +266,17 @@ export class SignInComponent implements OnInit {
         console.error('Error details:', error.error);
         this.isLoading = false;
         this.errorMessage = error.error?.message || error.message || 'Registration failed. Please try again.';
+        // Reset reCAPTCHA so user can try again
+        this.resetRecaptcha();
       }
     });
+  }
+
+  private resetRecaptcha(): void {
+    if (this.recaptchaWidgetId !== null && typeof grecaptcha !== 'undefined') {
+      grecaptcha.reset(this.recaptchaWidgetId);
+      this.captchaToken = '';
+    }
   }
 
   onOtpVerified(otp: string): void {

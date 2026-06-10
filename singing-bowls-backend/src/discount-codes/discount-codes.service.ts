@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DiscountCode } from './entities/discount-code.entity';
@@ -7,6 +7,8 @@ import { CreateDiscountCodeDto, UpdateDiscountCodeDto } from './dto/discount-cod
 
 @Injectable()
 export class DiscountCodesService {
+  private readonly logger = new Logger(DiscountCodesService.name);
+
   constructor(
     @InjectRepository(DiscountCode)
     private readonly discountCodeRepo: Repository<DiscountCode>,
@@ -123,7 +125,16 @@ export class DiscountCodesService {
     };
   }
 
-  // ─── Record usage (called when order is finalized) ────────
+  // ─── Record usage (called when order is finalized / paid) ────────
+  //
+  // IMPORTANT: This must only run AFTER a successful payment (capture
+  // confirmed, order moved to `paid`). Recording on order creation would
+  // permanently consume the customer's slot even when payment fails or is
+  // cancelled — locking them out of retrying with the same code.
+  //
+  // Idempotent on (discountCodeId, orderId) so safe to call from multiple
+  // payment-success paths (PayPal capture, Stripe webhook, Stripe verify).
+  // Uses a pessimistic lock to keep `totalUsed` consistent under concurrency.
 
   async recordUsage(codeString: string, userId: string, orderId: string): Promise<void> {
     const code = await this.discountCodeRepo.findOne({
@@ -131,14 +142,61 @@ export class DiscountCodesService {
     });
     if (!code) return;
 
-    code.totalUsed += 1;
-    await this.discountCodeRepo.save(code);
+    await this.discountCodeRepo.manager.transaction(async (em) => {
+      const lockedCode = await em.getRepository(DiscountCode).findOne({
+        where: { id: code.id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!lockedCode) return;
 
-    const usage = this.usageRepo.create({
-      discountCodeId: code.id,
-      userId,
-      orderId,
+      // Idempotency check inside the lock — safe against retries / racing
+      // payment-success handlers (Stripe webhook + verify-intent fallback).
+      const existing = await em.getRepository(DiscountCodeUsage).findOne({
+        where: { discountCodeId: lockedCode.id, orderId },
+      });
+      if (existing) {
+        this.logger.log(
+          `Discount code ${lockedCode.code} usage already recorded for order ${orderId}, skipping`,
+        );
+        return;
+      }
+
+      lockedCode.totalUsed += 1;
+      await em.getRepository(DiscountCode).save(lockedCode);
+
+      const usage = em.getRepository(DiscountCodeUsage).create({
+        discountCodeId: lockedCode.id,
+        userId,
+        orderId,
+      });
+      await em.getRepository(DiscountCodeUsage).save(usage);
     });
-    await this.usageRepo.save(usage);
+  }
+
+  /**
+   * Reverse a recorded usage when an order is cancelled or fully refunded.
+   * Idempotent: if no usage row exists (e.g. the order never reached the
+   * paid state, or this has already been called), it's a no-op.
+   */
+  async releaseUsageForOrder(orderId: string): Promise<void> {
+    const usage = await this.usageRepo.findOne({ where: { orderId } });
+    if (!usage) return; // never recorded — nothing to release
+
+    await this.discountCodeRepo.manager.transaction(async (em) => {
+      const lockedCode = await em.getRepository(DiscountCode).findOne({
+        where: { id: usage.discountCodeId },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (lockedCode && lockedCode.totalUsed > 0) {
+        lockedCode.totalUsed -= 1;
+        await em.getRepository(DiscountCode).save(lockedCode);
+      }
+
+      await em.getRepository(DiscountCodeUsage).delete({ orderId });
+      this.logger.log(
+        `Released discount code usage for order ${orderId} (code ${lockedCode?.code ?? 'unknown'})`,
+      );
+    });
   }
 }

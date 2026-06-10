@@ -75,6 +75,7 @@ export interface AdminOrder {
   tax: number;
   discount: number;
   discountCode?: string;
+  storeCreditApplied?: number;
   total: number;
   currency: string;
   trackingNumber?: string;

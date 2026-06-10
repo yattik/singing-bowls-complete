@@ -44,7 +44,7 @@
 
 .usp-cards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 1.5rem;
   max-width: 1200px;
   margin: 0 auto;
@@ -83,6 +83,11 @@
   object-fit: contain;
 }
 
+.usp-card-icon i {
+  font-size: 2.5rem;
+  color: var(--earth);
+}
+
 .usp-card-title {
   font-size: 1.1rem;
   font-weight: 600;
@@ -99,6 +104,12 @@
 }
 
 @media (max-width: 1024px) {
+  .usp-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
   .usp-cards {
     grid-template-columns: repeat(2, 1fr);
   }

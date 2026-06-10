@@ -9,6 +9,8 @@ import { loadStripe, Stripe, StripeElements } from '@stripe/stripe-js';
 import { CartService, CartItem } from '../cart/cart';
 import { AuthService } from '../services/auth.service';
 import { UserService, UserAddress } from '../services/user.service';
+import { StoreCreditService } from '../services/store-credit.service';
+import { OrderService } from '../services/order.service';
 import { ToastService } from '../services/toast.service';
 import { environment } from '../../environments/environment';
 
@@ -121,6 +123,10 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   discountError = '';
   discountValidating = false;
 
+  // Store credit
+  storeCreditBalance = 0;
+  useStoreCredit = false;
+
   // Payment
   paymentMethod: 'stripe' | 'paypal' = 'stripe';
   showPaymentForm = false;
@@ -145,6 +151,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     public cartService: CartService,
     private authService: AuthService,
     private userService: UserService,
+    private storeCreditService: StoreCreditService,
+    private orderService: OrderService,
     private router: Router,
     private http: HttpClient,
     private toastService: ToastService
@@ -160,6 +168,44 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       localStorage.setItem('redirectUrl', '/checkout');
       this.router.navigate(['/signin']);
       return;
+    }
+
+    // Re-fetch the cart from the backend so stockQuantity is current.
+    // If anything is now out of stock, bounce back to /cart with a clear message
+    // — we never want to take a payment for an item we can't fulfil.
+    try {
+      await this.cartService.refreshCart().toPromise();
+    } catch {
+      // If the refresh itself fails, fall through and let the existing
+      // server-side validation catch any stock issues at order-create time.
+    }
+
+    if (this.cartService.items.length === 0) {
+      this.router.navigate(['/cart']);
+      return;
+    }
+
+    const outOfStock = this.cartService.getOutOfStockItems();
+    if (outOfStock.length > 0) {
+      const names = outOfStock.map(i => i.title).join(', ');
+      this.toastService.error(
+        `Some items are no longer available: ${names}. Please update your cart.`
+      );
+      this.router.navigate(['/cart']);
+      return;
+    }
+
+    // Re-validate any applied discount code (it could have expired, hit
+    // its global limit, or been used in a parallel session). If it's now
+    // invalid, strip it and show a notice — the user pays the right price
+    // and isn't surprised at the order-create step.
+    if (this.cartService.discountApplied) {
+      this.cartService.revalidateDiscount().subscribe(result => {
+        if (!result.valid) {
+          this.discountError = result.message || 'Your discount code is no longer valid and was removed.';
+          this.toastService.warning(this.discountError);
+        }
+      });
     }
 
     // Pre-fill from user profile
@@ -181,6 +227,12 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         }
       },
       error: () => { /* silently ignore */ }
+    });
+
+    // Load the customer's store-credit balance so they can choose to apply it.
+    this.storeCreditService.getMine().subscribe({
+      next: (summary) => { this.storeCreditBalance = summary.balance || 0; },
+      error: () => { this.storeCreditBalance = 0; }
     });
 
     // Load Stripe
@@ -333,6 +385,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       this.discountError = 'Please enter a discount code';
       return;
     }
+    // Cannot combine discount codes with store credit.
+    if (this.useStoreCredit) {
+      this.discountError = 'Discount codes cannot be used together with store credit';
+      return;
+    }
     this.discountError = '';
     this.discountValidating = true;
 
@@ -362,6 +419,41 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.discountError = '';
   }
 
+  // ── Store Credit ───────────────────────────────────
+
+  /** Order total before store credit (after discount + shipping). */
+  get totalBeforeCredit(): number {
+    return this.discountApplied
+      ? this.cartService.getDiscountedTotal(this.discountPercent)
+      : this.cartService.getFinalTotal();
+  }
+
+  /** How much store credit will actually be applied (clamped to total + balance). */
+  get appliedStoreCredit(): number {
+    if (!this.useStoreCredit || this.storeCreditBalance <= 0) return 0;
+    const applied = Math.min(this.storeCreditBalance, this.totalBeforeCredit);
+    return Math.round(applied * 100) / 100;
+  }
+
+  /** Remaining amount the customer pays by card/PayPal after store credit. */
+  get amountDueAfterCredit(): number {
+    const due = this.totalBeforeCredit - this.appliedStoreCredit;
+    return Math.round(due * 100) / 100;
+  }
+
+  /** True when store credit covers the entire order (nothing left to pay). */
+  get isFullyCoveredByCredit(): boolean {
+    return this.useStoreCredit && this.appliedStoreCredit > 0 && this.amountDueAfterCredit <= 0;
+  }
+
+  toggleStoreCredit(): void {
+    this.useStoreCredit = !this.useStoreCredit;
+    // Store credit and discount codes are mutually exclusive.
+    if (this.useStoreCredit && this.discountApplied) {
+      this.removeDiscount();
+    }
+  }
+
   // ── Place Order & Payment ──────────────────────────
 
   placeOrder(): void {
@@ -370,9 +462,49 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     if (!this.sameAsShipping && !this.validateBilling()) { this.currentStep = 2; return; }
     if (this.isProcessing) return;
 
+    // Defensive stock check immediately before submitting the order.
+    // The backend will also enforce this, but a client-side block gives
+    // a faster, clearer error and avoids a wasted /orders round-trip.
+    const outOfStock = this.cartService.getOutOfStockItems();
+    if (outOfStock.length > 0) {
+      const names = outOfStock.map(i => i.title).join(', ');
+      this.paymentError = `Some items are no longer available: ${names}. Please return to your cart.`;
+      this.toastService.error(this.paymentError);
+      return;
+    }
+
     this.isProcessing = true;
     this.paymentError = null;
 
+    // Last-line-of-defence discount revalidation. If the code is no longer
+    // valid (used in another tab, expired between cart and submit, etc.)
+    // we strip it and tell the user — they can decide to proceed at full
+    // price by clicking again, instead of getting a cryptic 400 from the
+    // order endpoint.
+    if (this.cartService.discountApplied) {
+      this.cartService.revalidateDiscount().subscribe({
+        next: (result) => {
+          if (!result.valid) {
+            this.isProcessing = false;
+            this.discountError = result.message || 'Your discount code is no longer valid and was removed.';
+            this.paymentError = this.discountError;
+            this.toastService.warning(this.discountError);
+            return;
+          }
+          this.submitOrder();
+        },
+        error: () => {
+          // Network error — fall through to the order endpoint, which is the
+          // authoritative check anyway.
+          this.submitOrder();
+        }
+      });
+    } else {
+      this.submitOrder();
+    }
+  }
+
+  private submitOrder(): void {
     const billingAddr = this.sameAsShipping ? this.shipping : this.billing;
 
     const orderData: any = {
@@ -398,7 +530,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       billingState: billingAddr.state.trim() || undefined,
       billingPostalCode: billingAddr.postalCode.trim(),
       billingCountry: billingAddr.country,
-      discountCode: this.discountApplied ? this.discountCode.trim().toUpperCase() : undefined
+      discountCode: this.discountApplied ? this.discountCode.trim().toUpperCase() : undefined,
+      storeCreditAmount: this.useStoreCredit && this.appliedStoreCredit > 0 ? this.appliedStoreCredit : undefined
     };
 
     this.http.post<any>(`${environment.apiUrl}/orders`, orderData).subscribe({
@@ -414,6 +547,16 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         // Auto-save shipping address if it wasn't selected from saved addresses
         this.saveAddressIfNew();
 
+        // If store credit fully covered the order, there's nothing to charge —
+        // finalize it directly instead of opening a payment provider. We trust
+        // the server-computed total on the created order, not the client guess.
+        const serverTotal = Number(response.total ?? 0);
+        const creditApplied = Number(response.storeCreditApplied ?? 0);
+        if (serverTotal <= 0 && creditApplied > 0) {
+          this.completeFreeOrder(response.id);
+          return;
+        }
+
         if (this.paymentMethod === 'stripe' && this.stripe) {
           await this.initStripePayment(response.id);
         } else if (this.paymentMethod === 'paypal') {
@@ -427,13 +570,58 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         this.isProcessing = false;
-        this.paymentError = error.error?.message || 'Failed to create order. Please try again.';
+        const message: string = error?.error?.message || '';
+
+        // Backend rejected the discount code at order-create time. Strip
+        // it locally so the next click goes through at full price, and
+        // tell the user clearly.
+        const looksLikeCouponError = /discount/i.test(message) || /coupon/i.test(message);
+        if (this.cartService.discountApplied && looksLikeCouponError) {
+          this.cartService.removeDiscount();
+          this.discountError = message;
+          this.paymentError = `${message} The code has been removed — try again to checkout at the regular price.`;
+          this.toastService.warning(this.paymentError);
+          return;
+        }
+
+        this.paymentError = message || 'Failed to create order. Please try again.';
       }
     });
   }
 
-  private async initStripePayment(orderId: string) {
-    try {
+  /**
+   * Finalize an order that store credit fully paid for (€0 due). No card/PayPal
+   * step — the backend deducts stock, marks it paid, and returns the order.
+   */
+  private completeFreeOrder(orderId: string): void {
+    this.orderService.completeFreeOrder(orderId).subscribe({
+      next: (order) => {
+        this.isProcessing = false;
+        this.cartService.clearCart().subscribe();
+        this.toastService.success(`Order #${order.orderNumber} confirmed with store credit!`);
+        this.router.navigate(['/account'], {
+          queryParams: {
+            tab: 'orders',
+            orderNumber: order.orderNumber,
+            orderId: order.id,
+          }
+        });
+      },
+      error: (error) => {
+        this.isProcessing = false;
+        // Stock ran out between order creation and settle — credit was returned
+        // by the backend. Send the user back to the cart with a clear message.
+        const message: string = error?.error?.message || '';
+        this.orderCreated = false;
+        this.pendingOrderId = null;
+        this.paymentError = message ||
+          'We could not complete your order. Your store credit has not been used.';
+        this.toastService.error(this.paymentError);
+      }
+    });
+  }
+
+  private async initStripePayment(orderId: string) {    try {
       const piResponse = await this.http.post<any>(
         `${environment.apiUrl}/payments/create-intent`, { orderId }
       ).toPromise();
@@ -462,7 +650,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     const { error } = await this.stripe.confirmPayment({
       elements: this.elements,
       confirmParams: {
-        return_url: window.location.origin + '/account',
+        return_url: `${window.location.origin}/account?tab=orders`,
       }
     });
 
@@ -506,11 +694,33 @@ export class CheckoutComponent implements OnInit, OnDestroy {
             { paypalOrderId: data.orderID }
           ).toPromise();
           if (response!.status === 'COMPLETED') {
-            this.cartService.clearCart();
+            // Clear the cart (optimistically + backend) and the discount state
+            // before navigating, so the user never sees stale items on /account.
+            this.cartService.clearCart().subscribe();
             this.toastService.success(`Payment successful! Order #${response!.orderNumber}`);
-            this.router.navigate(['/account']);
+            // Land on the Orders tab with this order highlighted, not the
+            // generic profile page.
+            this.router.navigate(['/account'], {
+              queryParams: {
+                tab: 'orders',
+                orderNumber: response!.orderNumber,
+                orderId: response!.orderId,
+              }
+            });
           } else if (response!.status === 'REFUNDED') {
-            this.paymentError = 'This item is no longer available. Your payment has been refunded.';
+            // Stock ran out between order creation and capture — backend
+            // already refunded. Cart still has the item, so let the user
+            // see the message on the cart page.
+            this.cartService.clearCart().subscribe();
+            this.toastService.error(
+              'This item is no longer available. Your payment has been refunded.'
+            );
+            this.router.navigate(['/account'], {
+              queryParams: {
+                tab: 'orders',
+                orderNumber: response!.orderNumber || undefined,
+              }
+            });
           } else if (response!.status === 'REFUND_FAILED') {
             this.paymentError = 'This item is no longer available. Please contact support for a refund.';
           } else {

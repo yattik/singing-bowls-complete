@@ -752,3 +752,306 @@
     flex: none;
   }
 }
+
+
+/* Highlight the order that was just placed (post-payment redirect). */
+.order-card-highlighted {
+  outline: 2px solid #4e6e5d;
+  box-shadow: 0 4px 18px rgba(78, 110, 93, 0.25);
+  animation: orderCardPulse 2s ease-out 1;
+}
+
+@keyframes orderCardPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(78, 110, 93, 0.55);
+  }
+  100% {
+    box-shadow: 0 4px 18px rgba(78, 110, 93, 0.25);
+  }
+}
+
+/* ── Store Credit Wallet Banner ──────────────────── */
+.store-credit-wallet {
+  margin-bottom: 2rem;
+}
+
+.wallet-banner {
+  background: linear-gradient(135deg, #1a5c3a 0%, #2e7d32 40%, #43a047 100%);
+  border-radius: 16px;
+  padding: 1.75rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  box-shadow: 0 6px 24px rgba(46, 125, 50, 0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+.wallet-banner::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -10%;
+  width: 250px;
+  height: 250px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.wallet-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.wallet-icon-wrapper {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+
+.wallet-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.wallet-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 600;
+}
+
+.wallet-amount {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.wallet-banner-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.wallet-hint {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.wallet-shop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  padding: 0.6rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.25s;
+  backdrop-filter: blur(4px);
+}
+
+.wallet-shop-btn:hover {
+  background: #fff;
+  color: #2e7d32;
+  border-color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* ── Store Credit History (Profile Tab) ─────────── */
+.store-credit-section {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  padding: 2rem;
+  margin-top: 1.5rem;
+}
+
+.store-credit-section-header {
+  margin-bottom: 1.5rem;
+}
+
+.store-credit-section-header h2 {
+  font-size: 1.5rem;
+  color: #3b2a20;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.store-credit-section-header h2 i {
+  color: #4e6e5d;
+}
+
+.store-credit-empty {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: #4e6e5d;
+}
+
+.store-credit-empty i {
+  font-size: 2.5rem;
+  color: #e6d9c9;
+  margin-bottom: 0.75rem;
+}
+
+.store-credit-empty p {
+  font-weight: 600;
+  color: #3b2a20;
+  margin-bottom: 0.25rem;
+}
+
+.store-credit-empty span {
+  font-size: 0.9rem;
+}
+
+/* Timeline */
+.store-credit-timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.sc-timeline-item {
+  display: flex;
+  gap: 1rem;
+  position: relative;
+}
+
+.sc-timeline-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 32px;
+  flex-shrink: 0;
+}
+
+.sc-timeline-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.sc-timeline-credit .sc-timeline-dot {
+  background: #2e7d32;
+}
+
+.sc-timeline-debit .sc-timeline-dot {
+  background: #c0392b;
+}
+
+.sc-timeline-line {
+  width: 2px;
+  flex: 1;
+  background: #e6d9c9;
+  min-height: 16px;
+}
+
+.sc-timeline-item:last-child .sc-timeline-line {
+  display: none;
+}
+
+.sc-timeline-content {
+  flex: 1;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #f5f0ea;
+}
+
+.sc-timeline-item:last-child .sc-timeline-content {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.sc-timeline-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sc-timeline-label {
+  font-weight: 600;
+  color: #3b2a20;
+  font-size: 0.95rem;
+}
+
+.sc-timeline-amount {
+  font-weight: 700;
+  font-size: 1.1rem;
+  white-space: nowrap;
+}
+
+.sc-timeline-amount.credit { color: #2e7d32; }
+.sc-timeline-amount.debit { color: #c0392b; }
+
+.sc-timeline-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 4px;
+}
+
+.sc-timeline-date {
+  font-size: 0.8rem;
+  color: #8a8178;
+}
+
+.sc-timeline-balance {
+  font-size: 0.8rem;
+  color: #4e6e5d;
+  font-weight: 500;
+}
+
+.sc-timeline-note {
+  font-size: 0.85rem;
+  color: #6b635a;
+  margin-top: 6px;
+  margin-bottom: 0;
+  font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .wallet-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.5rem;
+  }
+
+  .wallet-banner-right {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .wallet-shop-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .wallet-amount {
+    font-size: 1.75rem;
+  }
+}

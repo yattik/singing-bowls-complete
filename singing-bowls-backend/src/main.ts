@@ -23,15 +23,22 @@ async function bootstrap() {
   app.use(helmet());
 
   // CORS
-  const frontendUrl = configService.get('FRONTEND_URL') || 'http://localhost:4200';
+  // FRONTEND_URL may be a single origin or a comma-separated list (e.g. apex + www).
+  const frontendUrlConfig = configService.get('FRONTEND_URL') || 'http://localhost:4200';
+  const allowedOrigins = frontendUrlConfig
+    .split(',')
+    .map((url: string) => url.trim().replace(/\/$/, ''))
+    .filter((url: string) => url.length > 0);
+
   app.enableCors({
     origin: (origin, callback) => {
-      // Allow localhost dev, any trycloudflare.com tunnel, and configured frontend URL
+      // Allow localhost dev, any trycloudflare.com tunnel, and configured frontend URL(s)
+      const normalizedOrigin = origin ? origin.replace(/\/$/, '') : origin;
       if (
         !origin ||
-        origin === frontendUrl ||
-        origin === 'http://localhost:4200' ||
-        /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin)
+        allowedOrigins.includes(normalizedOrigin) ||
+        normalizedOrigin === 'http://localhost:4200' ||
+        /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(normalizedOrigin)
       ) {
         callback(null, true);
       } else {

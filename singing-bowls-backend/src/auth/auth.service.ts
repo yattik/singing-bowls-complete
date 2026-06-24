@@ -21,6 +21,10 @@ import { firstValueFrom } from 'rxjs';
 @Injectable()
 export class AuthService {
   private readonly SALT_ROUNDS = 12;
+  // Max wrong OTP guesses before the code is invalidated. With a 6-digit code
+  // (1,000,000 combinations) this keeps an online brute force infeasible even
+  // if an attacker rotates IPs to dodge the per-IP rate limiter.
+  private readonly MAX_OTP_ATTEMPTS = 5;
 
   constructor(
     @InjectRepository(User)
@@ -235,14 +239,23 @@ export class AuthService {
       throw new BadRequestException('No pending registration found for this email');
     }
 
-    // Verify OTP
-    if (pendingRegistration.otp !== otp) {
-      throw new BadRequestException('Invalid OTP');
-    }
-
     // Check if OTP expired
     if (pendingRegistration.otpExpires < new Date()) {
       throw new BadRequestException('OTP has expired. Please register again.');
+    }
+
+    // Verify OTP, counting failures. Too many wrong guesses discards the pending
+    // registration so the code can't be brute-forced.
+    if (pendingRegistration.otp !== otp) {
+      pendingRegistration.otpAttempts = (pendingRegistration.otpAttempts ?? 0) + 1;
+      if (pendingRegistration.otpAttempts >= this.MAX_OTP_ATTEMPTS) {
+        await this.pendingRegistrationsRepository.delete({ email });
+        throw new BadRequestException(
+          'Too many incorrect attempts. Please register again.',
+        );
+      }
+      await this.pendingRegistrationsRepository.save(pendingRegistration);
+      throw new BadRequestException('Invalid OTP');
     }
 
     // Create the actual user account
@@ -288,6 +301,7 @@ export class AuthService {
 
     pendingRegistration.otp = otp;
     pendingRegistration.otpExpires = otpExpires;
+    pendingRegistration.otpAttempts = 0; // fresh code, reset the failure counter
 
     await this.pendingRegistrationsRepository.save(pendingRegistration);
 
@@ -324,6 +338,7 @@ export class AuthService {
     user.passwordResetToken = resetToken;
     user.passwordResetOtp = resetOtp;
     user.passwordResetExpires = resetExpires;
+    user.passwordResetAttempts = 0; // fresh code, reset the failure counter
 
     await this.usersRepository.save(user);
 
@@ -353,12 +368,29 @@ export class AuthService {
       throw new BadRequestException('User not found');
     }
 
-    if (!user.passwordResetOtp || user.passwordResetOtp !== otp) {
+    if (!user.passwordResetOtp || !user.passwordResetExpires) {
       throw new BadRequestException('Invalid OTP');
     }
 
     if (user.passwordResetExpires < new Date()) {
       throw new BadRequestException('OTP has expired');
+    }
+
+    // Verify OTP, counting failures. Too many wrong guesses invalidate the reset
+    // token so the 6-digit code can't be brute-forced into an account takeover.
+    if (user.passwordResetOtp !== otp) {
+      user.passwordResetAttempts = (user.passwordResetAttempts ?? 0) + 1;
+      if (user.passwordResetAttempts >= this.MAX_OTP_ATTEMPTS) {
+        user.passwordResetToken = null;
+        user.passwordResetOtp = null;
+        user.passwordResetExpires = null;
+        await this.usersRepository.save(user);
+        throw new BadRequestException(
+          'Too many incorrect attempts. Please request a new password reset.',
+        );
+      }
+      await this.usersRepository.save(user);
+      throw new BadRequestException('Invalid OTP');
     }
 
     const passwordHash = await bcrypt.hash(password, this.SALT_ROUNDS);
@@ -367,6 +399,7 @@ export class AuthService {
     user.passwordResetToken = null;
     user.passwordResetOtp = null;
     user.passwordResetExpires = null;
+    user.passwordResetAttempts = 0;
 
     await this.usersRepository.save(user);
 

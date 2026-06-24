@@ -37,9 +37,15 @@ export class OrdersController {
   }
 
   @Get(':id')
+  @UseGuards(OptionalJwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Get order details' })
-  async findOne(@Param('id') id: string) {
-    return this.ordersService.findOne(id);
+  async findOne(@Param('id') id: string, @Request() req) {
+    return this.ordersService.findOneForRequester(
+      id,
+      req.user?.id,
+      req.user?.isAdmin === true,
+    );
   }
 
   @Patch(':id/cancel')

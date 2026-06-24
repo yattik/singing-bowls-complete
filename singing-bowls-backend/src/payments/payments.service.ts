@@ -1,4 +1,10 @@
-import { Injectable, Logger, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
@@ -79,15 +85,32 @@ export class PaymentsService {
     this.paypalPaymentsController = new PayPalPaymentsController(this.paypalClient);
   }
 
-  async createPaymentIntent(orderId: string) {
+  /**
+   * Enforce that the caller is allowed to act on this order's payment.
+   *
+   * Orders owned by a registered user (userId set) may only be paid/captured by
+   * that user. Without this check any anonymous caller who learned an order id
+   * could drive another customer's payment lifecycle or harvest Stripe client
+   * secrets. Guest orders (userId null) have no owner to match against, so the
+   * order id acts as the access secret — consistent with guest checkout.
+   */
+  private assertOrderAccess(order: Order, requesterId?: string) {
+    if (order.userId && order.userId !== requesterId) {
+      throw new ForbiddenException('You do not have access to this order');
+    }
+  }
+
+  async createPaymentIntent(orderId: string, requesterId?: string) {
     const order = await this.ordersRepository.findOne({
       where: { id: orderId },
       relations: ['items'],
     });
 
     if (!order) {
-      throw new Error('Order not found');
+      throw new NotFoundException('Order not found');
     }
+
+    this.assertOrderAccess(order, requesterId);
 
     const paymentIntent = await this.stripe.paymentIntents.create({
       amount: Math.round(parseFloat(order.total.toString()) * 100), // Convert to cents
@@ -120,7 +143,7 @@ export class PaymentsService {
   /**
    * Create a PayPal order for the given order ID
    */
-  async createPayPalOrder(orderId: string) {
+  async createPayPalOrder(orderId: string, requesterId?: string) {
     const order = await this.ordersRepository.findOne({
       where: { id: orderId },
       relations: ['items'],
@@ -129,6 +152,8 @@ export class PaymentsService {
     if (!order) {
       throw new BadRequestException('Order not found');
     }
+
+    this.assertOrderAccess(order, requesterId);
 
     if (!order.items || order.items.length === 0) {
       throw new BadRequestException('Order has no items');
@@ -260,7 +285,20 @@ export class PaymentsService {
   /**
    * Capture a PayPal order after user approval
    */
-  async capturePayPalOrder(paypalOrderId: string) {
+  async capturePayPalOrder(paypalOrderId: string, requesterId?: string) {
+    // Resolve and authorize ownership BEFORE hitting PayPal, so an anonymous
+    // caller can't capture (settle) a payment against someone else's order.
+    const payment = await this.paymentsRepository.findOne({
+      where: { paypalOrderId },
+      relations: ['order'],
+    });
+
+    if (!payment || !payment.order) {
+      throw new NotFoundException('PayPal order not found');
+    }
+
+    this.assertOrderAccess(payment.order, requesterId);
+
     let result: any;
     try {
       const response = await this.paypalOrdersController.captureOrder({
@@ -277,12 +315,7 @@ export class PaymentsService {
       );
     }
 
-    const payment = await this.paymentsRepository.findOne({
-      where: { paypalOrderId },
-      relations: ['order'],
-    });
-
-    if (payment) {
+    {
       if (result.status === 'COMPLETED') {
         try {
           await this.ordersService.deductStockForOrder(payment.orderId);
@@ -502,7 +535,20 @@ export class PaymentsService {
    * Retrieves the PaymentIntent directly from Stripe and processes the result.
    * This is the fallback for local dev where webhooks cannot reach localhost.
    */
-  async verifyPaymentIntent(paymentIntentId: string) {
+  async verifyPaymentIntent(paymentIntentId: string, requesterId?: string) {
+    // Authorize against the local payment/order record before doing anything,
+    // so a caller can't probe or finalize another customer's payment intent.
+    const existingPayment = await this.paymentsRepository.findOne({
+      where: { stripePaymentIntentId: paymentIntentId },
+      relations: ['order'],
+    });
+
+    if (!existingPayment || !existingPayment.order) {
+      throw new NotFoundException('Payment intent not found');
+    }
+
+    this.assertOrderAccess(existingPayment.order, requesterId);
+
     const paymentIntent = await this.stripe.paymentIntents.retrieve(paymentIntentId);
 
     if (paymentIntent.status === 'succeeded') {

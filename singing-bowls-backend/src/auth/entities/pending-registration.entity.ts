@@ -31,6 +31,12 @@ export class PendingRegistration {
   @Column({ type: 'timestamptz' })
   otpExpires: Date;
 
+  // Failed verification-OTP attempts. Once over the limit the pending
+  // registration is discarded so the OTP can't be brute-forced.
+  @Column({ type: 'int', default: 0 })
+  @Exclude()
+  otpAttempts: number;
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 }

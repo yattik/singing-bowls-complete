@@ -74,6 +74,12 @@ export class User {
   @Column({ type: 'timestamptz', nullable: true })
   passwordResetExpires: Date;
 
+  // Failed reset-OTP attempts for the current reset token. Once this crosses the
+  // limit the OTP is invalidated so it can't be brute-forced (1M code space).
+  @Column({ type: 'int', default: 0 })
+  @Exclude()
+  passwordResetAttempts: number;
+
   @Column({ default: false })
   isAdmin: boolean;
 

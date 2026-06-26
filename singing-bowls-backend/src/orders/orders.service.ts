@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
@@ -281,6 +286,34 @@ export class OrdersService {
 
     if (!order) {
       throw new NotFoundException('Order not found');
+    }
+
+    return order;
+  }
+
+  /**
+   * Fetch an order, enforcing access control.
+   *
+   * - Admins may view any order.
+   * - An order owned by a registered user (userId set) is only visible to that
+   *   user. This closes the IDOR where anyone could read another customer's PII
+   *   (name, address, email, phone, line items) by guessing/leaking the order id.
+   * - Guest orders (userId null) have no owner to match against, so the order id
+   *   itself acts as the access secret — consistent with the guest-checkout flow.
+   */
+  async findOneForRequester(
+    id: string,
+    requesterId?: string,
+    isAdmin = false,
+  ) {
+    const order = await this.findOne(id);
+
+    if (isAdmin) {
+      return order;
+    }
+
+    if (order.userId && order.userId !== requesterId) {
+      throw new ForbiddenException('You do not have access to this order');
     }
 
     return order;

@@ -2,7 +2,7 @@
   <a class="product-card__media" [routerLink]="link">
     <ng-container *ngIf="currentMedia as media; else mediaFallback">
       <img *ngIf="media.type === 'image'" [src]="media.src" [alt]="product.title" loading="lazy" />
-      <video *ngIf="media.type === 'video'" [src]="media.src" [attr.poster]="media.poster || null" muted playsinline loop></video>
+      <video *ngIf="media.type === 'video'" [src]="media.src" [attr.poster]="media.poster || null" autoplay muted playsinline loop></video>
     </ng-container>
     <ng-template #mediaFallback>
       <div class="media-fallback" [style.background]="product.bg"></div>

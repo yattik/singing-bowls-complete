@@ -48,7 +48,33 @@
                   "maximumError": "1MB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets/i18n",
+                  "output": "/assets/i18n"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets/images",
+                  "output": "/assets/images"
+                },
+                {
+                  "glob": "*.{jpg,png,svg}",
+                  "input": "src/assets",
+                  "output": "/assets"
+                },
+                {
+                  "glob": "**/*.{jpg,jpeg,png,webp,mp3,mp4,wav}",
+                  "input": "src/assets/Bowls data",
+                  "output": "/assets/Bowls data"
+                }
+              ]
             },
             "development": {
               "optimization": false,

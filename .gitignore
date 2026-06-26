@@ -10,8 +10,9 @@ bazel-out/
 
 # Environment files
 .env
-.env.local
-.env.production
+.env.*
+*.env.backup
+*.env.local.backup
 
 # Angular cache
 .angular/cache
@@ -52,3 +53,4 @@ wrangler.toml
 wrangler.json
 *.wrangler
 cloudflare.json
+singing-bowls-backend/ecs-production.env

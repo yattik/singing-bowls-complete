@@ -47,11 +47,75 @@ const CHAKRA_SANSKRIT: Record<string, string> = {
   'crown': 'Sahasrara',
 };
 
+// ─── ENGLISH (and shared) i18n LABELS ────────────────────────────────────────
+// English music-note letters matching the i18n CHAKRAS labels (e.g. "E – Solar plexus")
+const NOTE_EN_LABEL: Record<string, string> = {
+  'DO': 'C',
+  'RE': 'D',
+  'MI': 'E',
+  'FA': 'F',
+  'SOL': 'G',
+  'LA': 'A',
+  'SI': 'B',
+};
+
+const CHAKRA_EN_LABEL: Record<string, string> = {
+  'root': 'Root',
+  'sacral': 'Sacral',
+  'solar': 'Solar Plexus',
+  'heart': 'Heart',
+  'throat': 'Throat',
+  'third': 'Third Eye',
+  'crown': 'Crown',
+};
+
+const CHAKRA_NUMBER: Record<string, number> = {
+  'root': 1,
+  'sacral': 2,
+  'solar': 3,
+  'heart': 4,
+  'throat': 5,
+  'third': 6,
+  'crown': 7,
+};
+
+const EN_ORDINAL: Record<number, string> = {
+  1: '1st',
+  2: '2nd',
+  3: '3rd',
+  4: '4th',
+  5: '5th',
+  6: '6th',
+  7: '7th',
+};
+
+// English labels for the bowl "gamme" (range/type)
+const GAMME_EN_LABEL: Record<string, string> = {
+  'full_moon': 'Full Moon',
+  'engraved': 'Engraved',
+  'plain': 'Plain',
+};
+
+// English translation of the engraving motif (typeGrave)
+const TYPE_GRAVE_EN: Record<string, string> = {
+  'Fleur de vie': 'Flower of Life',
+  'fleur de vie': 'Flower of Life',
+  'Ganesha': 'Ganesha',
+  'Chakra': 'Chakra',
+  'Aum': 'Aum',
+  'Double Dorjee': 'Double Dorje',
+  'Buddha': 'Buddha',
+  'Déesse': 'Goddess',
+  'Shiva': 'Shiva',
+  'Kali': 'Kali',
+};
+
 const GAMME_TO_TYPE: Record<string, string> = {
   'Full Moon': 'full_moon',
   'full moon': 'full_moon',
   'gravé': 'engraved',
   'grave': 'engraved',
+  'Grave': 'engraved',
   'Gravé': 'engraved',
   'naturel': 'plain',
   'Naturel': 'plain',
@@ -103,7 +167,7 @@ interface ProductEntry {
   note: string;
   frequency: number;
   weight: number;       // grams
-  diameter: number;     // cm
+  diameter: number;     // cm (converted from mm in Excel)
   diameterRange: string;
   price: number;        // EUR
   ratio: number;
@@ -131,7 +195,7 @@ function parseExcelRow(row: any[]): ProductEntry | null {
     note,
     frequency: parseFloat(row[4]) || 0,
     weight: parseFloat(row[5]) || 0,
-    diameter: parseFloat(row[6]) || 0,
+    diameter: (parseFloat(row[6]) || 0) / 10, // Excel stores mm, convert to cm
     diameterRange: row[7]?.toString().trim() || '',
     price: parseFloat(row[8]) || 0,
     ratio: parseFloat(row[9]) || 0,
@@ -261,6 +325,188 @@ function generateDescription(p: ProductEntry): string {
   return lines.filter((l) => l !== undefined).join('\n');
 }
 
+// ─── LOCALIZED CONTENT (per-language title / description) ────────────────────
+
+export interface LocalizedContent {
+  title: string;
+  description: string;
+  shortDescription: string;
+}
+
+type Lang = 'fr' | 'en' | 'de';
+
+function buildShortDescription(description: string): string {
+  const clean = cleanDescription(description);
+  return clean.substring(0, 200) + (clean.length > 200 ? '...' : '');
+}
+
+/**
+ * Generate an English title for a bowl from its structured fields.
+ * Mirrors the French title structure, e.g.
+ *   "Engraved Singing Bowl – Note E – 154 Hz – 1806 g – 239 mm"
+ */
+function generateBowlTitleEn(p: ProductEntry): string {
+  const typeSlug = GAMME_TO_TYPE[p.gamme] || 'plain';
+  const gammeLabel = GAMME_EN_LABEL[typeSlug] || 'Plain';
+  const motif =
+    typeSlug === 'engraved' && p.typeGrave
+      ? ` (${TYPE_GRAVE_EN[p.typeGrave] || p.typeGrave})`
+      : '';
+  const noteLabel = NOTE_EN_LABEL[p.note] || p.note;
+
+  const parts = [`${gammeLabel} Singing Bowl${motif}`];
+  if (noteLabel) parts.push(`Note ${noteLabel}`);
+  if (p.frequency) parts.push(`${p.frequency} Hz`);
+  if (p.weight) parts.push(`${Math.round(p.weight)} g`);
+  if (p.diameter) parts.push(`${Math.round(p.diameter)} cm`);
+
+  return parts.join(' – ');
+}
+
+/**
+ * Generate an English description for a bowl. This is a faithful translation
+ * of the French boilerplate shown to French users, rebuilt from structured
+ * fields so the two languages stay in sync.
+ */
+function generateBowlDescriptionEn(p: ProductEntry): string {
+  const typeSlug = GAMME_TO_TYPE[p.gamme] || 'plain';
+  const gammeLabel = GAMME_EN_LABEL[typeSlug] || 'Plain';
+  const motif =
+    typeSlug === 'engraved' && p.typeGrave
+      ? ` ${TYPE_GRAVE_EN[p.typeGrave] || p.typeGrave}`
+      : '';
+  const noteLabel = NOTE_EN_LABEL[p.note] || p.note;
+  const chakra = NOTE_TO_CHAKRA[p.note];
+  const chakraLabel = chakra ? CHAKRA_EN_LABEL[chakra] || '' : '';
+  const chakraNum = chakra ? CHAKRA_NUMBER[chakra] : 0;
+  const chakraOrdinal = chakraNum ? EN_ORDINAL[chakraNum] : '';
+
+  const lines = [
+    `Tibetan Singing Bowl ${gammeLabel}${motif}`,
+    noteLabel ? `Note ${noteLabel}` : '',
+    p.frequency ? `Frequency: ${p.frequency} Hz` : '',
+    chakraLabel ? `Chakra ${chakraLabel}${chakraOrdinal ? ` (${chakraOrdinal})` : ''}` : '',
+    p.weight ? `Weight ${Math.round(p.weight)} g` : '',
+    p.diameter ? `Diameter ${Math.round(p.diameter)} cm` : '',
+    '',
+    `Included accessory: a simple leather striker and a ring cushion`,
+    '',
+    `All our Tibetan singing bowls come with our lifetime unlimited exchange guarantee. Feel free to consult our guide, designed to help you choose your Tibetan bowl.`,
+    '',
+    `Our bowls are hammered and entirely handmade by our partner in India and Nepal through a fully artisanal process, and we certify them as 7 metals (copper, zinc, gold/silver/iron/tin/platinum).`,
+    `The friction strikers are handcrafted and may have small irregularities, which gives them their authenticity and charm.`,
+    '',
+    `Other accessories: cushions, large leather striker, striking mallet and much more in the "Accessories" section.`,
+    '',
+    `To obtain a bowl's deep bass sound, you need to use a leather striker. For bowls larger than 20 cm, we strongly recommend using a large leather striker to make the most of the bowl's potential for the deepest vibrations.`,
+    '',
+    `We recommend using headphones for a better listening experience.`,
+    '',
+    `The sound varies slightly between the recording and the bowl's real sound (feel free to call us if you would like to listen to the sound again by phone).`,
+  ];
+
+  return lines.join('\n');
+}
+
+/**
+ * Build the per-language content for a bowl.
+ * - French keeps the authentic copy from the Excel sheet (falling back to the
+ *   generated French template when the sheet has no text).
+ * - English is a clean translation generated from the structured fields.
+ * - German falls back to English (the storefront language switcher only exposes
+ *   fr/en today; de is reserved for future use).
+ */
+function buildBowlTranslations(p: ProductEntry): Record<Lang, LocalizedContent> {
+  const frTitle = generateTitle(p);
+  const frDescription = cleanDescription(generateDescription(p));
+  const fr: LocalizedContent = {
+    title: frTitle,
+    description: frDescription,
+    shortDescription: buildShortDescription(frDescription),
+  };
+
+  const enTitle = generateBowlTitleEn(p);
+  const enDescription = generateBowlDescriptionEn(p);
+  const en: LocalizedContent = {
+    title: enTitle,
+    description: enDescription,
+    shortDescription: buildShortDescription(enDescription),
+  };
+
+  return { fr, en, de: en };
+}
+
+// English translations for accessories, keyed by normalized (lower-cased) SKU.
+const ACCESSORY_EN: Record<string, { title: string; description: string }> = {
+  'mailloche moyen': {
+    title: 'Medium Mallet',
+    description: 'Medium Nepalese mallet\nLength 23 cm\nDiameter 6 cm',
+  },
+  'mailloche grande': {
+    title: 'Large Mallet',
+    description: 'Large Nepalese mallet\nLength 28 cm\nDiameter 7 cm',
+  },
+  'baton simple': {
+    title: 'Simple Leather Striker',
+    description: 'A simple leather striker\nLength 18 cm\nDiameter 4.5 cm',
+  },
+  'baton moyen': {
+    title: 'Medium Leather Striker',
+    description: 'A medium leather striker\nLength 18 cm\nDiameter 6 cm',
+  },
+  'baton grande': {
+    title: 'Large Leather Striker',
+    description: 'A large leather striker\nLength 18 cm\nDiameter 2.5 cm',
+  },
+  'coussin anneau 15 cm': {
+    title: 'Ring Cushion 15 cm',
+    description:
+      'Ring support cushion for Tibetan singing bowl\n15 cm\nLooking for a stand for your Tibetan bowl? This ring cushion offers ideal stability for your Tibetan singing bowl, clearly superior to a flat cushion.',
+  },
+  'coussin anneau 18 cm': {
+    title: 'Ring Cushion 18 cm',
+    description:
+      'Ring support cushion for Tibetan singing bowl\n18 cm\nLooking for a stand for your Tibetan bowl? This ring cushion offers ideal stability for your Tibetan singing bowl, clearly superior to a flat cushion.',
+  },
+  'coussin anneau 20 cm': {
+    title: 'Ring Cushion 20 cm',
+    description:
+      'Ring support cushion for Tibetan singing bowl\n20 cm\nLooking for a stand for your Tibetan bowl? This ring cushion offers ideal stability for your Tibetan singing bowl, clearly superior to a flat cushion.',
+  },
+  'coussin anneau 22 cm': {
+    title: 'Ring Cushion 22 cm',
+    description:
+      'Ring support cushion for Tibetan singing bowl\n22 cm\nThis flat cushion is an ideal stand to enjoy all the vibrations of your Tibetan singing bowl. It restores the vibrations even better than the ring support cushion, prolonging the sound duration of your singing bowl.',
+  },
+};
+
+/**
+ * Build the per-language content for an accessory.
+ * French uses the authentic Excel copy; English uses the curated map above
+ * (falling back to the French text if an accessory is not yet translated).
+ */
+function buildAccessoryTranslations(acc: ProductEntry): Record<Lang, LocalizedContent> {
+  const frTitle = acc.title || acc.sNo;
+  const frDescription = cleanDescription(acc.description || frTitle);
+  const fr: LocalizedContent = {
+    title: frTitle,
+    description: frDescription,
+    shortDescription: buildShortDescription(frDescription),
+  };
+
+  const key = acc.sNo.toLowerCase().trim();
+  const enEntry = ACCESSORY_EN[key];
+  const enTitle = enEntry?.title || frTitle;
+  const enDescription = enEntry ? enEntry.description : frDescription;
+  const en: LocalizedContent = {
+    title: enTitle,
+    description: enDescription,
+    shortDescription: buildShortDescription(enDescription),
+  };
+
+  return { fr, en, de: en };
+}
+
 /**
  * Parse a Bowls data folder name into product data.
  * Folder names like "bol fm123 mi 1730" or "Bol GA323 RE 3537"
@@ -342,6 +588,13 @@ function scanMediaFolders(bowlsDataPath: string): Map<string, { folder: string; 
 
 /**
  * Match a product SKU to a media folder.
+ *
+ * Matching order:
+ * 1. Direct (full) match
+ * 2. First-4-tokens match (ignores trailing diameter in SKU)
+ * 3. Code-prefix match (first two tokens, e.g. "bol fm025")
+ * 4. Fuzzy fallback: same prefix letter-pair, same note & weight tokens
+ *    (handles typos like ga223 vs ga323 where remaining tokens match)
  */
 function findMediaFolder(
   sku: string,
@@ -360,7 +613,7 @@ function findMediaFolder(
     if (mediaMap.has(withoutLast)) return mediaMap.get(withoutLast)!;
   }
 
-  // Search all keys for substring match
+  // Search all keys for code-prefix match
   for (const [key, value] of mediaMap.entries()) {
     // Extract the code part: "bol fm123" → check if SKU starts similarly
     const keyParts = key.split(/\s+/);
@@ -368,6 +621,28 @@ function findMediaFolder(
     if (keyParts.length >= 2 && skuParts.length >= 2 &&
         keyParts[0] === skuParts[0] && keyParts[1] === skuParts[1]) {
       return value;
+    }
+  }
+
+  // Fuzzy fallback: same letter prefix (e.g. "ga") and matching note + weight
+  // This handles folder typos like "ga223" vs "ga323" when the rest matches.
+  if (parts.length >= 5) {
+    const skuPrefix = parts[1]?.replace(/\d+/g, ''); // e.g. "ga323" → "ga"
+    const skuNote = parts[2];   // e.g. "la"
+    const skuWeight = parts[4]; // e.g. "3537"
+
+    for (const [key, value] of mediaMap.entries()) {
+      const keyParts = key.split(/\s+/);
+      if (keyParts.length < 5) continue;
+      const keyPrefix = keyParts[1]?.replace(/\d+/g, '');
+      const keyNote = keyParts[2];
+      const keyWeight = keyParts[4];
+
+      if (keyParts[0] === parts[0] && keyPrefix === skuPrefix &&
+          keyNote === skuNote && keyWeight === skuWeight) {
+        console.log(`  ⚠ Fuzzy matched SKU "${sku}" → folder "${value.folder}" (code mismatch: ${parts[1]} vs ${keyParts[1]})`);
+        return value;
+      }
     }
   }
 
@@ -457,7 +732,6 @@ async function seedProducts() {
     const categorySlug = TYPE_TO_CATEGORY[typeSlug] || 'bowls';
     const chakra = NOTE_TO_CHAKRA[product.note] || null;
     const title = generateTitle(product);
-    const description = generateDescription(product);
     const slug = generateSlug(title, product.sNo);
     const diameter = product.diameter || estimateDiameter(product.weight);
 
@@ -499,16 +773,15 @@ async function seedProducts() {
 
       const productId = productResult[0].id;
 
-      // Insert translations (fr, en, de)
-      const cleanedDesc = cleanDescription(description);
-      const shortDesc = cleanedDesc.substring(0, 200) + (cleanedDesc.length > 200 ? '...' : '');
-
-      for (const lang of ['fr', 'en', 'de']) {
+      // Insert per-language translations (fr = authentic copy, en = translation, de = en fallback)
+      const translations = buildBowlTranslations(product);
+      for (const lang of ['fr', 'en', 'de'] as const) {
+        const t = translations[lang];
         await dataSource.query(
           `INSERT INTO product_translations (
             "productId", language, title, description, "shortDescription"
           ) VALUES ($1, $2, $3, $4, $5)`,
-          [productId, lang, title, cleanedDesc, shortDesc],
+          [productId, lang, t.title, t.description, t.shortDescription],
         );
       }
 
@@ -562,7 +835,6 @@ async function seedProducts() {
   // ── Insert accessories ────────────────────────────────────────────────
   for (const acc of accessories) {
     const title = acc.title || acc.sNo;
-    const description = acc.description || title;
     const slug = generateSlug(title, acc.sNo);
 
     const metadata = {
@@ -595,15 +867,16 @@ async function seedProducts() {
       );
 
       const productId = productResult[0].id;
-      const cleanedDesc = cleanDescription(description);
-      const shortDesc = cleanedDesc.substring(0, 200) + (cleanedDesc.length > 200 ? '...' : '');
 
-      for (const lang of ['fr', 'en', 'de']) {
+      // Insert per-language translations (fr = authentic copy, en = translation, de = en fallback)
+      const translations = buildAccessoryTranslations(acc);
+      for (const lang of ['fr', 'en', 'de'] as const) {
+        const t = translations[lang];
         await dataSource.query(
           `INSERT INTO product_translations (
             "productId", language, title, description, "shortDescription"
           ) VALUES ($1, $2, $3, $4, $5)`,
-          [productId, lang, title, cleanedDesc, shortDesc],
+          [productId, lang, t.title, t.description, t.shortDescription],
         );
       }
 
@@ -620,9 +893,21 @@ async function seedProducts() {
   await app.close();
 }
 
-seedProducts()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error('❌ Seeding failed:', error);
-    process.exit(1);
-  });
+// Allow this module to be imported (e.g. for verification/tests) without
+// triggering the full DB seed. Set SEED_DRY_IMPORT=1 to skip auto-execution.
+if (!process.env.SEED_DRY_IMPORT) {
+  seedProducts()
+    .then(() => process.exit(0))
+    .catch((error) => {
+      console.error('❌ Seeding failed:', error);
+      process.exit(1);
+    });
+}
+
+export {
+  parseExcelRow,
+  buildBowlTranslations,
+  buildAccessoryTranslations,
+  generateBowlTitleEn,
+  generateBowlDescriptionEn,
+};

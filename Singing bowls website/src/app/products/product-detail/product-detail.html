@@ -11,18 +11,31 @@
 
   <div class="detail-hero">
     <div class="detail-media">
-      <div class="detail-main" [class.detail-main--empty]="product.gallery.length === 0">
-        <img *ngIf="product.gallery.length > 0" [src]="product.gallery[selectedImageIndex]" [alt]="product.title" loading="lazy" />
-        <div *ngIf="product.gallery.length === 0" class="detail-fallback" [style.background]="product.bg"></div>
+      <div class="detail-main" [class.detail-main--empty]="product.media.length === 0">
+        <ng-container *ngIf="product.media.length > 0 && product.media[selectedImageIndex] as current">
+          <img *ngIf="current.type === 'image'" [src]="current.src" [alt]="product.title" loading="lazy" />
+          <video *ngIf="current.type === 'video'" [src]="current.src" [attr.poster]="current.poster || null" controls playsinline muted loop></video>
+        </ng-container>
+        <div *ngIf="product.media.length === 0" class="detail-fallback" [style.background]="product.bg"></div>
       </div>
 
-      <div class="detail-thumbs" *ngIf="product.gallery.length > 1">
+      <div class="detail-thumbs" *ngIf="product.media.length > 1">
         <button type="button"
-                *ngFor="let media of product.gallery; let i = index"
+                *ngFor="let m of product.media; let i = index"
                 (click)="changeSelectedImage(i)"
                 [class.active]="selectedImageIndex === i"
+                [class.is-video]="m.type === 'video'"
                 [attr.aria-label]="('PRODUCTS.THUMBNAIL' | translate) + ' ' + (i + 1)">
-          <img [src]="media" [alt]="product.title + ' thumbnail ' + (i + 1)" loading="lazy" />
+          <img *ngIf="m.type === 'image'" [src]="m.src" [alt]="product.title + ' thumbnail ' + (i + 1)" loading="lazy" />
+          <ng-container *ngIf="m.type === 'video'">
+            <img *ngIf="m.poster" [src]="m.poster" [alt]="product.title + ' video'" loading="lazy"
+                 (error)="$any($event.target).style.display='none'" />
+            <span class="thumb-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
+                <polygon points="8,5 19,12 8,19" />
+              </svg>
+            </span>
+          </ng-container>
         </button>
       </div>
     </div>

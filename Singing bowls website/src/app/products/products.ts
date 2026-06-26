@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { CartService } from '../cart/cart';
 import { ProductCardComponent, ProductCardView } from '../shared/product-card/product-card';
@@ -86,7 +86,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute,
     private cartService: CartService,
-    private catalog: ProductCatalogService
+    private catalog: ProductCatalogService,
+    private translate: TranslateService
   ) {}
 
   ngOnInit(): void {
@@ -133,6 +134,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.cartService.cartItems$.subscribe(() => {
         this.updateProductQuantities();
+      })
+    );
+
+    // Reload products when the UI language changes so titles/descriptions
+    // are re-fetched from the backend in the newly selected language.
+    this.subscriptions.add(
+      this.translate.onLangChange.subscribe(() => {
+        if (!this.loading) {
+          this.currentPage = 1;
+          this.loadProducts();
+        }
       })
     );
 
@@ -365,7 +377,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
       if (existing) {
         const preservedIndex = this.selectedImageIndex;
         this.selectedProduct = existing;
-        if (preservedIndex < existing.gallery.length) {
+        if (preservedIndex < existing.media.length) {
           this.selectedImageIndex = preservedIndex;
         } else {
           this.selectedImageIndex = 0;

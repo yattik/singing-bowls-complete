@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { ConfigService } from '@nestjs/config';
 import { Repository, Like, Between, MoreThanOrEqual, LessThanOrEqual } from 'typeorm';
 import { Product } from './entities/product.entity';
 import { ProductTranslation } from './entities/product-translation.entity';
@@ -7,12 +8,46 @@ import { GetProductsDto, SearchProductsDto } from './dto/get-products.dto';
 
 @Injectable()
 export class ProductsService {
+  private readonly mediaBaseUrl: string | undefined;
+
   constructor(
     @InjectRepository(Product)
     private productsRepository: Repository<Product>,
     @InjectRepository(ProductTranslation)
     private translationsRepository: Repository<ProductTranslation>,
-  ) {}
+    private configService: ConfigService,
+  ) {
+    this.mediaBaseUrl = this.configService.get<string>('MEDIA_BASE_URL');
+  }
+
+  /**
+   * Resolve a media URL. If MEDIA_BASE_URL is set and the URL is a relative
+   * seeded path (starts with "assets/Bowls data/"), replace that prefix with
+   * the configured base URL. Already-absolute URLs (http/https) are returned as-is.
+   */
+  private resolveMediaUrl(url: string): string {
+    if (!url) return url;
+
+    // Already absolute (e.g. admin-uploaded files on S3)
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      return url;
+    }
+
+    // If no base URL configured (local dev), return as-is — Angular serves the asset
+    if (!this.mediaBaseUrl) {
+      return url;
+    }
+
+    // Replace the local asset prefix with the remote base URL
+    const localPrefix = 'assets/Bowls data/';
+    if (url.startsWith(localPrefix)) {
+      const relativePath = url.substring(localPrefix.length);
+      return `${this.mediaBaseUrl}/${relativePath}`;
+    }
+
+    // Any other relative path — just prepend base URL
+    return `${this.mediaBaseUrl}/${url}`;
+  }
 
   async findAll(getProductsDto: GetProductsDto, language: string = 'en') {
     const {
@@ -252,17 +287,17 @@ export class ProductsService {
     const images = product.media
       ?.filter((m) => m.mediaType === 'image')
       .sort((a, b) => a.displayOrder - b.displayOrder)
-      .map((m) => m.url) || [];
+      .map((m) => this.resolveMediaUrl(m.url)) || [];
 
     const audio = product.media
       ?.filter((m) => m.mediaType === 'audio')
       .sort((a, b) => a.displayOrder - b.displayOrder)
-      .map((m) => m.url) || [];
+      .map((m) => this.resolveMediaUrl(m.url)) || [];
 
     const videos = product.media
       ?.filter((m) => m.mediaType === 'video')
       .sort((a, b) => a.displayOrder - b.displayOrder)
-      .map((m) => m.url) || [];
+      .map((m) => this.resolveMediaUrl(m.url)) || [];
 
     return {
       id: product.id,

@@ -60,6 +60,13 @@
   object-fit: cover;
 }
 
+.detail-main video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
 .detail-main--empty {
   background: rgba(0, 0, 0, 0.06);
 }
@@ -85,6 +92,11 @@
   aspect-ratio: 1;
   cursor: pointer;
   transition: outline 0.2s ease;
+  position: relative;
+}
+
+.detail-thumbs button.is-video {
+  background-color: #2b2333;
 }
 
 .detail-thumbs button.active,
@@ -96,6 +108,23 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.detail-thumbs .thumb-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+}
+
+.detail-thumbs .thumb-play svg {
+  padding: 6px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  box-sizing: content-box;
 }
 
 .detail-info {

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { RouterModule, ActivatedRoute } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { switchMap, of } from 'rxjs';
 import { CartService } from '../../cart/cart';
@@ -39,7 +39,8 @@ export class ProductDetailComponent implements OnInit {
   constructor(
     private readonly route: ActivatedRoute,
     private readonly catalog: ProductCatalogService,
-    private readonly cart: CartService
+    private readonly cart: CartService,
+    private readonly translate: TranslateService
   ) {}
 
   ngOnInit(): void {
@@ -73,6 +74,30 @@ export class ProductDetailComponent implements OnInit {
           ...this.product,
           quantity: this.getQuantityInCart(this.product.id)
         };
+      }
+    });
+
+    this.subscribeToLanguageChange();
+  }
+
+  /**
+   * Re-fetch the current product when the language changes so the title and
+   * description update to the newly selected language.
+   */
+  private subscribeToLanguageChange(): void {
+    this.translate.onLangChange.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      switchMap(() => {
+        const id = this.product?.id;
+        if (!id) {
+          return of(null);
+        }
+        return this.catalog.findById(id);
+      })
+    ).subscribe(baseProduct => {
+      if (baseProduct) {
+        this.product = this.hydrateProduct(baseProduct);
+        this.updateBreadcrumbs();
       }
     });
   }

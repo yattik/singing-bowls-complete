@@ -50,7 +50,7 @@ export class Product {
   @Column({ type: 'decimal', precision: 8, scale: 2, nullable: true })
   weightKg: number;
 
-  @Column({ type: 'int', nullable: true })
+  @Column({ type: 'decimal', precision: 6, scale: 1, nullable: true })
   diameterCm: number;
 
   @Column({ type: 'jsonb', nullable: true })

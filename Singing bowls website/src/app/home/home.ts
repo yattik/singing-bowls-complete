@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -31,7 +31,8 @@ export class Home implements OnInit, OnDestroy {
 
   constructor(
     private cartService: CartService,
-    private http: HttpClient
+    private http: HttpClient,
+    private translate: TranslateService
   ) {
     this.intervalId = setInterval(() => this.next(), 5000);
   }
@@ -43,6 +44,13 @@ export class Home implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.cartService.cartItems$.subscribe(() => {
         this.updateProductQuantities();
+      })
+    );
+
+    // Reload featured products in the newly selected language.
+    this.subscriptions.add(
+      this.translate.onLangChange.subscribe(() => {
+        this.loadFeaturedProducts();
       })
     );
   }

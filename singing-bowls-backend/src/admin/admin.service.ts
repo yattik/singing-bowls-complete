@@ -10,6 +10,7 @@ import { FeaturedProduct } from '../featured-products/entities/featured-product.
 import { User } from '../users/entities/user.entity';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { resolveMediaUrl as resolveMediaUrlShared } from '../common/media-url.util';
 
 @Injectable()
 export class AdminService {
@@ -34,32 +35,11 @@ export class AdminService {
   }
 
   /**
-   * Resolve a media URL for display. If MEDIA_BASE_URL is set and the URL is a
-   * relative seeded path ("assets/Bowls data/..."), rewrite it to the configured
-   * base (S3). Already-absolute URLs (admin-uploaded files) are returned unchanged.
-   * Mirrors ProductsService.resolveMediaUrl so the admin shows the same images as
-   * the storefront instead of loading them from the admin app's own origin.
+   * Resolve a media URL for display via the shared resolver, so the admin shows
+   * the same S3 images as the storefront (single source of truth).
    */
   private resolveMediaUrl(url: string): string {
-    if (!url) return url;
-
-    // Already absolute (e.g. admin-uploaded files on S3)
-    if (url.startsWith('http://') || url.startsWith('https://')) {
-      return url;
-    }
-
-    // No base URL configured (local dev) — return as-is; the dev server serves it
-    if (!this.mediaBaseUrl) {
-      return url;
-    }
-
-    const localPrefix = 'assets/Bowls data/';
-    if (url.startsWith(localPrefix)) {
-      const relativePath = url.substring(localPrefix.length);
-      return `${this.mediaBaseUrl}/${relativePath}`;
-    }
-
-    return `${this.mediaBaseUrl}/${url}`;
+    return resolveMediaUrlShared(url, this.mediaBaseUrl);
   }
 
   async getDashboardStats() {

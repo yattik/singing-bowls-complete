@@ -1,18 +1,25 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { ConfigService } from '@nestjs/config';
 import { CartItem } from './entities/cart-item.entity';
 import { Product } from '../products/entities/product.entity';
 import { AddToCartDto, UpdateCartItemDto } from './dto/cart.dto';
+import { resolveMediaUrl } from '../common/media-url.util';
 
 @Injectable()
 export class CartService {
+  private readonly mediaBaseUrl: string | undefined;
+
   constructor(
     @InjectRepository(CartItem)
     private cartItemsRepository: Repository<CartItem>,
     @InjectRepository(Product)
     private productsRepository: Repository<Product>,
-  ) {}
+    private configService: ConfigService,
+  ) {
+    this.mediaBaseUrl = this.configService.get<string>('MEDIA_BASE_URL');
+  }
 
   async getCart(userId?: string, sessionId?: string) {
     if (!userId && !sessionId) {
@@ -40,7 +47,7 @@ export class CartService {
         product: {
           id: item.product.id,
           title: item.product.translations?.[0]?.title || '',
-          image: primaryImage,
+          image: resolveMediaUrl(primaryImage, this.mediaBaseUrl),
           stockQuantity: item.product.stockQuantity,
           weightKg: item.product.weightKg ? parseFloat(item.product.weightKg.toString()) : null,
         },

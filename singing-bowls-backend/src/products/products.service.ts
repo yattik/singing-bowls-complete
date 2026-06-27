@@ -5,6 +5,7 @@ import { Repository, Like, Between, MoreThanOrEqual, LessThanOrEqual } from 'typ
 import { Product } from './entities/product.entity';
 import { ProductTranslation } from './entities/product-translation.entity';
 import { GetProductsDto, SearchProductsDto } from './dto/get-products.dto';
+import { resolveMediaUrl as resolveMediaUrlShared } from '../common/media-url.util';
 
 @Injectable()
 export class ProductsService {
@@ -21,32 +22,10 @@ export class ProductsService {
   }
 
   /**
-   * Resolve a media URL. If MEDIA_BASE_URL is set and the URL is a relative
-   * seeded path (starts with "assets/Bowls data/"), replace that prefix with
-   * the configured base URL. Already-absolute URLs (http/https) are returned as-is.
+   * Resolve a media URL via the shared resolver (single source of truth).
    */
   private resolveMediaUrl(url: string): string {
-    if (!url) return url;
-
-    // Already absolute (e.g. admin-uploaded files on S3)
-    if (url.startsWith('http://') || url.startsWith('https://')) {
-      return url;
-    }
-
-    // If no base URL configured (local dev), return as-is — Angular serves the asset
-    if (!this.mediaBaseUrl) {
-      return url;
-    }
-
-    // Replace the local asset prefix with the remote base URL
-    const localPrefix = 'assets/Bowls data/';
-    if (url.startsWith(localPrefix)) {
-      const relativePath = url.substring(localPrefix.length);
-      return `${this.mediaBaseUrl}/${relativePath}`;
-    }
-
-    // Any other relative path — just prepend base URL
-    return `${this.mediaBaseUrl}/${url}`;
+    return resolveMediaUrlShared(url, this.mediaBaseUrl);
   }
 
   async findAll(getProductsDto: GetProductsDto, language: string = 'en') {

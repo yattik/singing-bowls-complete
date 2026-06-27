@@ -14,9 +14,12 @@ import { CreateOrderDto, UpdateOrderStatusDto } from './dto/order.dto';
 import { EmailService } from '../email/email.service';
 import { DiscountCodesService } from '../discount-codes/discount-codes.service';
 import { StoreCreditService } from '../store-credit/store-credit.service';
+import { resolveMediaUrl } from '../common/media-url.util';
 
 @Injectable()
 export class OrdersService {
+  private readonly mediaBaseUrl: string | undefined;
+
   constructor(
     @InjectRepository(Order)
     private ordersRepository: Repository<Order>,
@@ -28,7 +31,25 @@ export class OrdersService {
     private emailService: EmailService,
     private discountCodesService: DiscountCodesService,
     private storeCreditService: StoreCreditService,
-  ) {}
+  ) {
+    this.mediaBaseUrl = this.configService.get<string>('MEDIA_BASE_URL');
+  }
+
+  /**
+   * Resolve product-media URLs on an order for display (item image snapshot +
+   * any loaded product.media). Mutates the in-memory entity only — not persisted.
+   */
+  private resolveOrderMedia<T extends { items?: any[] }>(order: T): T {
+    order?.items?.forEach((item) => {
+      if (item.productImageUrl) {
+        item.productImageUrl = resolveMediaUrl(item.productImageUrl, this.mediaBaseUrl);
+      }
+      item.product?.media?.forEach((m: any) => {
+        m.url = resolveMediaUrl(m.url, this.mediaBaseUrl);
+      });
+    });
+    return order;
+  }
 
   private generateOrderNumber(): string {
     // Keep within DB length constraint (20 chars max): AUM-YYYYMMDD-XXXXXX (19 chars)
@@ -275,7 +296,7 @@ export class OrdersService {
       relations: ['items', 'items.product', 'items.product.media'],
     });
 
-    return orders;
+    return orders.map((order) => this.resolveOrderMedia(order));
   }
 
   async findOne(id: string) {
@@ -288,7 +309,7 @@ export class OrdersService {
       throw new NotFoundException('Order not found');
     }
 
-    return order;
+    return this.resolveOrderMedia(order);
   }
 
   /**

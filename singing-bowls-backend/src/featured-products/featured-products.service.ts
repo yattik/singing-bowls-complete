@@ -1,14 +1,21 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { ConfigService } from '@nestjs/config';
 import { FeaturedProduct } from './entities/featured-product.entity';
+import { resolveMediaUrl } from '../common/media-url.util';
 
 @Injectable()
 export class FeaturedProductsService {
+  private readonly mediaBaseUrl: string | undefined;
+
   constructor(
     @InjectRepository(FeaturedProduct)
     private readonly featuredRepo: Repository<FeaturedProduct>,
-  ) {}
+    private readonly configService: ConfigService,
+  ) {
+    this.mediaBaseUrl = this.configService.get<string>('MEDIA_BASE_URL');
+  }
 
   /**
    * Get all active featured products, ordered by displayOrder,
@@ -43,19 +50,19 @@ export class FeaturedProductsService {
       product.media
         ?.filter((m: any) => m.mediaType === 'image')
         .sort((a: any, b: any) => a.displayOrder - b.displayOrder)
-        .map((m: any) => m.url) || [];
+        .map((m: any) => resolveMediaUrl(m.url, this.mediaBaseUrl)) || [];
 
     const audio =
       product.media
         ?.filter((m: any) => m.mediaType === 'audio')
         .sort((a: any, b: any) => a.displayOrder - b.displayOrder)
-        .map((m: any) => m.url) || [];
+        .map((m: any) => resolveMediaUrl(m.url, this.mediaBaseUrl)) || [];
 
     const videos =
       product.media
         ?.filter((m: any) => m.mediaType === 'video')
         .sort((a: any, b: any) => a.displayOrder - b.displayOrder)
-        .map((m: any) => m.url) || [];
+        .map((m: any) => resolveMediaUrl(m.url, this.mediaBaseUrl)) || [];
 
     return {
       id: product.id,

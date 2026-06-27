@@ -1,0 +1,46 @@
+# admin — Memory
+
+**Responsibility:** Admin-only API: dashboard statistics, full product CRUD (incl.
+translations + media + featured sync), and order administration. Also auto-promotes
+configured admin emails on startup.
+
+**Key files:**
+- `admin.controller.ts` — `/admin`, guarded by **`JwtAuthGuard` + `AdminGuard`**:
+  `GET dashboard`; orders `GET orders` (filter: page/limit/status/search/date),
+  `GET orders/:id`, `PATCH orders/:id/status` (delegates to `OrdersService.updateStatus`);
+  products `GET products` (includes inactive), `GET products/:id`, `POST products`,
+  `PATCH products/:id`, `DELETE products/:id` (soft delete),
+  `PATCH products/:id/toggle-featured`, `PATCH products/:id/toggle-active`.
+- `admin.service.ts` — dashboard aggregation, admin product list/detail, product
+  create/update/delete, featured + active toggles, `transformAdminProduct`. Includes
+  inactive products and full `translations`/`media` for editing. Media URLs are
+  **resolved for display** via `resolveMediaUrl` (relative `assets/Bowls data/...` seed
+  paths → `MEDIA_BASE_URL`/S3), mirroring `ProductsService`, so the admin shows the same
+  images as the storefront instead of loading them from the admin app's own origin.
+  `getOrderDetail` resolves `items.product.media` URLs the same way.
+- `admin-bootstrap.service.ts` — `OnApplicationBootstrap`: promotes every email in
+  `ADMIN_EMAILS` to `isAdmin` (must already be registered users).
+- `dto/create-product.dto.ts`, `dto/update-product.dto.ts` — product payloads with nested
+  translations + media.
+
+**Conventions & gotchas:**
+- **Featured sync:** create/update/toggle keep `products.featured` (boolean) and the
+  `featured_products` table (ordered, with `displayOrder`) consistent. Always update both.
+- Product update **replaces** translations/media when those arrays are provided (delete +
+  re-insert), so send the full set, not a partial. Note: because media URLs are returned
+  resolved (absolute), editing+saving a seeded product persists the absolute S3 URL in
+  place of the original relative `assets/Bowls data/...` path — harmless, since reads pass
+  absolute URLs through unchanged.
+- Delete is a **soft delete** (`deletedAt`) and also removes the featured entry.
+- `toggleActive` flips `isActive`; inactive products are hidden from the public catalogue
+  but visible in admin lists.
+- Dashboard "low stock" currently counts products with `stockQuantity == 5` exactly
+  (not `<=`) — note if you touch it.
+- Order status updates here reuse `OrdersService` (so shipping emails / `deliveredAt` fire).
+
+**Depends on:** `Order`, `Product`, `ProductTranslation`, `ProductMedia`,
+`FeaturedProduct`, `User` repos; `OrdersService`; auth guards.
+**Used by:** the Angular admin panel (`Singing bowls website/src/app/admin/`).
+
+**Related:** `../products/MEMORY.md`, `../featured-products/MEMORY.md`,
+`../orders/MEMORY.md`, steering `backend.md`.

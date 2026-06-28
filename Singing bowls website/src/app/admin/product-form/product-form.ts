@@ -10,6 +10,7 @@ interface MediaEntry {
   url: string;
   altText: string;
   isPrimary: boolean;
+  uploading?: boolean;
 }
 
 interface TranslationEntry {
@@ -209,6 +210,34 @@ export class ProductFormComponent implements OnInit {
 
   setPrimaryMedia(index: number): void {
     this.mediaEntries.forEach((m, i) => m.isPrimary = i === index);
+  }
+
+  /**
+   * Upload a chosen file to storage (S3 in prod / local in dev) and set the media
+   * entry's URL + type from the response. The actual storage backend is decided
+   * server-side, so this stays the same regardless of provider.
+   */
+  onMediaFileSelected(event: Event, index: number): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    this.error = '';
+    this.mediaEntries[index].uploading = true;
+
+    this.adminService.uploadMedia(file).subscribe({
+      next: (res) => {
+        this.mediaEntries[index].url = res.url;
+        this.mediaEntries[index].mediaType = res.mediaType;
+        this.mediaEntries[index].uploading = false;
+        input.value = ''; // allow re-selecting the same file
+      },
+      error: (err) => {
+        this.error = err.error?.message || 'File upload failed.';
+        this.mediaEntries[index].uploading = false;
+        input.value = '';
+      }
+    });
   }
 
   // ─── Submit ─────────────────────────────────────────────

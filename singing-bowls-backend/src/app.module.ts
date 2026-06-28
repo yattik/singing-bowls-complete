@@ -13,7 +13,6 @@ import { CartModule } from './cart/cart.module';
 import { OrdersModule } from './orders/orders.module';
 import { PaymentsModule } from './payments/payments.module';
 import { EmailModule } from './email/email.module';
-import { MediaModule } from './media/media.module';
 import { AdminModule } from './admin/admin.module';
 import { FeaturedProductsModule } from './featured-products/featured-products.module';
 import { ContactModule } from './contact/contact.module';
@@ -82,7 +81,6 @@ import { StoreCreditModule } from './store-credit/store-credit.module';
     OrdersModule,
     PaymentsModule,
     EmailModule,
-    MediaModule,
     AdminModule,
     FeaturedProductsModule,
     ContactModule,

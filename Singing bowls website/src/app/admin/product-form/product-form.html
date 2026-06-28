@@ -193,7 +193,12 @@
               </div>
             </div>
             <div class="form-group compact">
-              <label>URL</label>
+              <label>Upload file</label>
+              <input type="file" accept="image/*,audio/*,video/*" (change)="onMediaFileSelected($event, i)" [disabled]="m.uploading" />
+              <span class="upload-status" *ngIf="m.uploading"><i class="fas fa-spinner fa-spin"></i> Uploading…</span>
+            </div>
+            <div class="form-group compact">
+              <label>URL <small>(auto-filled after upload, or paste an external link)</small></label>
               <input type="text" [(ngModel)]="m.url" [name]="'mediaUrl_' + i" placeholder="https://..." />
             </div>
             <div class="form-group compact" *ngIf="m.mediaType === 'image'">

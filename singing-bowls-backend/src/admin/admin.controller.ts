@@ -9,18 +9,34 @@ import {
   Body,
   Headers,
   UseGuards,
+  UseInterceptors,
+  UploadedFile,
+  BadRequestException,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiConsumes } from '@nestjs/swagger';
 import { AdminService } from './admin.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AdminGuard } from '../auth/guards/admin.guard';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { StorageService } from '../storage/storage.service';
 
 import { OrdersService } from '../orders/orders.service';
 import { UpdateOrderStatusDto } from '../orders/dto/order.dto';
 
 const SUPPORTED_LANGUAGES = new Set(['en', 'fr', 'de']);
+
+// Max upload size (MB), configurable. Generous default to allow product videos.
+const MAX_UPLOAD_BYTES =
+  (parseInt(process.env.STORAGE_MAX_UPLOAD_MB || '100', 10) || 100) * 1024 * 1024;
+
+/** Shape of a multer file (the fields we use), typed locally to avoid namespace deps. */
+interface UploadedMediaFile {
+  buffer: Buffer;
+  originalname: string;
+  mimetype: string;
+}
 
 function resolveLanguage(acceptLanguage?: string): string {
   const parsed = acceptLanguage?.split(',')[0]?.split('-')[0]?.trim().toLowerCase();
@@ -38,6 +54,7 @@ export class AdminController {
   constructor(
     private readonly adminService: AdminService,
     private readonly ordersService: OrdersService,
+    private readonly storageService: StorageService,
   ) {}
 
   @Get('dashboard')
@@ -75,6 +92,48 @@ export class AdminController {
   }
 
   // ─── Product Management ─────────────────────────────────
+
+  @Post('media')
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES } }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Upload a media file (image/audio/video) to storage' })
+  async uploadMedia(@UploadedFile() file: UploadedMediaFile) {
+    if (!file) {
+      throw new BadRequestException('No file provided (expected form field "file").');
+    }
+    if (!/^(image|audio|video)\//.test(file.mimetype)) {
+      throw new BadRequestException(
+        'Unsupported file type. Allowed: image/*, audio/*, video/*.',
+      );
+    }
+
+    const stored = await this.storageService.upload({
+      buffer: file.buffer,
+      originalName: file.originalname,
+      mimeType: file.mimetype,
+    });
+
+    const mediaType = file.mimetype.startsWith('image/')
+      ? 'image'
+      : file.mimetype.startsWith('audio/')
+        ? 'audio'
+        : 'video';
+
+    return { url: stored.url, key: stored.key, mediaType };
+  }
+
+  @Delete('media')
+  @ApiOperation({ summary: 'Delete a previously uploaded media file from storage' })
+  async deleteMedia(@Body('url') url: string) {
+    if (!url) {
+      throw new BadRequestException('Body field "url" is required.');
+    }
+    // delete() is a no-op for non-managed URLs (seeded assets / external links).
+    await this.storageService.delete(url);
+    return { success: true };
+  }
 
   @Get('products')
   @ApiOperation({ summary: 'Get all products for admin (includes inactive)' })

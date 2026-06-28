@@ -11,6 +11,7 @@ import { User } from '../users/entities/user.entity';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { resolveMediaUrl as resolveMediaUrlShared } from '../common/media-url.util';
+import { StorageService } from '../storage/storage.service';
 
 @Injectable()
 export class AdminService {
@@ -30,8 +31,24 @@ export class AdminService {
     @InjectRepository(User)
     private usersRepository: Repository<User>,
     private configService: ConfigService,
+    private readonly storageService: StorageService,
   ) {
     this.mediaBaseUrl = this.configService.get<string>('MEDIA_BASE_URL');
+  }
+
+  /**
+   * Delete storage files for media URLs that were removed from a product, but ONLY
+   * when they are app-managed uploads AND no other product still references them.
+   * Seeded/curated assets and external URLs are never touched. Best-effort: storage
+   * delete failures are swallowed so they can't break the product save.
+   */
+  private async cleanupRemovedMedia(removedUrls: string[]): Promise<void> {
+    for (const url of removedUrls) {
+      if (!url || !this.storageService.isManaged(url)) continue;
+      const stillReferenced = await this.mediaRepository.count({ where: { url } });
+      if (stillReferenced > 0) continue;
+      await this.storageService.delete(url).catch(() => undefined);
+    }
   }
 
   /**
@@ -368,6 +385,8 @@ export class AdminService {
 
     // Replace media if provided
     if (dto.media !== undefined) {
+      const oldMediaUrls = (product.media || []).map((m) => m.url);
+
       await this.mediaRepository.delete({ productId: id });
       if (dto.media.length) {
         const media = dto.media.map((m, index) =>
@@ -382,6 +401,12 @@ export class AdminService {
         );
         await this.mediaRepository.save(media);
       }
+
+      // Remove now-orphaned uploaded files from storage (safe: managed uploads only,
+      // and only when no remaining row references them).
+      const newUrls = new Set((dto.media || []).map((m) => m.url));
+      const removed = oldMediaUrls.filter((u) => !newUrls.has(u));
+      await this.cleanupRemovedMedia(removed);
     }
 
     return this.getAdminProduct(id);
@@ -403,6 +428,8 @@ export class AdminService {
 
     // Soft delete
     await this.productsRepository.softDelete(id);
+    // NOTE: media files are intentionally kept in storage — a soft-deleted product
+    // can be restored. Storage cleanup would belong to a future hard-delete/purge path.
     return { message: 'Product deleted successfully' };
   }
 

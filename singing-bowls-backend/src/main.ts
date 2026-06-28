@@ -1,13 +1,15 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { LOCAL_UPLOADS_DIR } from './storage/local-storage.service';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     rawBody: true, // For Stripe webhooks
   });
 
@@ -19,8 +21,13 @@ async function bootstrap() {
   // Global prefix
   app.setGlobalPrefix('api/v1');
 
-  // Security
-  app.use(helmet());
+  // Serve locally-stored uploads (only used when STORAGE_DRIVER=local; harmless with S3).
+  // Served from the app root (NOT under /api/v1) so URLs look like /uploads/<file>.
+  app.useStaticAssets(LOCAL_UPLOADS_DIR, { prefix: '/uploads/' });
+
+  // Security. Allow cross-origin embedding of served resources (e.g. /uploads media
+  // displayed by the separate frontend origin); the API is consumed cross-origin by design.
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
   // CORS
   // FRONTEND_URL may be a single origin or a comma-separated list (e.g. apex + www).

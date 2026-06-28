@@ -174,6 +174,22 @@ export class AdminService {
     return this.http.patch<AdminProduct>(`${this.apiUrl}/products/${id}`, payload);
   }
 
+  /** Upload a media file (image/audio/video) to storage; returns its public URL. */
+  uploadMedia(file: File): Observable<{ url: string; key: string; mediaType: 'image' | 'audio' | 'video' }> {
+    const form = new FormData();
+    form.append('file', file);
+    // Multipart body — Angular sets the correct Content-Type; the interceptor adds auth.
+    return this.http.post<{ url: string; key: string; mediaType: 'image' | 'audio' | 'video' }>(
+      `${this.apiUrl}/media`,
+      form,
+    );
+  }
+
+  /** Delete a previously uploaded media file from storage (no-op for non-managed URLs). */
+  deleteMedia(url: string): Observable<{ success: boolean }> {
+    return this.http.delete<{ success: boolean }>(`${this.apiUrl}/media`, { body: { url } });
+  }
+
   deleteProduct(id: string): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.apiUrl}/products/${id}`);
   }

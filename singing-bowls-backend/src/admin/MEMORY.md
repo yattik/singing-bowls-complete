@@ -10,7 +10,9 @@ configured admin emails on startup.
   `GET orders/:id`, `PATCH orders/:id/status` (delegates to `OrdersService.updateStatus`);
   products `GET products` (includes inactive), `GET products/:id`, `POST products`,
   `PATCH products/:id`, `DELETE products/:id` (soft delete),
-  `PATCH products/:id/toggle-featured`, `PATCH products/:id/toggle-active`.
+  `PATCH products/:id/toggle-featured`, `PATCH products/:id/toggle-active`;
+  media `POST media` (multipart `file` → `StorageService.upload` → `{url,key,mediaType}`,
+  size cap `STORAGE_MAX_UPLOAD_MB`), `DELETE media` (`{url}` → `StorageService.delete`).
 - `admin.service.ts` — dashboard aggregation, admin product list/detail, product
   create/update/delete, featured + active toggles, `transformAdminProduct`. Includes
   inactive products and full `translations`/`media` for editing. Media URLs are
@@ -31,6 +33,10 @@ configured admin emails on startup.
   resolved (absolute), editing+saving a seeded product persists the absolute S3 URL in
   place of the original relative `assets/Bowls data/...` path — harmless, since reads pass
   absolute URLs through unchanged.
+- **Media uploads** go through `StorageService` (provider-agnostic). On product update,
+  removed media that are **app-managed uploads** (URL under `/uploads/`) and no longer
+  referenced by any row are deleted from storage; seeded/curated assets and external URLs
+  are never deleted. Soft-delete keeps files (recoverable).
 - Delete is a **soft delete** (`deletedAt`) and also removes the featured entry.
 - `toggleActive` flips `isActive`; inactive products are hidden from the public catalogue
   but visible in admin lists.
@@ -39,7 +45,7 @@ configured admin emails on startup.
 - Order status updates here reuse `OrdersService` (so shipping emails / `deliveredAt` fire).
 
 **Depends on:** `Order`, `Product`, `ProductTranslation`, `ProductMedia`,
-`FeaturedProduct`, `User` repos; `OrdersService`; auth guards.
+`FeaturedProduct`, `User` repos; `OrdersService`; `StorageService` (uploads); auth guards.
 **Used by:** the Angular admin panel (`Singing bowls website/src/app/admin/`).
 
 **Related:** `../products/MEMORY.md`, `../featured-products/MEMORY.md`,

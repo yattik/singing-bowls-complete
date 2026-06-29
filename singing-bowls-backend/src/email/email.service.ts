@@ -12,13 +12,13 @@ export class EmailService {
     private mailerService: MailerService,
     private configService: ConfigService,
   ) {
-    const brevoUser = this.configService.get('BREVO_SMTP_USER');
-    const brevoKey = this.configService.get('BREVO_SMTP_KEY');
-    this.emailEnabled = !!(brevoUser && brevoKey && !brevoUser.includes('example.com'));
-    
+    const smtpUser = this.configService.get('SMTP_USER');
+    const smtpKey = this.configService.get('SMTP_KEY');
+    this.emailEnabled = !!(smtpUser && smtpKey && !smtpUser.includes('example.com'));
+
     console.log('🔧 Email Service Configuration:');
-    console.log('   - SMTP User:', brevoUser);
-    console.log('   - SMTP Key:', brevoKey ? '✓ Set' : '✗ Missing');
+    console.log('   - SMTP User:', smtpUser);
+    console.log('   - SMTP Key:', smtpKey ? '✓ Set' : '✗ Missing');
     console.log('   - Email Enabled:', this.emailEnabled);
     console.log('   - From Address:', this.configService.get('EMAIL_FROM'));
     console.log('   - From Name:', this.configService.get('EMAIL_FROM_NAME'));

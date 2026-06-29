@@ -73,7 +73,8 @@ toggles the frontend `apiUrl` between local and remote.
   with descriptions is in `singing-bowls-backend/.env.example`. Highlights: `DB_*`
   (+ `DB_SSL` for RDS, `DB_SYNCHRONIZE` to bootstrap schema once), `JWT_SECRET` /
   `JWT_REFRESH_SECRET` / `JWT_EXPIRATION`, `STRIPE_*`, `PAYPAL_CLIENT_ID/SECRET`,
-  `GOOGLE_OAUTH_CLIENT_ID`, `BREVO_SMTP_*`, `AWS_*` + `MEDIA_BASE_URL`, `FRONTEND_URL`
+  `GOOGLE_OAUTH_CLIENT_ID`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_KEY`,
+  `AWS_*` + `MEDIA_BASE_URL`, `FRONTEND_URL`
   (CORS allow-list, comma-separated), `ADMIN_EMAILS`, `FREE_SHIPPING_THRESHOLD`,
   `THROTTLE_TTL/LIMIT`, `RECAPTCHA_SECRET_KEY`, and storage (`STORAGE_DRIVER` s3/local,
   `AWS_S3_ENDPOINT` for S3-compatible, `AWS_S3_OBJECT_ACL`, `MEDIA_UPLOAD_BASE_URL`,

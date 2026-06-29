@@ -10,12 +10,12 @@ import { EmailService } from './email.service';
     MailerModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => {
-        const brevoUser = configService.get('BREVO_SMTP_USER');
-        const brevoKey = configService.get('BREVO_SMTP_KEY');
-        
-        // Skip email verification in development if credentials not set
-        if (!brevoUser || !brevoKey || brevoUser.includes('example.com')) {
-          console.warn('⚠️  Brevo SMTP credentials not configured - email sending will be disabled');
+        const smtpUser = configService.get('SMTP_USER');
+        const smtpKey = configService.get('SMTP_KEY');
+
+        // Skip email in development if credentials not set
+        if (!smtpUser || !smtpKey || smtpUser.includes('example.com')) {
+          console.warn('⚠️  SMTP credentials not configured - email sending will be disabled');
           return {
             transport: {
               jsonTransport: true, // Use JSON transport for testing without real SMTP
@@ -27,7 +27,7 @@ import { EmailService } from './email.service';
               dir: join(__dirname, 'templates'),
               adapter: new HandlebarsAdapter(),
               options: {
-                strict: false, // Changed from true to false to prevent template errors from crashing
+                strict: false,
               },
             },
           };
@@ -35,12 +35,12 @@ import { EmailService } from './email.service';
 
         return {
           transport: {
-            host: 'smtp-relay.brevo.com',
-            port: 587,
+            host: configService.get('SMTP_HOST') || 'smtp.sender.net',
+            port: parseInt(configService.get('SMTP_PORT') || '587', 10),
             secure: false,
             auth: {
-              user: brevoUser,
-              pass: brevoKey,
+              user: smtpUser,
+              pass: smtpKey,
             },
           },
           defaults: {
@@ -50,7 +50,7 @@ import { EmailService } from './email.service';
             dir: join(__dirname, 'templates'),
             adapter: new HandlebarsAdapter(),
             options: {
-              strict: false, // Changed from true to false to prevent template errors from crashing
+              strict: false,
             },
           },
         };

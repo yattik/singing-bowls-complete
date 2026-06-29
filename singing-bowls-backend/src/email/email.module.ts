@@ -35,7 +35,7 @@ import { EmailService } from './email.service';
 
         return {
           transport: {
-            host: configService.get('SMTP_HOST') || 'smtp.sender.net',
+            host: configService.get('SMTP_HOST') || 'in-v3.mailjet.com',
             port: parseInt(configService.get('SMTP_PORT') || '587', 10),
             secure: false,
             auth: {

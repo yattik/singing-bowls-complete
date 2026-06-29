@@ -1,7 +1,7 @@
 # email — Memory
 
 **Responsibility:** Transactional email via **SMTP** (`@nestjs-modules/mailer` +
-`nodemailer`) using Handlebars templates. Default provider: **Sender.net**.
+`nodemailer`) using Handlebars templates. Default provider: **Mailjet**.
 Injected by other modules; no controller.
 
 **Key files:**
@@ -22,8 +22,9 @@ Injected by other modules; no controller.
 - Uses config keys `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_KEY`, `EMAIL_FROM`,
   `EMAIL_FROM_NAME`, `ADMIN_EMAIL`, `FRONTEND_URL` (links in templates).
   Never log/echo the SMTP key value.
-- SMTP host/port are configurable (defaults: `smtp.sender.net` / `587`), so switching
-  providers only requires `.env` changes.
+- SMTP host/port are configurable (defaults: `in-v3.mailjet.com` / `587`), so switching
+  providers only requires `.env` changes. Use port `2525` if the host blocks `587`.
+  For Mailjet, `SMTP_USER` = API Key and `SMTP_KEY` = Secret Key.
 
 **Depends on:** `@nestjs-modules/mailer`, `ConfigService`, `User`/`Order` types.
 **Used by:** `auth`, `orders`, `payments`, `admin` (status→shipped), `contact`.

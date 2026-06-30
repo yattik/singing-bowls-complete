@@ -36,6 +36,12 @@
           },
           "configurations": {
             "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ],
               "budgets": [
                 {
                   "type": "initial",
@@ -68,11 +74,6 @@
                   "glob": "*.{jpg,png,svg}",
                   "input": "src/assets",
                   "output": "/assets"
-                },
-                {
-                  "glob": "**/*.{jpg,jpeg,png,webp,mp3,mp4,wav}",
-                  "input": "src/assets/Bowls data",
-                  "output": "/assets/Bowls data"
                 }
               ]
             },

@@ -87,19 +87,30 @@ export class SignInComponent implements OnInit {
   }
 
   private renderRecaptcha(): void {
-    const container = document.getElementById('signup-recaptcha');
-    if (container && this.recaptchaWidgetId === null) {
-      this.recaptchaWidgetId = grecaptcha.render('signup-recaptcha', {
-        sitekey: environment.recaptchaSiteKey,
-        callback: (token: string) => {
-          this.captchaToken = token;
-          this.captchaError = '';
-        },
-        'expired-callback': () => {
-          this.captchaToken = '';
-        }
-      });
+    if (typeof grecaptcha === 'undefined' || !grecaptcha.render) {
+      return;
     }
+    const container = document.getElementById('signup-recaptcha');
+    // Only render into an empty host element. The host <div> is destroyed and
+    // recreated by *ngIf every time we leave and return to signup mode (e.g.
+    // cancelling OTP, or toggling signin<->signup), so a freshly recreated
+    // element holds no widget even though recaptchaWidgetId may still point at
+    // the previous, now-removed one. Keying off the live DOM avoids that stale
+    // id while still preventing a double render into the same element.
+    if (!container || container.childElementCount > 0) {
+      return;
+    }
+    this.captchaToken = '';
+    this.recaptchaWidgetId = grecaptcha.render('signup-recaptcha', {
+      sitekey: environment.recaptchaSiteKey,
+      callback: (token: string) => {
+        this.captchaToken = token;
+        this.captchaError = '';
+      },
+      'expired-callback': () => {
+        this.captchaToken = '';
+      }
+    });
   }
 
   private loadGoogleSignIn(): void {
@@ -340,6 +351,7 @@ export class SignInComponent implements OnInit {
     this.pendingEmail = '';
     this.errorMessage = '';
     this.successMessage = '';
+    this.captchaError = '';
     this.isLoading = false;
     // Reset form to allow re-registration
     this.signUpData = {
@@ -349,6 +361,10 @@ export class SignInComponent implements OnInit {
       firstName: this.signUpData.firstName,
       lastName: this.signUpData.lastName
     };
+    // The signup form (and its reCAPTCHA host element) was destroyed when we
+    // switched to the OTP screen. Re-render the widget once Angular recreates
+    // the host element on the next change-detection pass.
+    setTimeout(() => this.renderRecaptcha(), 100);
   }
 
   showForgotPassword(): void {

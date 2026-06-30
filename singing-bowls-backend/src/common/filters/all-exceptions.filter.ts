@@ -36,11 +36,19 @@ export class AllExceptionsFilter implements ExceptionFilter {
       error = exception.name;
     }
 
-    // Log the error
-    this.logger.error(
-      `${request.method} ${request.url} - Status: ${status} - Error: ${message}`,
-      exception instanceof Error ? exception.stack : undefined,
-    );
+    // Log according to severity. Client errors (4xx) — bad input, expired/invalid
+    // tokens, missing resources — are expected conditions, not server faults, so
+    // log them concisely at WARN without a stack trace. Reserve ERROR + stack for
+    // genuine server failures (5xx) that actually need investigation.
+    const logLine = `${request.method} ${request.url} - Status: ${status} - Error: ${message}`;
+    if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
+      this.logger.error(
+        logLine,
+        exception instanceof Error ? exception.stack : undefined,
+      );
+    } else {
+      this.logger.warn(logLine);
+    }
 
     // Send error response
     response.status(status).json({

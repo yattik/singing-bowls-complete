@@ -1,5 +1,12 @@
 # AUMSHOP Backend - Implementation Complete ✅
 
+> ⚠️ **HISTORICAL / SUPERSEDED — kept for context, do not rely on as current.**
+> A point-in-time delivery summary that is now incomplete: it omits the `discount-codes`,
+> `store-credit`, `featured-products`, and `contact` modules, lists **Stripe only**
+> (PayPal is also implemented), and predates several tables. For current, maintained
+> context use `../MEMORY.md` (`singing-bowls-backend/MEMORY.md`) plus the per-module
+> `MEMORY.md` files under `src/`. **The code is the source of truth.**
+
 ## 🎉 Project Status: READY FOR DEPLOYMENT
 
 This document summarizes the complete backend implementation for your Tibetan Singing Bowls e-commerce platform.

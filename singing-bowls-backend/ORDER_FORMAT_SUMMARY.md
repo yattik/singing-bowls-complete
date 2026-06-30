@@ -1,5 +1,13 @@
 # Order Format Summary
 
+> ⚠️ **HISTORICAL / SUPERSEDED — kept for context, do not rely on as current.**
+> Describes a one-off test order and an older schema; several details have since drifted:
+> order numbers are now `AUM-YYYYMMDD-XXXXXX` (not `ORD-…`), payments support **PayPal as
+> well as Stripe**, and orders/payments carry extra fields (`discountCode`,
+> `storeCreditApplied`, `stockDeducted`/`stockRestored`, `paymentProvider`,
+> `paypalOrderId`). For the current model see `src/orders/MEMORY.md` and
+> `src/payments/MEMORY.md`. **The code is the source of truth.**
+
 A pseudo order has been successfully added to the database for **test@test.com**.
 
 ## Order Structure

@@ -1,5 +1,11 @@
 # Product Seeding Script - Backend Changes
 
+> ⚠️ **HISTORICAL / SUPERSEDED — kept for context, do not rely on as current.**
+> This documents an **earlier** version of `seed-products.ts` (French text reused for all
+> languages, no media scanning). The current script generates separate `fr`/`en`
+> translations (with `de` falling back to `en`) and scans the `Bowls data/` media folders.
+> For current behavior see `src/seeds/MEMORY.md`. **The code is the source of truth.**
+
 This document describes the changes made to import product data from an xlsx file into the database.
 
 ## Files Created

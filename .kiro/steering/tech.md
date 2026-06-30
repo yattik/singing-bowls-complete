@@ -82,6 +82,9 @@ toggles the frontend `apiUrl` between local and remote.
 - **Frontend config**: `src/environments/environment.ts` (dev) and `environment.prod.ts`
   (prod points at the Render-hosted API). These hold `apiUrl` and **client-side public
   keys** (Stripe publishable, Google client id, PayPal client id, reCAPTCHA site key).
+  Editing `environment.prod.ts` only changes the repo — the live frontend updates **only**
+  via a manual AWS S3/CloudFront deploy (see "How changes reach production"); a git push
+  does not deploy it.
 - **Dev defaults**: backend `:3000` (`/api/v1`), frontend `:4200`. In dev the DB schema
   auto-syncs; email and reCAPTCHA fall back to no-op/skip when their keys are absent.
 
@@ -96,9 +99,13 @@ toggles the frontend `apiUrl` between local and remote.
 
 ## Deployment targets (reference)
 
+- **Frontend (prod)** — **AWS S3 + CloudFront** (host `d3i96686m4gcw1.cloudfront.net`),
+  deployed **manually** (build → upload `dist/` to S3 → CloudFront invalidation).
+  **Not connected to git**; not part of the Render pipeline. A repo push never updates it.
+- **Backend (prod API)** — Render — `RENDER_DEPLOYMENT_GUIDE.md` (current prod API host),
+  built/deployed from a **separate fork** (see "How changes reach production").
 - AWS (ECS/RDS/S3) — `AWS_DEPLOYMENT_GUIDE.md`, `singing-bowls-backend/Dockerfile`,
   `ecs-production.env`.
-- Render — `RENDER_DEPLOYMENT_GUIDE.md` (current prod API host).
 - Budget/alt — `BUDGET_DEPLOYMENT_GUIDE.md`. Google OAuth — `GOOGLE_OAUTH_SETUP.md`.
 
 ## How changes reach production (IMPORTANT — git/deploy topology)
@@ -118,8 +125,16 @@ Implications for agents:
   finishes the build (free-tier Docker builds take several minutes).
 - When a "fix is pushed but prod still shows the old behaviour", this manual fork-sync
   step is the most likely reason — confirm with the owner before assuming the code is wrong.
-- The frontend deploys separately (CloudFront/S3 — host `d3i96686m4gcw1.cloudfront.net`),
-  not through this Render pipeline. Note the frontend deployment does **not** ship the
-  `assets/Bowls data/` media; product media is served from S3 via `MEDIA_BASE_URL`, so all
-  API media URLs must be resolved through `src/common/media-url.util.ts` (relative paths
-  render as broken images in prod).
+- The frontend is **not connected to git at all** — there is no push-based or
+  fork-sync-based deploy for it. Committing/pushing changes to `environment.prod.ts` (or
+  anything under `Singing bowls website/`) updates only the repo source; it does
+  **nothing** to the live site. The production frontend is hosted on **AWS S3 + CloudFront**
+  (host `d3i96686m4gcw1.cloudfront.net`) and is updated **only by a manual AWS deploy**:
+  build locally (`npm run build` in `Singing bowls website/` → `dist/`), upload the build
+  output to the S3 bucket, then invalidate the CloudFront cache. Exact bucket/distribution
+  IDs and commands live in the deployment guides. So any frontend prod change (e.g. the
+  Stripe publishable key, `apiUrl`) needs that manual AWS step to go live — a git push is
+  never enough, and you (the agent) cannot perform the AWS deploy from here; the owner must.
+- The frontend deployment does **not** ship the `assets/Bowls data/` media; product media
+  is served from S3 via `MEDIA_BASE_URL`, so all API media URLs must be resolved through
+  `src/common/media-url.util.ts` (relative paths render as broken images in prod).

@@ -880,7 +880,51 @@ async function seedProducts() {
         );
       }
 
-      console.log(`  ✓ Accessory ${acc.sNo} seeded (€${acc.price})`);
+      // Seed media from the matching accessory folder (e.g. "Baton simple").
+      // Accessory folder names match the SKU exactly, so use a direct lookup —
+      // the bowl fuzzy matcher could otherwise confuse cushion sizes
+      // (e.g. "Coussin anneau 15 cm" vs "Coussin anneau 22 cm").
+      const accMediaFolder = mediaMap.get(acc.sNo.toLowerCase().trim()) || null;
+      if (accMediaFolder) {
+        let imageOrder = 1;
+        let audioOrder = 1;
+        let videoOrder = 1;
+
+        for (const file of accMediaFolder.files) {
+          const mediaType = classifyMediaFile(file);
+          const url = `assets/Bowls data/${accMediaFolder.folder}/${file}`;
+          let displayOrder: number;
+          let isPrimary = false;
+
+          if (mediaType === 'image') {
+            isPrimary = imageOrder === 1;
+            displayOrder = imageOrder++;
+          } else if (mediaType === 'audio') {
+            displayOrder = audioOrder++;
+          } else {
+            displayOrder = videoOrder++;
+          }
+
+          await dataSource.query(
+            `INSERT INTO product_media (
+              "productId", "mediaType", url, "altText", "displayOrder", "isPrimary"
+            ) VALUES ($1, $2, $3, $4, $5, $6)`,
+            [
+              productId,
+              mediaType,
+              url,
+              `${title} - ${mediaType} ${displayOrder}`,
+              displayOrder,
+              isPrimary,
+            ],
+          );
+        }
+        console.log(
+          `  ✓ Accessory ${acc.sNo} seeded with ${accMediaFolder.files.length} media files (€${acc.price})`,
+        );
+      } else {
+        console.log(`  ✓ Accessory ${acc.sNo} seeded (no media folder found) (€${acc.price})`);
+      }
       seededCount++;
     } catch (error) {
       console.error(`  ✗ Error inserting accessory ${acc.sNo}:`, error.message);

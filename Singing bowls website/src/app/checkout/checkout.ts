@@ -277,6 +277,9 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   goToStep(step: number) {
     if (step < this.currentStep) {
+      // Going back to edit — abandon any order created for this checkout so a
+      // fresh one reflecting the changes is created on the next "Place Order".
+      if (this.pendingOrderId) this.discardPendingOrder();
       this.currentStep = step;
       return;
     }
@@ -294,7 +297,10 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   prevStep() {
-    if (this.currentStep > 1) this.currentStep--;
+    if (this.currentStep > 1) {
+      if (this.pendingOrderId) this.discardPendingOrder();
+      this.currentStep--;
+    }
   }
 
   // ── Validation ─────────────────────────────────────
@@ -476,6 +482,17 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.isProcessing = true;
     this.paymentError = null;
 
+    // Reuse the order we already created in this checkout session instead of
+    // creating a duplicate. This is the path when the user closed the payment
+    // form and clicked "Place Order" again (e.g. retrying a payment that
+    // failed or that they dismissed). Navigating back to edit the cart/address
+    // discards the pending order (see discardPendingOrder), so any real change
+    // still produces a fresh order.
+    if (this.pendingOrderId) {
+      this.resumePayment(this.pendingOrderId);
+      return;
+    }
+
     // Last-line-of-defence discount revalidation. If the code is no longer
     // valid (used in another tab, expired between cart and submit, etc.)
     // we strip it and tell the user — they can decide to proceed at full
@@ -587,6 +604,25 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         this.paymentError = message || 'Failed to create order. Please try again.';
       }
     });
+  }
+
+  /**
+   * Re-open the payment step for an order already created in this checkout
+   * session, instead of creating another order. Used when the user retries
+   * payment (e.g. after closing the payment form). Mirrors the payment branch
+   * in submitOrder().
+   */
+  private resumePayment(orderId: string): void {
+    if (this.paymentMethod === 'stripe' && this.stripe) {
+      this.initStripePayment(orderId);
+    } else if (this.paymentMethod === 'paypal') {
+      this.showPayPalButtons = true;
+      this.isProcessing = false;
+      setTimeout(() => this.renderPayPalButtons(), 100);
+    } else {
+      this.isProcessing = false;
+      this.paymentError = 'Payment method not supported.';
+    }
   }
 
   /**
@@ -742,6 +778,28 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.showPayPalButtons = false;
     this.paymentError = null;
     this.clientSecret = null;
+  }
+
+  /**
+   * Abandon the pending order created earlier in this checkout session. Called
+   * when the user navigates back to change the cart/address, so we never charge
+   * a stale order snapshot and don't leave the pending order dangling. The
+   * cancel is best-effort (the backend releases any reserved store credit /
+   * discount slot); errors (e.g. a guest order) are ignored.
+   */
+  private discardPendingOrder(): void {
+    const orderId = this.pendingOrderId;
+    this.pendingOrderId = null;
+    this.orderCreated = false;
+    this.showPaymentForm = false;
+    this.showPayPalButtons = false;
+    this.clientSecret = null;
+    this.elements = null;
+    if (orderId) {
+      this.http
+        .patch(`${environment.apiUrl}/orders/${orderId}/cancel`, {})
+        .subscribe({ error: () => {} });
+    }
   }
 
   // ── Auto-save address ──────────────────────────────

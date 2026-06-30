@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "MEMORY.md sync reminder",
+      "trigger": "PostFileSave",
+      "description": "When a TypeScript source file is saved, remind the agent to update the nearest MEMORY.md if the change affected behavior, contracts, or dependencies.",
+      "matcher": "\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "A TypeScript source file was just saved. If this change added or changed real behavior — a new/changed API endpoint or route, an entity/DTO field, a flow, an invariant, or a dependency — update the nearest MEMORY.md (this directory, or its closest parent) in the same change so it stays accurate. The memory system is described in .kiro/steering/structure.md; code is the source of truth. If the edit was cosmetic (formatting, comments, styles) or this file IS a MEMORY.md, ignore this reminder."
+      }
+    }
+  ]
+}

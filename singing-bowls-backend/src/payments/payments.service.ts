@@ -189,7 +189,20 @@ export class PaymentsService {
     const shippingCost = parseFloat(order.shippingCost.toString());
     const tax = parseFloat((order.tax ?? 0).toString());
     const discount = parseFloat((order.discount ?? 0).toString());
+    const storeCredit = parseFloat((order.storeCreditApplied ?? 0).toString());
     const total = parseFloat(order.total.toString());
+
+    // PayPal's breakdown equation is:
+    //   amount.value === itemTotal + shipping + taxTotal − discount
+    // and it exposes only a single `discount` bucket. Store credit is money
+    // already deducted from order.total (reserved from the customer's balance at
+    // order creation), so from PayPal's perspective it behaves exactly like a
+    // discount. Discount codes and store credit are mutually exclusive (enforced
+    // in OrdersService.create), so folding both into the one discount bucket is
+    // safe and always reconciles. Without subtracting store credit here, any
+    // order paid partly with store credit fails creation with
+    // PAYMENT_AMOUNT_NOT_PATTERN_MATCHING_ITEM_AMOUNT.
+    const discountTotal = discount + storeCredit;
 
     const breakdown: any = {
       itemTotal: {
@@ -207,10 +220,10 @@ export class PaymentsService {
         value: tax.toFixed(2),
       };
     }
-    if (discount > 0) {
+    if (discountTotal > 0) {
       breakdown.discount = {
         currencyCode: order.currency,
-        value: discount.toFixed(2),
+        value: discountTotal.toFixed(2),
       };
     }
 

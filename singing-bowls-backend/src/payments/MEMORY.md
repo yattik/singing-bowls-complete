@@ -20,9 +20,13 @@ auto-refunds when stock can't be honoured, and releases discount/store-credit on
   `pending` payment row. Confirmation arrives via the **webhook** (`payment_intent.
   succeeded` / `.payment_failed` / `charge.refunded`) or, in local dev, via
   `verify-intent` (retrieves the intent and runs the same handler).
-- **PayPal:** `create-order` builds an amount breakdown (itemTotal+shipping(+tax)(−discount)
-  must equal total, else PayPal rejects) and reuses an existing pending PayPal payment
-  (idempotent); `capture-order` captures after approval.
+- **PayPal:** `create-order` builds an amount breakdown (itemTotal+shipping(+tax)−discount
+  must equal total, else PayPal rejects with `PAYMENT_AMOUNT_NOT_PATTERN_MATCHING_ITEM_AMOUNT`)
+  and reuses an existing pending PayPal payment (idempotent); `capture-order` captures after
+  approval. **Store credit is folded into the breakdown's single `discount` bucket**
+  (`discountTotal = discount + storeCreditApplied`) — store credit already reduced
+  `order.total`, so without this an order paid partly with store credit fails creation.
+  Discount codes and store credit are mutually exclusive, so the one bucket is unambiguous.
 - **On confirmed success:** `deductStockForOrder` → if it throws (sold out), **automatic
   refund** (Stripe refund / PayPal refundCapturedPayment) and order →
   `refunded`/`payment_failed`. Otherwise `markPaymentSucceeded` (atomic guarded update) →
@@ -40,6 +44,16 @@ auto-refunds when stock can't be honoured, and releases discount/store-credit on
   so failed/cancelled orders never consume a slot). Releases are defensive + idempotent.
 - Webhook needs the **raw body** (`rawBody: true` in `main.ts`) and `STRIPE_WEBHOOK_SECRET`.
 - Currency/amount: Stripe is in minor units (`*100`); EUR throughout.
+- **PayPal sandbox vs live is chosen by `NODE_ENV`** (`production` → `Environment.Production`,
+  else `Environment.Sandbox`) — there is no separate `PAYPAL_MODE` flag. The
+  `PAYPAL_CLIENT_ID`/`PAYPAL_CLIENT_SECRET` must match that environment, and the backend
+  client id must be the same PayPal app as the frontend `paypalClientId`. There is **no
+  PayPal webhook** — capture is confirmed synchronously in `capture-order`.
+
+**Tests:** `payments.service.spec.ts` covers the PayPal flow end-to-end with the PayPal SDK
+mocked: breakdown reconciliation (plain / discount / store-credit), idempotent reuse, IDOR
+guards, capture success → paid, stock-failure auto-refund, non-COMPLETED failure, and
+terminal-state idempotency. Run with `npm test`.
 
 **Depends on:** `Payment`/`Order`/`Product` repos, `OrdersService` (stock),
 `DiscountCodesService`, `StoreCreditService`, `EmailService`, Stripe + PayPal SDKs,

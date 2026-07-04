@@ -31,6 +31,7 @@ media, and the admin API. All routes are under the global prefix **`/api/v1`**.
 | `featured-products` | `/featured-products` | public featured list (separate table) |
 | `admin` | `/admin` | dashboard stats, product CRUD, order admin (JWT + Admin guard) |
 | `contact` | `/contact` | contact form → email |
+| `health` | `/health` | lightweight liveness check (no DB); `@SkipThrottle`; used by uptime pingers |
 | `email` | (no controller) | Brevo SMTP + Handlebars templates; injected by others |
 | `media` | (service only) | AWS S3 upload/delete |
 | `common` | — | global exception filter |
@@ -82,6 +83,10 @@ access is ownership-checked to prevent IDOR (`assertOrderAccess`,
 - The `featured` flag is mirrored in **two** places (`products.featured` and the
   `featured_products` table) — admin code keeps them in sync; do the same.
 - `synchronize` can alter/drop columns — never leave `DB_SYNCHRONIZE=true` on in prod.
+- **Do not read or edit the real `.env` file** (agents): it holds live secrets. Use
+  `.env.example` for the documented key list, refer to config keys by name, and read
+  values at runtime via `ConfigService`. If a config value must change, ask the owner to
+  edit `.env` themselves.
 
 ## Related
 - Steering: `.kiro/steering/backend.md`, `tech.md`, `product.md`.

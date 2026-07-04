@@ -18,6 +18,7 @@ import { FeaturedProductsModule } from './featured-products/featured-products.mo
 import { ContactModule } from './contact/contact.module';
 import { DiscountCodesModule } from './discount-codes/discount-codes.module';
 import { StoreCreditModule } from './store-credit/store-credit.module';
+import { HealthModule } from './health/health.module';
 
 @Module({
   imports: [
@@ -86,6 +87,7 @@ import { StoreCreditModule } from './store-credit/store-credit.module';
     ContactModule,
     DiscountCodesModule,
     StoreCreditModule,
+    HealthModule,
   ],
   providers: [
     {

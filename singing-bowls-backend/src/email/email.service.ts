@@ -24,6 +24,15 @@ export class EmailService {
     console.log('   - From Name:', this.configService.get('EMAIL_FROM_NAME'));
   }
 
+  /**
+   * Single clean site base URL for email links. FRONTEND_URL may be a
+   * comma-separated CORS allow-list, so use the first entry (no trailing slash).
+   */
+  private getSiteUrl(): string {
+    const raw = this.configService.get('FRONTEND_URL') || 'https://www.aumvibrations.com';
+    return raw.split(',')[0].trim().replace(/\/+$/, '');
+  }
+
   async sendVerificationEmail(user: User, otp: string): Promise<void> {
     if (!this.emailEnabled) {
       console.log('📧 [DEV MODE] Verification email would be sent to:', user.email);
@@ -108,7 +117,7 @@ export class EmailService {
           firstName: order.shippingFullName.split(' ')[0],
           orderNumber: order.orderNumber,
           order,
-          frontendUrl: this.configService.get('FRONTEND_URL'),
+          frontendUrl: this.getSiteUrl(),
         },
       });
       console.log('✅ Order confirmation email sent successfully to:', order.shippingEmail);
@@ -138,7 +147,7 @@ export class EmailService {
           orderNumber: order.orderNumber,
           trackingNumber: order.trackingNumber,
           carrier: order.carrier,
-          frontendUrl: this.configService.get('FRONTEND_URL'),
+          frontendUrl: this.getSiteUrl(),
         },
       });
       console.log('✅ Shipping notification email sent successfully to:', order.shippingEmail);

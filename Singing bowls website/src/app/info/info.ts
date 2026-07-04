@@ -95,23 +95,42 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       title: 'Privacy Policy',
       content: `
         <h2>Privacy Policy</h2>
-        <h3>Data We Collect</h3>
+        <p><em>Last updated: June 2026</em></p>
+
+        <h3>1. Who we are (Data Controller)</h3>
+        <p>This website www.aumvibrations.com is operated by Mrs Catharina PAWELA MITTAL (AumVibrations), micro-entrepreneur, 800 Avenue de la Libération, 62780 Cucq, France (SIRET: 949674329). For any privacy request, contact us at <strong>aumvibrations7@gmail.com</strong>.</p>
+
+        <h3>2. Data we collect</h3>
         <ul>
-          <li>Personal information (name, email, address) when you create an account or place an order</li>
-          <li>Payment information (processed securely by Stripe)</li>
-          <li>Usage data (pages visited, time spent)</li>
+          <li>Identity and contact details (name, email, postal address, phone) when you create an account, place an order, subscribe to our newsletter or contact us;</li>
+          <li>Order and transaction details (items purchased, amounts, shipping address);</li>
+          <li>Payment information — processed securely by our payment providers (Stripe, PayPal). We never store your full card details on our servers;</li>
+          <li>Technical and usage data (IP address, browser, pages visited) via cookies.</li>
         </ul>
-        <h3>How We Use Your Data</h3>
+
+        <h3>3. How and why we use your data (legal bases)</h3>
         <ul>
-          <li>To process and deliver your orders</li>
-          <li>To send order confirmations and shipping updates</li>
-          <li>To improve our website and services</li>
-          <li>To send marketing communications (only with your consent)</li>
+          <li>To process, deliver and manage your orders and provide customer support — performance of a contract;</li>
+          <li>To send transactional emails (account verification, password reset, order confirmations, shipping updates) — performance of a contract;</li>
+          <li>To send newsletters and marketing communications — only with your prior consent, which you can withdraw at any time;</li>
+          <li>To operate, secure and improve our website — our legitimate interest;</li>
+          <li>To comply with legal and accounting obligations — legal obligation.</li>
         </ul>
-        <h3>Your Rights</h3>
-        <p>Under GDPR, you have the right to access, correct, delete, or export your personal data. Contact us at aumvibrations7@gmail.com for any requests.</p>
-        <h3>Cookies</h3>
-        <p>We use essential cookies for website functionality and analytics cookies to understand how visitors use our site.</p>
+
+        <h3>4. Marketing emails & consent</h3>
+        <p>We only send marketing or newsletter emails to people who have explicitly opted in. Every marketing email includes an unsubscribe link, and you can opt out at any time — either via that link or by emailing us. Transactional emails related to your account or orders are part of our service and are not marketing.</p>
+
+        <h3>5. Service providers</h3>
+        <p>We share data only with providers who help us run the service, under appropriate safeguards: Stripe and PayPal (payment processing), our email delivery provider (transactional and newsletter emails), and our cloud hosting provider. They process data on our behalf and are not permitted to use it for their own purposes.</p>
+
+        <h3>6. Data retention</h3>
+        <p>We keep your data only as long as necessary for the purposes above: account and order data for the duration of the business relationship and the applicable legal retention periods (e.g. accounting records), and newsletter data until you unsubscribe.</p>
+
+        <h3>7. Your rights</h3>
+        <p>Under the GDPR you have the right to access, rectify, erase, restrict or object to the processing of your personal data, the right to data portability, and the right to withdraw consent at any time. To exercise these rights, contact <strong>aumvibrations7@gmail.com</strong>. You also have the right to lodge a complaint with the French supervisory authority (CNIL).</p>
+
+        <h3>8. Cookies</h3>
+        <p>We use essential cookies required for the website and cart to function, and, subject to your choices, analytics cookies to understand how visitors use our site. You can manage or disable cookies at any time through your browser settings.</p>
       `
     },
     'legal-notice': {
@@ -332,23 +351,42 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       title: 'Politique de confidentialité',
       content: `
         <h2>Politique de confidentialité</h2>
-        <h3>Données collectées</h3>
+        <p><em>Dernière mise à jour : juin 2026</em></p>
+
+        <h3>1. Qui sommes-nous (Responsable de traitement)</h3>
+        <p>Le site www.aumvibrations.com est exploité par Mme Catharina PAWELA MITTAL (AumVibrations), micro-entrepreneur, 800 Avenue de la Libération, 62780 Cucq, France (SIRET : 949674329). Pour toute demande relative à vos données, contactez-nous à <strong>aumvibrations7@gmail.com</strong>.</p>
+
+        <h3>2. Données que nous collectons</h3>
         <ul>
-          <li>Données personnelles (nom, email, adresse) lors de la création de compte ou de commande</li>
-          <li>Données de paiement (traitées de manière sécurisée par Stripe)</li>
-          <li>Données d'usage (pages visitées, temps passé)</li>
+          <li>Identité et coordonnées (nom, email, adresse postale, téléphone) lors de la création de compte, d'une commande, de l'inscription à la newsletter ou d'une prise de contact ;</li>
+          <li>Détails de commande et de transaction (articles achetés, montants, adresse de livraison) ;</li>
+          <li>Informations de paiement — traitées de manière sécurisée par nos prestataires (Stripe, PayPal). Nous ne stockons jamais vos données bancaires complètes sur nos serveurs ;</li>
+          <li>Données techniques et d'usage (adresse IP, navigateur, pages visitées) via les cookies.</li>
         </ul>
-        <h3>Utilisation de vos données</h3>
+
+        <h3>3. Comment et pourquoi nous utilisons vos données (bases légales)</h3>
         <ul>
-          <li>Traiter et livrer vos commandes</li>
-          <li>Envoyer les confirmations et mises à jour de livraison</li>
-          <li>Améliorer notre site et nos services</li>
-          <li>Communications marketing (uniquement avec votre consentement)</li>
+          <li>Traiter, livrer et gérer vos commandes et assurer le support client — exécution du contrat ;</li>
+          <li>Envoyer les emails transactionnels (vérification de compte, réinitialisation de mot de passe, confirmations de commande, suivi d'expédition) — exécution du contrat ;</li>
+          <li>Envoyer des newsletters et communications marketing — uniquement avec votre consentement préalable, révocable à tout moment ;</li>
+          <li>Exploiter, sécuriser et améliorer notre site — intérêt légitime ;</li>
+          <li>Respecter nos obligations légales et comptables — obligation légale.</li>
         </ul>
-        <h3>Vos droits</h3>
-        <p>Conformément au RGPD : droit d'accès, de rectification, de suppression et d'export. Contact : aumvibrations7@gmail.com.</p>
-        <h3>Cookies</h3>
-        <p>Cookies essentiels pour le fonctionnement du site et cookies analytiques pour comprendre l'utilisation.</p>
+
+        <h3>4. Emails marketing & consentement</h3>
+        <p>Nous n'envoyons des emails marketing ou des newsletters qu'aux personnes qui y ont explicitement consenti. Chaque email marketing contient un lien de désinscription, et vous pouvez vous désinscrire à tout moment — via ce lien ou en nous écrivant. Les emails transactionnels liés à votre compte ou vos commandes font partie de notre service et ne sont pas du marketing.</p>
+
+        <h3>5. Prestataires</h3>
+        <p>Nous ne partageons vos données qu'avec des prestataires qui nous aident à fournir le service, avec les garanties appropriées : Stripe et PayPal (traitement des paiements), notre prestataire d'envoi d'emails (emails transactionnels et newsletter) et notre hébergeur cloud. Ils traitent les données pour notre compte et ne sont pas autorisés à les utiliser à leurs propres fins.</p>
+
+        <h3>6. Conservation des données</h3>
+        <p>Nous conservons vos données uniquement le temps nécessaire aux finalités ci-dessus : les données de compte et de commande pendant la durée de la relation commerciale et les durées légales de conservation applicables (ex. pièces comptables), et les données de newsletter jusqu'à votre désinscription.</p>
+
+        <h3>7. Vos droits</h3>
+        <p>Conformément au RGPD, vous disposez des droits d'accès, de rectification, d'effacement, de limitation et d'opposition au traitement de vos données, du droit à la portabilité, et du droit de retirer votre consentement à tout moment. Pour exercer ces droits, contactez <strong>aumvibrations7@gmail.com</strong>. Vous avez également le droit d'introduire une réclamation auprès de la CNIL.</p>
+
+        <h3>8. Cookies</h3>
+        <p>Nous utilisons des cookies essentiels nécessaires au fonctionnement du site et du panier, et, selon vos choix, des cookies analytiques pour comprendre l'utilisation du site. Vous pouvez gérer ou désactiver les cookies à tout moment via les paramètres de votre navigateur.</p>
       `
     },
     'legal-notice': {

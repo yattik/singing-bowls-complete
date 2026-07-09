@@ -17,7 +17,11 @@ export class RegisterDto {
   @IsString()
   @MinLength(8)
   @Matches(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d@$!%*?&]{8,}$/,
+    // Require at least one lowercase letter, one uppercase letter and one digit,
+    // but allow ANY other characters (e.g. the hyphens in Apple Keychain
+    // passwords like "sikjek-Kutdew-haxdy1"). The old trailing character class
+    // [a-zA-Z\d@$!%*?&] rejected otherwise-valid passwords containing "-".
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/,
     {
       message:
         'Password must contain at least 1 uppercase letter, 1 lowercase letter, and 1 number',
@@ -93,7 +97,15 @@ export class ResetPasswordDto {
   @IsString()
   @MinLength(8)
   @Matches(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d@$!%*?&]{8,}$/,
+    // Require at least one lowercase letter, one uppercase letter and one digit,
+    // but allow ANY other characters (e.g. the hyphens in Apple Keychain
+    // passwords like "sikjek-Kutdew-haxdy1"). The old trailing character class
+    // [a-zA-Z\d@$!%*?&] rejected otherwise-valid passwords containing "-".
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/,
+    {
+      message:
+        'Password must contain at least 1 uppercase letter, 1 lowercase letter, and 1 number',
+    },
   )
   password: string;
 

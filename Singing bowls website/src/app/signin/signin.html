@@ -77,7 +77,7 @@
         [email]="pendingEmail"
         [verificationType]="'password-reset'"
         (otpVerified)="onResetPasswordOtpVerified($event)"
-        (resendOtp)="onResendOtp()"
+        (resendOtp)="onResendResetOtp()"
         (cancel)="cancelResetPassword()"
       ></app-otp-verification>
 

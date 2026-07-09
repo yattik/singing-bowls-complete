@@ -327,7 +327,13 @@ export class AuthService {
     });
 
     if (!user || user.authProvider !== 'email') {
-      // Don't reveal if email exists
+      // Don't reveal to the client whether the email exists. But log the reason
+      // server-side so ops can tell why a "Send Reset Code" click produced no
+      // email: either there is no account for this address, or it's a Google/
+      // social-login account that has no password to reset.
+      console.log(
+        `[Auth] Password reset skipped — no eligible email/password account (${user ? `authProvider=${user.authProvider}` : 'user not found'})`,
+      );
       return { message: 'If an account exists, you will receive reset instructions.' };
     }
 

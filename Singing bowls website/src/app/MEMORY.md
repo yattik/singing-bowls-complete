@@ -30,10 +30,20 @@ Admin children: `''` dashboard, `products`, `products/new`, `products/:id/edit`,
 - `cart/cart.ts` — `CartComponent` (UI) **and** `CartService` (cart state) in one file.
 - `checkout/` — shipping/billing form, discount + store-credit, Stripe/PayPal payment.
   Creates the order (`POST /orders`) **once** per checkout; retrying payment reuses
-  `pendingOrderId` instead of creating duplicate pending orders, and navigating back to
-  edit (`prevStep`/`goToStep` backward) discards it via `PATCH /orders/:id/cancel`.
+  `pendingOrderId` instead of creating duplicate pending orders. `discardPendingOrder()`
+  cancels it via `PATCH /orders/:id/cancel` (releasing store credit + restoring stock) and
+  resets to the "Place Order" state; it's called when navigating back to edit
+  (`prevStep`/`goToStep` backward) **and** when a PayPal payment is cancelled/errored/closed
+  (`onCancel`/`onError`/`closePaymentModal`) so abandoned PayPal orders don't linger as
+  `pending` in the admin dashboard. Stripe form-close is left to the webhook/verify flow
+  (don't cancel — the charge may be completing). Cancellation feedback uses a toast because
+  `paymentError` only renders inside the payment panels.
 - `signin/` — multi-step: login, register → OTP, forgot-password → OTP → reset.
-- `otp-verification/` — reusable 6-digit OTP entry (register + reset flows).
+- `otp-verification/` — reusable 6-digit OTP entry (register + reset flows). The resend
+  cooldown is **timestamp-based** (remaining seconds are computed from an end time each
+  tick, plus a `visibilitychange` listener) so it doesn't stall when the tab is
+  backgrounded and the browser throttles/pauses `setInterval`. The component is
+  flow-agnostic: it just emits `(resendOtp)` and the host decides which endpoint to call.
 - `account/` — profile, addresses, order history, store-credit balance.
 - `about/`, `contact/`, `info/` — static/marketing + contact form.
 
@@ -71,6 +81,11 @@ Singleton services hold state in `BehaviorSubject`s; components subscribe to `*$
   off whether that host element is empty (not a cached widget id) and is re-invoked after
   returning to signup (`switchMode`, `onCancelOtp`); otherwise the widget fails to render
   on a recreated host (e.g. cancelling OTP back to signup).
+- **OTP resend is routed by the host, per flow.** Registration resend → `onResendOtp()`
+  (`/auth/resend-verification-otp`); **password-reset** resend → `onResendResetOtp()`
+  (`/auth/forgot-password`, which regenerates the account's `passwordResetOtp`). Don't wire
+  reset resend to the registration endpoint: that sends a verification code bound to the
+  pending-registration table, which never matches the reset OTP `reset-password` validates.
 
 ## Related
 - `services/MEMORY.md`, `admin/MEMORY.md`, `shared/MEMORY.md`, steering `frontend.md`.

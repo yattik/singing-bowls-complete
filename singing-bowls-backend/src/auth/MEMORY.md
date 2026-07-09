@@ -41,6 +41,11 @@ password reset, and the guards/strategy other modules rely on.
 - reCAPTCHA verification is **skipped** when `RECAPTCHA_SECRET_KEY` is unset (dev).
 - `sanitizeUser` strips secret fields; `@Exclude()` on the entity hides them on serialize.
 - OTPs are 6 digits → attempt cap is the real brute-force defence, not just throttling.
+- Password rule (register + reset, in `dto/auth.dto.ts`): ≥8 chars with at least one
+  lowercase, one uppercase, and one digit — **any other characters are allowed**. The
+  regex uses lookaheads + `.{8,}`; do **not** reintroduce a restrictive trailing class like
+  `[a-zA-Z\d@$!%*?&]` — it rejects valid passwords containing other symbols (e.g. the
+  hyphens in Apple Keychain passwords such as `sikjek-Kutdew-haxdy1`).
 - `cleanupExpiredPendingRegistrations()` exists but isn't scheduled — call if needed.
 
 **Related:** `../users/MEMORY.md`, `../email/MEMORY.md`, steering `backend.md`.

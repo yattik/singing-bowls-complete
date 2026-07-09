@@ -346,6 +346,26 @@ export class SignInComponent implements OnInit {
     });
   }
 
+  // Resend during the *password reset* flow. This must re-request a password
+  // reset (which regenerates the account's passwordResetOtp) rather than the
+  // registration verification OTP — otherwise the resent code targets the
+  // pending-registration table and never matches /auth/reset-password.
+  onResendResetOtp(): void {
+    if (!this.pendingEmail) {
+      return;
+    }
+    this.authService.forgotPassword(this.pendingEmail).subscribe({
+      next: (response) => {
+        // Backend returns { message } directly
+        this.successMessage = response.message || 'Password reset code resent to your email.';
+        setTimeout(() => this.successMessage = '', 3000);
+      },
+      error: (error: any) => {
+        this.errorMessage = error.error?.message || 'Failed to resend code. Please try again.';
+      }
+    });
+  }
+
   onCancelOtp(): void {
     this.mode = 'signup';
     this.pendingEmail = '';
@@ -415,8 +435,8 @@ export class SignInComponent implements OnInit {
       return;
     }
 
-    if (this.newPassword.length < 6) {
-      this.errorMessage = 'Password must be at least 6 characters';
+    if (this.newPassword.length < 8) {
+      this.errorMessage = 'Password must be at least 8 characters';
       return;
     }
 

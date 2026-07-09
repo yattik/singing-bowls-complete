@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -9,7 +9,7 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './otp-verification.html',
   styleUrls: ['./otp-verification.css']
 })
-export class OtpVerificationComponent {
+export class OtpVerificationComponent implements OnInit, OnDestroy {
   @Input() email: string = '';
   @Input() verificationType: 'registration' | 'password-reset' = 'registration';
   @Output() otpVerified = new EventEmitter<string>();
@@ -22,15 +22,28 @@ export class OtpVerificationComponent {
   isVerifying: boolean = false;
   canResend: boolean = false;
   resendTimer: number = 60;
+  private readonly resendDurationSeconds = 60;
   private resendInterval: any;
+  // Absolute time (ms since epoch) when the resend cooldown ends. The countdown
+  // is derived from this timestamp on every tick instead of decrementing a
+  // counter, so it stays accurate even when the browser throttles or pauses
+  // timers in a backgrounded/inactive tab.
+  private resendEndTime = 0;
+  private readonly onVisibilityChange = () => this.refreshResendCountdown();
 
   ngOnInit() {
     this.startResendTimer();
+    // Recompute the countdown as soon as the tab becomes visible again, in case
+    // the interval was throttled/paused while the tab was in the background.
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.onVisibilityChange);
+    }
   }
 
   ngOnDestroy() {
-    if (this.resendInterval) {
-      clearInterval(this.resendInterval);
+    this.clearResendInterval();
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.onVisibilityChange);
     }
   }
 
@@ -57,22 +70,37 @@ export class OtpVerificationComponent {
 
   onResendClick() {
     if (!this.canResend) return;
-    
+
     this.resendOtp.emit();
-    this.canResend = false;
-    this.resendTimer = 60;
     this.startResendTimer();
     this.clearOtp();
   }
 
   private startResendTimer() {
-    this.resendInterval = setInterval(() => {
-      this.resendTimer--;
-      if (this.resendTimer <= 0) {
-        this.canResend = true;
-        clearInterval(this.resendInterval);
-      }
-    }, 1000);
+    this.clearResendInterval();
+    this.canResend = false;
+    this.resendEndTime = Date.now() + this.resendDurationSeconds * 1000;
+    this.refreshResendCountdown();
+    this.resendInterval = setInterval(() => this.refreshResendCountdown(), 1000);
+  }
+
+  // Recomputes the remaining seconds from the stored end timestamp. Safe to call
+  // on every interval tick or whenever the tab regains focus; it always reflects
+  // real elapsed wall-clock time rather than the number of ticks that fired.
+  private refreshResendCountdown() {
+    const remainingSeconds = Math.ceil((this.resendEndTime - Date.now()) / 1000);
+    this.resendTimer = Math.max(0, remainingSeconds);
+    if (this.resendTimer <= 0) {
+      this.canResend = true;
+      this.clearResendInterval();
+    }
+  }
+
+  private clearResendInterval() {
+    if (this.resendInterval) {
+      clearInterval(this.resendInterval);
+      this.resendInterval = null;
+    }
   }
 
   clearOtp() {

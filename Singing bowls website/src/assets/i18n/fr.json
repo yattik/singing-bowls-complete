@@ -101,7 +101,15 @@
     "SUBTITLE": "Soyez informé des nouveautés et offres.",
     "PLACEHOLDER": "Votre email",
     "CTA": "S'inscrire",
-    "SUCCESS": "Merci pour votre inscription !"
+    "SUCCESS": "Merci pour votre inscription !",
+    "CONSENT": "J'accepte de recevoir la newsletter AumVibrations (actualités, articles de blog et offres) par email. Je peux me désinscrire à tout moment via le lien présent dans chaque email.",
+    "CONSENT_REQUIRED": "Veuillez cocher la case de consentement pour vous inscrire.",
+    "INVALID_EMAIL": "Veuillez entrer une adresse email valide.",
+    "ERROR": "Une erreur s'est produite. Veuillez réessayer.",
+    "PRIVACY_LINK": "Politique de confidentialité",
+    "CONSENT_TITLE": "Confirmez votre inscription",
+    "CONFIRM": "S'inscrire",
+    "CANCEL": "Annuler"
   },
   "CONTACT": {
     "SEND": "Envoyer",

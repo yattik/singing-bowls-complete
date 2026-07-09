@@ -65,7 +65,11 @@ access (`JWT_SECRET`/`JWT_EXPIRATION`) + refresh (`JWT_REFRESH_SECRET`).
    and the order goes `payment_failed`/`refunded`. On success → order `paid`, **record**
    discount-code usage (only now), send confirmation email.
 4. Cancel/fail/refund paths **release** the discount usage and **return** reserved store
-   credit. Every step is idempotent so duplicated webhooks/retries are safe.
+   credit. Every step is idempotent so duplicated webhooks/retries are safe. A scheduled
+   sweep (`OrdersCleanupService`, every 15 min) auto-cancels orders left `pending` past
+   `PENDING_ORDER_EXPIRY_MINUTES` (default 120, `0` disables) — the safety net for
+   abandoned checkouts the client never reports (e.g. tab closed after cancelling PayPal);
+   it skips any order whose payment already succeeded and only flips rows still `pending`.
 5. `POST /orders/:id/complete-free` settles a €0 (fully store-credit-covered) order with
    no payment provider.
 
@@ -92,3 +96,10 @@ access is ownership-checked to prevent IDOR (`assertOrderAccess`,
 - Steering: `.kiro/steering/backend.md`, `tech.md`, `product.md`.
 - Frontend counterpart: `Singing bowls website/MEMORY.md`.
 - Supporting dirs: `migrations/`, `sql/`, `scripts/`, `data/`, `docs/` (some docs stale).
+
+## Hosting / uptime
+
+- **Render free tier** spins down the service after ~15 min of inactivity. An external
+  cron job pings the backend every **10 minutes** to keep it awake, ensuring scheduled
+  tasks (e.g. the stale-pending-order sweep) run reliably and customer requests aren't
+  delayed by cold starts.

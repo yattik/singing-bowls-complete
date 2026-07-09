@@ -1,11 +1,12 @@
 import {
   Injectable,
+  Logger,
   NotFoundException,
   BadRequestException,
   ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { LessThan, Repository } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import { Order } from './entities/order.entity';
 import { OrderItem } from './entities/order-item.entity';
@@ -18,6 +19,7 @@ import { resolveMediaUrl } from '../common/media-url.util';
 
 @Injectable()
 export class OrdersService {
+  private readonly logger = new Logger(OrdersService.name);
   private readonly mediaBaseUrl: string | undefined;
 
   constructor(
@@ -388,6 +390,19 @@ export class OrdersService {
     order.status = 'cancelled';
     await this.ordersRepository.save(order);
 
+    await this.releaseOrderReservations(order);
+
+    return this.findOne(id);
+  }
+
+  /**
+   * Return everything a cancelled/failed order was holding: recorded
+   * discount-code usage, reserved store credit, and deducted stock. Every step
+   * is idempotent (no-ops if nothing was reserved / already released), so this
+   * is safe to call from the user cancel, the payment-failure path, and the
+   * stale-order sweep alike.
+   */
+  private async releaseOrderReservations(order: Order): Promise<void> {
     // Release any recorded discount-code usage so the customer can retry.
     // Idempotent: if the code was never recorded (order never paid), no-op.
     if (order.discountCode) {
@@ -414,10 +429,92 @@ export class OrdersService {
       }
     }
 
-    // Restore stock using the idempotent method
-    await this.restoreStockForOrder(id);
+    // Restore stock using the idempotent method.
+    await this.restoreStockForOrder(order.id);
+  }
 
-    return this.findOne(id);
+  /**
+   * Safety net for abandoned checkouts. An order is created as `pending` before
+   * payment, so a customer who closes the tab mid-payment (e.g. after cancelling
+   * PayPal) leaves it stuck at `pending` — cluttering the admin dashboard and
+   * holding reserved store credit / stock. This sweeps orders that have been
+   * `pending` longer than `olderThanMinutes` and cancels them, releasing their
+   * reservations via the same idempotent path as a normal cancel.
+   *
+   * Safety:
+   * - Skips any order whose payment actually succeeded (defends against a
+   *   delayed Stripe webhook that hasn't flipped the order to `paid` yet).
+   * - Uses an atomic guarded UPDATE (`WHERE status = 'pending'`) so it can never
+   *   race a concurrent payment success to `paid`.
+   * - `olderThanMinutes <= 0` disables the sweep entirely.
+   *
+   * @returns the number of orders cancelled.
+   */
+  async expireStalePendingOrders(olderThanMinutes: number): Promise<number> {
+    if (!Number.isFinite(olderThanMinutes) || olderThanMinutes <= 0) {
+      return 0;
+    }
+
+    const cutoff = new Date(Date.now() - olderThanMinutes * 60 * 1000);
+
+    const staleOrders = await this.ordersRepository.find({
+      where: { status: 'pending', createdAt: LessThan(cutoff) },
+      relations: ['payment'],
+    });
+
+    let cancelledCount = 0;
+
+    for (const order of staleOrders) {
+      // Never cancel an order whose payment went through. The order status
+      // should already reflect this, but a payment row in a settled state is
+      // the authoritative guard against a webhook/verify race.
+      if (
+        order.payment &&
+        ['succeeded', 'refunded', 'partially_refunded'].includes(
+          order.payment.status,
+        )
+      ) {
+        continue;
+      }
+
+      // Atomic transition: only flip if still `pending`. If a concurrent payment
+      // moved it to `paid`, `affected` is 0 and we leave it (and its stock)
+      // untouched.
+      const result = await this.ordersRepository
+        .createQueryBuilder()
+        .update(Order)
+        .set({
+          status: 'cancelled',
+          adminNotes:
+            'Auto-cancelled: payment was not completed within the allowed window.',
+        })
+        .where('id = :id', { id: order.id })
+        .andWhere('status = :pending', { pending: 'pending' })
+        .execute();
+
+      if (!result.affected) {
+        continue;
+      }
+
+      order.status = 'cancelled';
+      try {
+        await this.releaseOrderReservations(order);
+      } catch (error) {
+        this.logger.error(
+          `Failed to release reservations for auto-cancelled order ${order.id}: ` +
+            (error instanceof Error ? error.message : error),
+        );
+      }
+      cancelledCount++;
+    }
+
+    if (cancelledCount > 0) {
+      this.logger.log(
+        `Auto-cancelled ${cancelledCount} stale pending order(s) older than ${olderThanMinutes} min.`,
+      );
+    }
+
+    return cancelledCount;
   }
 
   async deductStockForOrder(orderId: string): Promise<boolean> {

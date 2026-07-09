@@ -767,25 +767,50 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         }
         this.isProcessing = false;
       },
-      onCancel: () => { this.paymentError = 'Payment was cancelled.'; },
-      onError: () => { this.paymentError = 'An error occurred with PayPal. Please try again.'; },
+      onCancel: () => {
+        // The customer backed out of PayPal before approving — no capture
+        // happened. Cancel the dangling pending order (which releases any
+        // reserved store credit and restores stock) instead of leaving it as
+        // "pending" in the admin dashboard. The next "Place Order" click
+        // creates a fresh order.
+        this.discardPendingOrder();
+        this.toastService.info('Payment cancelled — your order was not placed. You can try again when you are ready.');
+      },
+      onError: () => {
+        // PayPal errored before any capture could complete. Treat it like a
+        // cancel: drop the dangling pending order so it doesn't linger, and let
+        // the customer retry with a fresh order.
+        this.discardPendingOrder();
+        this.toastService.error('An error occurred with PayPal. Please try again.');
+      },
       style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal' }
     }).render(this.paypalButtonContainer.nativeElement);
   }
 
   closePaymentModal(): void {
+    // Closing the PayPal panel abandons that payment attempt, so cancel the
+    // dangling pending order — otherwise it lingers as "pending" in the admin
+    // dashboard. Stripe is deliberately left alone here: its charge may still be
+    // completing via the webhook/verify flow, and cancelling a just-paid order
+    // would wrongly restore stock / release credit.
+    if (this.showPayPalButtons) {
+      this.discardPendingOrder();
+      return;
+    }
     this.showPaymentForm = false;
-    this.showPayPalButtons = false;
     this.paymentError = null;
     this.clientSecret = null;
   }
 
   /**
-   * Abandon the pending order created earlier in this checkout session. Called
-   * when the user navigates back to change the cart/address, so we never charge
-   * a stale order snapshot and don't leave the pending order dangling. The
-   * cancel is best-effort (the backend releases any reserved store credit /
-   * discount slot); errors (e.g. a guest order) are ignored.
+   * Abandon the pending order created earlier in this checkout session and reset
+   * the payment UI back to the "Place Order" state. Called when the user
+   * navigates back to change the cart/address, or when they cancel / close / hit
+   * an error on the PayPal payment step — so we never charge a stale order
+   * snapshot and never leave the order dangling as "pending" in the admin
+   * dashboard. The next "Place Order" click creates a fresh order. The cancel is
+   * best-effort (the backend releases any reserved store credit / discount slot
+   * and restores stock); errors (e.g. a guest order) are ignored.
    */
   private discardPendingOrder(): void {
     const orderId = this.pendingOrderId;
@@ -793,8 +818,10 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.orderCreated = false;
     this.showPaymentForm = false;
     this.showPayPalButtons = false;
+    this.paymentError = null;
     this.clientSecret = null;
     this.elements = null;
+    this.isProcessing = false;
     if (orderId) {
       this.http
         .patch(`${environment.apiUrl}/orders/${orderId}/cancel`, {})

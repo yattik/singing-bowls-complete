@@ -233,7 +233,15 @@
     "SUBTITLE": "Be first to hear about drops and offers.",
     "PLACEHOLDER": "Enter your email",
     "CTA": "Sign up",
-    "SUCCESS": "Thanks for joining!"
+    "SUCCESS": "Thanks for joining!",
+    "CONSENT": "I agree to receive the AumVibrations newsletter (news, blog articles and offers) by email. I can unsubscribe at any time via the link in each email.",
+    "CONSENT_REQUIRED": "Please tick the consent box to subscribe.",
+    "INVALID_EMAIL": "Please enter a valid email address.",
+    "ERROR": "Something went wrong. Please try again.",
+    "PRIVACY_LINK": "Privacy Policy",
+    "CONSENT_TITLE": "Confirm your subscription",
+    "CONFIRM": "Subscribe",
+    "CANCEL": "Cancel"
   },
   "CONTACT": {
     "SEND": "Send",

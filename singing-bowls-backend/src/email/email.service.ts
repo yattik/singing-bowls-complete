@@ -7,6 +7,7 @@ import { Order } from '../orders/entities/order.entity';
 @Injectable()
 export class EmailService {
   private emailEnabled: boolean;
+  private sentTimestamps: number[] = [];
 
   constructor(
     private mailerService: MailerService,
@@ -33,6 +34,27 @@ export class EmailService {
     return raw.split(',')[0].trim().replace(/\/+$/, '');
   }
 
+  /**
+   * Sends mail through the provider while enforcing a local hourly cap, so we
+   * never exceed the email provider's rate limit (Mailjet imposes a temporary
+   * 10 emails/hour limit on new accounts). Configurable via EMAIL_MAX_PER_HOUR.
+   * Uses an in-memory sliding window (single-instance deployment). Transactional
+   * callers already treat send failures as non-blocking.
+   */
+  private async deliver(options: any): Promise<any> {
+    const maxPerHour = +this.configService.get('EMAIL_MAX_PER_HOUR') || 10;
+    const now = Date.now();
+    const windowStart = now - 60 * 60 * 1000;
+    this.sentTimestamps = this.sentTimestamps.filter((t) => t > windowStart);
+    if (this.sentTimestamps.length >= maxPerHour) {
+      throw new Error(
+        `Email rate limit reached (${maxPerHour}/hour) — send skipped to respect provider limit`,
+      );
+    }
+    this.sentTimestamps.push(now);
+    return this.mailerService.sendMail(options);
+  }
+
   async sendVerificationEmail(user: User, otp: string): Promise<void> {
     if (!this.emailEnabled) {
       console.log('📧 [DEV MODE] Verification email would be sent to:', user.email);
@@ -49,7 +71,7 @@ export class EmailService {
       console.log('   To:', user.email);
       console.log('   OTP:', otp);
       
-      const result = await this.mailerService.sendMail({
+      const result = await this.deliver({
         to: user.email,
         subject: 'Verify your AUMSHOP email address',
         template: './verification',
@@ -81,7 +103,7 @@ export class EmailService {
       if (!this.mailerService) {
         throw new Error('Mailer service not initialized');
       }
-      await this.mailerService.sendMail({
+      await this.deliver({
         to: user.email,
         subject: 'Reset your AUMSHOP password',
         template: './password-reset',
@@ -109,7 +131,7 @@ export class EmailService {
       if (!this.mailerService) {
         throw new Error('Mailer service not initialized');
       }
-      await this.mailerService.sendMail({
+      await this.deliver({
         to: order.shippingEmail,
         subject: `Order Confirmation - ${order.orderNumber}`,
         template: './order-confirmation',
@@ -138,7 +160,7 @@ export class EmailService {
       if (!this.mailerService) {
         throw new Error('Mailer service not initialized');
       }
-      await this.mailerService.sendMail({
+      await this.deliver({
         to: order.shippingEmail,
         subject: `Your order has been shipped - ${order.orderNumber}`,
         template: './shipping-notification',
@@ -172,7 +194,7 @@ export class EmailService {
       if (!this.mailerService) {
         throw new Error('Mailer service not initialized');
       }
-      await this.mailerService.sendMail({
+      await this.deliver({
         to: adminEmail,
         replyTo: email,
         subject: `[Contact Form] Message from ${name}`,

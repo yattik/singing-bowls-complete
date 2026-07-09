@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { ScheduleModule } from '@nestjs/schedule';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard } from '@nestjs/throttler';
 
@@ -18,6 +19,7 @@ import { FeaturedProductsModule } from './featured-products/featured-products.mo
 import { ContactModule } from './contact/contact.module';
 import { DiscountCodesModule } from './discount-codes/discount-codes.module';
 import { StoreCreditModule } from './store-credit/store-credit.module';
+import { NewsletterModule } from './newsletter/newsletter.module';
 import { HealthModule } from './health/health.module';
 
 @Module({
@@ -27,6 +29,9 @@ import { HealthModule } from './health/health.module';
       isGlobal: true,
       envFilePath: '.env',
     }),
+
+    // Scheduled tasks (e.g. auto-cancelling stale pending orders)
+    ScheduleModule.forRoot(),
 
     // Database
     TypeOrmModule.forRootAsync({
@@ -87,6 +92,7 @@ import { HealthModule } from './health/health.module';
     ContactModule,
     DiscountCodesModule,
     StoreCreditModule,
+    NewsletterModule,
     HealthModule,
   ],
   providers: [

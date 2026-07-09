@@ -21,7 +21,11 @@ export class Home implements OnInit, OnDestroy {
   currentIndex = 0;
   intervalId: any;
   email = '';
+  consent = false;
   success = false;
+  error = '';
+  submitting = false;
+  showConsentModal = false;
 
   // Featured products from the dedicated featured_products table
   featuredProducts: FeaturedCardView[] = [];
@@ -169,13 +173,57 @@ export class Home implements OnInit, OnDestroy {
     this.currentIndex = (this.currentIndex - 1 + this.slides.length) % this.slides.length;
   }
 
-  subscribe() {
-    if (!this.email) return;
-    const list = JSON.parse(localStorage.getItem('newsletter') || '[]');
-    list.push({ email: this.email, at: new Date().toISOString() });
-    localStorage.setItem('newsletter', JSON.stringify(list));
-    this.success = true;
-    this.email = '';
+  /** Sign up click: validate email format, then open the consent popup. */
+  openConsent() {
+    this.error = '';
+    this.success = false;
+    if (!this.email || !this.email.trim()) return;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(this.email.trim())) {
+      this.error = this.translate.instant('NEWSLETTER.INVALID_EMAIL');
+      return;
+    }
+    this.consent = false;
+    this.showConsentModal = true;
+  }
+
+  closeConsent() {
+    this.showConsentModal = false;
+    this.error = '';
+  }
+
+  onModalBackdrop(event: MouseEvent) {
+    if (event.target === event.currentTarget) {
+      this.closeConsent();
+    }
+  }
+
+  /** Confirm button inside the popup: requires consent, then subscribes. */
+  confirmSubscribe() {
+    if (!this.consent) {
+      this.error = this.translate.instant('NEWSLETTER.CONSENT_REQUIRED');
+      return;
+    }
+    this.submitting = true;
+    this.http
+      .post(`${environment.apiUrl}/newsletter/subscribe`, {
+        email: this.email.trim(),
+        consent: this.consent,
+        language: this.translate.currentLang || 'en',
+      })
+      .subscribe({
+        next: () => {
+          this.success = true;
+          this.submitting = false;
+          this.showConsentModal = false;
+          this.email = '';
+          this.consent = false;
+        },
+        error: () => {
+          this.error = this.translate.instant('NEWSLETTER.ERROR');
+          this.submitting = false;
+        },
+      });
   }
 
   trackByProduct(_index: number, product: FeaturedCardView) {

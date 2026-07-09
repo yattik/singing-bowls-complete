@@ -93,10 +93,29 @@
   <div class="newsletter-inner">
     <h3>{{ 'NEWSLETTER.TITLE' | translate }}</h3>
     <p>{{ 'NEWSLETTER.SUBTITLE' | translate }}</p>
-    <form (ngSubmit)="subscribe()" #form="ngForm" class="signup-form">
-      <input name="email" [(ngModel)]="email" required type="email" [placeholder]="('NEWSLETTER.PLACEHOLDER' | translate)" />
+    <form (ngSubmit)="openConsent()" #form="ngForm" class="signup-form" novalidate>
+      <input name="email" [(ngModel)]="email" type="text" [placeholder]="('NEWSLETTER.PLACEHOLDER' | translate)" />
       <button type="submit">{{ 'NEWSLETTER.CTA' | translate }}</button>
     </form>
+    <p class="nl-error" *ngIf="error && !showConsentModal">{{ error }}</p>
     <p class="success" *ngIf="success">{{ 'NEWSLETTER.SUCCESS' | translate }}</p>
+  </div>
+
+  <!-- Consent popup: shown after clicking Sign up -->
+  <div class="nl-modal-overlay" *ngIf="showConsentModal" (click)="onModalBackdrop($event)">
+    <div class="nl-modal">
+      <h3 class="nl-modal-title">{{ 'NEWSLETTER.CONSENT_TITLE' | translate }}</h3>
+      <label class="nl-consent">
+        <input type="checkbox" name="consentModal" [(ngModel)]="consent" />
+        <span>{{ 'NEWSLETTER.CONSENT' | translate }}
+          <a href="/info/privacy" target="_blank" rel="noopener">{{ 'NEWSLETTER.PRIVACY_LINK' | translate }}</a>
+        </span>
+      </label>
+      <p class="error" *ngIf="error">{{ error }}</p>
+      <div class="nl-modal-actions">
+        <button type="button" class="nl-btn-cancel" (click)="closeConsent()">{{ 'NEWSLETTER.CANCEL' | translate }}</button>
+        <button type="button" class="nl-btn-confirm" [disabled]="submitting" (click)="confirmSubscribe()">{{ 'NEWSLETTER.CONFIRM' | translate }}</button>
+      </div>
+    </div>
   </div>
 </section>

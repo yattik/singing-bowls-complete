@@ -20,6 +20,14 @@ application context and writes directly through TypeORM/`DataSource`).
 - `seed-admin-user.ts` — `npm run seed:admin`. Upserts a **test** admin
   (`admin.test@aumshop.local`, password `AdminTest@12345`) — local/dev only, not for prod.
 - `seed-test-user.ts` — `npm run seed:test-user`. Upserts a test customer.
+- `reset-orders.ts` — `npm run reset:orders`. **Destructive, order-only reset** for
+  wiping test orders so the store starts from zero. Deletes all `orders` (cascades to
+  `order_items` + `payments`) and clears `discount_code_usages`. **DRY RUN by default** —
+  prints row counts and deletes nothing unless confirmed with `CONFIRM=RESET` (env) or
+  `--confirm`; all deletes run in one transaction. Leaves `store_credit_transactions` and
+  `users.storeCreditBalance` untouched (only reports the order-linked ledger count).
+  Wrapper `scripts/run-reset-orders-prod.js` (`npm run reset:orders:prod`) runs it against
+  PRODUCTION using `.env.prod-backfill` + `NODE_ENV=production` (no schema sync).
 - Repo-root JS wrappers (`run-seed.js`, `run-seed-featured.js`, `run-seed-test-user.js`)
   exist for convenience.
 

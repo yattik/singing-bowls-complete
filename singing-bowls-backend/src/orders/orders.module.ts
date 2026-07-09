@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { OrdersService } from './orders.service';
+import { OrdersCleanupService } from './orders-cleanup.service';
 import { OrdersController } from './orders.controller';
 import { Order } from './entities/order.entity';
 import { OrderItem } from './entities/order-item.entity';
@@ -17,7 +18,7 @@ import { StoreCreditModule } from '../store-credit/store-credit.module';
     StoreCreditModule,
   ],
   controllers: [OrdersController],
-  providers: [OrdersService],
+  providers: [OrdersService, OrdersCleanupService],
   exports: [OrdersService],
 })
 export class OrdersModule {}

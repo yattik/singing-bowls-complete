@@ -132,10 +132,25 @@
 /* Newsletter */
 .newsletter { margin: 2rem 0; border-radius: 12px; background: linear-gradient(135deg, var(--earth), var(--sage)); color: var(--mist); }
 .newsletter-inner { padding: 1.5rem; text-align: center; }
-.signup-form { display: inline-flex; gap: .5rem; margin-top: .5rem; }
+.signup-form { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .5rem; }
 .signup-form input { padding: .6rem .75rem; border-radius: 8px; border: none; min-width: 240px; }
 .signup-form button { padding: .6rem .9rem; border-radius: 8px; border: none; background: var(--sand); color: var(--deep); font-weight: 700; cursor: pointer; }
+.signup-form button:disabled { opacity: .6; cursor: default; }
+.nl-error { margin: .5rem 0 0; color: #ffd7d7; font-size: .9rem; }
 .success { margin: .5rem 0 0; }
+
+/* Newsletter consent popup */
+.nl-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 1rem; }
+.nl-modal { background: #fff; color: var(--deep); border-radius: 12px; max-width: 460px; width: 100%; padding: 1.5rem; text-align: left; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.nl-modal-title { margin: 0 0 1rem; font-size: 1.15rem; color: #2c3e50; }
+.nl-consent { display: flex; align-items: flex-start; gap: .6rem; font-size: .9rem; line-height: 1.45; color: #333; }
+.nl-consent input[type="checkbox"] { margin-top: .25rem; width: auto; min-width: auto; flex: none; }
+.nl-consent a { color: var(--earth); text-decoration: underline; }
+.nl-modal .error { color: #c0392b; margin: .75rem 0 0; font-size: .85rem; }
+.nl-modal-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
+.nl-btn-cancel { padding: .55rem 1.1rem; border: none; border-radius: 8px; background: #ecf0f1; color: #555; font-weight: 600; cursor: pointer; }
+.nl-btn-confirm { padding: .55rem 1.1rem; border: none; border-radius: 8px; background: var(--earth); color: #fff; font-weight: 700; cursor: pointer; }
+.nl-btn-confirm:disabled { opacity: .6; cursor: default; }
 
 @media (max-width: 900px) { .collection-grid .grid, .usp-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 @media (max-width: 560px) { .collection-grid .grid, .usp-grid { grid-template-columns: 1fr; } .signup-form { display: grid; } }

@@ -511,10 +511,4 @@ export class SignInComponent implements OnInit {
     }
   }
 
-  fillTestCredentials(): void {
-    this.signInCredentials = {
-      email: 'test@test.com',
-      password: 'test'
-    };
-  }
 }

@@ -274,8 +274,6 @@
     "WELCOME": "Willkommen",
     "MEMBER_SINCE": "Mitglied seit",
     "CONFIRM_LOGOUT": "Möchten Sie sich wirklich abmelden?",
-    "FILL_TEST_CREDENTIALS": "Testdaten ausfüllen",
-    "TEST_NOTE": "Schnelltest: test@test.com / test",
     "BACK_TO_SIGN_IN": "Zurück zur Anmeldung"
   },
   "ACCOUNT": {

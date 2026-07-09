@@ -308,8 +308,6 @@
     "WELCOME": "Bienvenue",
     "MEMBER_SINCE": "Membre depuis",
     "CONFIRM_LOGOUT": "àŠtes-vous sûr de vouloir vous déconnecter ?",
-    "FILL_TEST_CREDENTIALS": "Remplir les identifiants de test",
-    "TEST_NOTE": "Test rapide : test@test.com / test",
     "BACK_TO_SIGN_IN": "Retour à la connexion"
   },
   "ACCOUNT": {

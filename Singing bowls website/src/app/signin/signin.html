@@ -13,14 +13,6 @@
       </p>
     </div>
 
-    <!-- Test Credentials Helper -->
-    <div class="test-helper" *ngIf="mode === 'signin'">
-      <button type="button" class="btn-test" (click)="fillTestCredentials()">
-        🧪 {{ 'AUTH.FILL_TEST_CREDENTIALS' | translate }}
-      </button>
-      <p class="test-note">{{ 'AUTH.TEST_NOTE' | translate }}</p>
-    </div>
-
     <!-- Error Message -->
     <div class="alert alert-error" *ngIf="errorMessage && mode !== 'otp-verification' && mode !== 'reset-password'">
       <i class="fas fa-exclamation-circle"></i>

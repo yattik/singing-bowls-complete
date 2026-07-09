@@ -32,39 +32,6 @@
   font-size: 1rem;
 }
 
-/* Test Helper */
-.test-helper {
-  background: #fff9e6;
-  border: 2px dashed #d9b26f;
-  border-radius: 8px;
-  padding: 1rem;
-  margin-bottom: 1.5rem;
-  text-align: center;
-}
-
-.btn-test {
-  background: #d9b26f;
-  color: #3b2a20;
-  border: none;
-  padding: 0.5rem 1.5rem;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: background 0.3s;
-  margin-bottom: 0.5rem;
-  font-weight: 600;
-}
-
-.btn-test:hover {
-  background: #c9a25f;
-}
-
-.test-note {
-  font-size: 0.85rem;
-  color: #8e5127;
-  margin: 0;
-}
-
 /* Alerts */
 .alert {
   padding: 1rem;

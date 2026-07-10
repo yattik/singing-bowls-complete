@@ -23,11 +23,35 @@ and `ProductMedia` entities (admin module writes them; this module reads).
   `altText`, `displayOrder`, `isPrimary`.
 
 **Contracts / data:** `transformProduct()` returns a flat object: `title`/`description`
-from the matching translation (fallback to first), `images`/`audio`/`videos` arrays
-sorted by `displayOrder`, `primaryImage`, computed `discount` %, `inStock`, weight in kg.
+from the requested language's translation (**fallback order: requested language → `en`
+→ first available**), `images`/`audio`/`videos` arrays sorted by `displayOrder`,
+`primaryImage`, computed `discount` %, `inStock`, weight in kg.
 Queries always filter `isActive = true AND deletedAt IS NULL`.
 
 **Conventions & gotchas:**
+- **Language join — never drop products (invariant):** list queries (`findAll`,
+  `findFeatured`, `search`, `findByIds`) must **not** filter the translations join by
+  `WHERE translation.language = :lang`. Doing so on a `leftJoinAndSelect` silently turns
+  it into an INNER JOIN, so any product lacking that language's translation row vanishes
+  from the listing (this caused English/`en` visitors to see fewer products than
+  French/`fr` visitors, who mapped 1:1 via the frontend's `Accept-Language`). Instead:
+  resolve the page/ids first (a language-specific translation is **LEFT JOINed in the ON
+  clause** — `leftJoin(rel, alias, 'alias.language = :lang')` — only so `findAll` can sort
+  by localized title), then hydrate the full graph with **all** translations via
+  `loadProductsWithRelations()` and let `transformProduct` pick the language (with
+  fallback). `findAll`/`search` use this two-step (resolve ids → hydrate) to keep counts
+  correct and dodge TypeORM collection-join pagination pitfalls. Products still missing an
+  `en` translation now show with their fallback (e.g. `fr`) title — a *data* gap to fix in
+  admin, not a reason to hide them.
+- **Search spans all languages:** the `search` filter (both `findAll`'s `search` param —
+  what the storefront search box actually calls — and the `GET /search` endpoint) matches
+  the SKU or the title/description in **any** language via a correlated
+  `EXISTS (SELECT 1 FROM product_translations pt WHERE pt.productId = product.id AND …)`.
+  EXISTS is used (instead of joining the to-many translations) so each product yields a
+  single row and pagination/totals stay correct. So a French-only product still surfaces
+  for an English search and vice-versa.
+- `findFeatured` uses `.take(limit)` (not `.limit()`) so the cap applies per product, not
+  per joined row.
 - **Media URL resolution:** `resolveMediaUrl()` returns absolute URLs as-is; rewrites the
   seeded prefix `assets/Bowls data/` to `MEDIA_BASE_URL` (S3) when configured; otherwise
   returns the relative path (served by the Angular dev server). Admin-uploaded files are

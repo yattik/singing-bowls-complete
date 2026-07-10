@@ -14,6 +14,8 @@
       <button type="button" (click)="prevMedia($event)" aria-label="Previous media">‹</button>
       <button type="button" (click)="nextMedia($event)" aria-label="Next media">›</button>
     </div>
+
+    <span class="fp-card__badge" *ngIf="discountPercent > 0">-{{ discountPercent }}% OFF</span>
   </a>
 
   <!-- Media dots -->
@@ -55,7 +57,10 @@
 
     <!-- Price + Cart -->
     <div class="fp-card__bottom">
-      <span class="fp-card__price">€{{ product.price }}</span>
+      <div class="fp-card__price-group">
+        <span class="fp-card__price">€{{ product.price }}</span>
+        <span class="fp-card__original" *ngIf="discountPercent > 0">€{{ product.originalPrice }}</span>
+      </div>
 
       <ng-container *ngIf="product.stockQuantity > 0; else outOfStock">
         <div class="qty-controls" *ngIf="product.quantity > 0; else addBtn">

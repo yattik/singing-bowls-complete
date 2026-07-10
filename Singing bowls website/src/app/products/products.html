@@ -218,7 +218,15 @@
           </app-product-card>
         </div>
 
-        <p class="empty" *ngIf="visible.length === 0 && !loading">{{ 'PRODUCTS.NO_RESULTS' | translate }}</p>
+        <div class="empty-state" *ngIf="visible.length === 0 && !loading">
+          <p class="empty">{{ 'PRODUCTS.NO_RESULTS' | translate }}</p>
+          <p class="empty-request">
+            {{ 'PRODUCTS.NO_RESULTS_REQUEST' | translate }}
+            <a [routerLink]="['/contact']" [queryParams]="{ reason: 'product-request' }">
+              {{ 'PRODUCTS.NO_RESULTS_REQUEST_LINK' | translate }}
+            </a>
+          </p>
+        </div>
 
         <!-- Load More / Pagination -->
         <div class="pagination-controls" *ngIf="hasMore">

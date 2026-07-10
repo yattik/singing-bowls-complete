@@ -5,7 +5,10 @@ No business logic / API calls — they take inputs and emit outputs.
 
 **Components:**
 - `product-card/` — catalogue product tile (image/title/price/CTA); used on listing pages.
-- `featured-product-card/` — homepage featured-product tile variant.
+  Shows a discount badge + struck-through `originalPrice` when `discountPercent > 0`.
+- `featured-product-card/` — homepage featured-product tile variant. Mirrors
+  `product-card`'s discount display (badge + struck-through `originalPrice`), so the
+  data passed to it **must include `originalPrice`** (see `home.ts` `transformFeatured`).
 - `toast/` (`toast.ts`) — renders the global notification stack by subscribing to
   `ToastService.toasts$`. Mounted once in the root `App` shell, not per-feature.
 - `confirmation-dialog/` — generic confirm/cancel modal (e.g. delete confirmations).

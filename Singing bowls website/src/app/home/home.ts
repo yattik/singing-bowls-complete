@@ -154,6 +154,7 @@ export class Home implements OnInit, OnDestroy {
       chakra: bp.chakra || 'heart',
       weight: bp.weight ? bp.weight * 1000 : 0,
       price: bp.price,
+      originalPrice: bp.originalPrice ?? undefined,
       bg: bp.primaryImage ? `url('${bp.primaryImage}')` : 'linear-gradient(135deg,#e6d3b1,#cbae82)',
       stockQuantity: bp.stockQuantity,
       featured: bp.featured,

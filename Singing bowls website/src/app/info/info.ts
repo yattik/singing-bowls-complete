@@ -42,7 +42,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         <p>Shipping fees include packaging, handling and postal charges. They may include a fixed portion and a variable portion based on weight or total price. We recommend grouping purchases into a single order as we cannot combine two separate orders.</p>
         <p>Special care is taken with fragile items – parcels are oversized and well-protected.</p>
         <h3>Return procedure</h3>
-        <p>To return one or more products, please contact us first: <strong>07 55 62 68 64</strong> or <strong>aumvibrations7@gmail.com</strong>.</p>
+        <p>To return one or more products, please contact us first: <strong>07 55 62 68 64</strong> or <strong>info@aumvibrations.com</strong>.</p>
         <p>If your product is damaged or defective, send us a photo of the defect by email and we will propose a solution (exchange, store credit, refund).</p>
         <p>If you simply regret your purchase, return shipping is at your expense and you must notify us within 14 days of receiving the product (legal withdrawal period). Return address:</p>
         <p><strong>AumVibrations – Catharina PAWELA MITTAL<br>800 avenue de la libération<br>62780 Cucq</strong></p>
@@ -60,7 +60,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         <p>You have 14 days from receipt of your order to return any item for a full refund. Items must be returned in their original condition.</p>
         <h3>How to Return</h3>
         <ol>
-          <li>Contact us at aumvibrations7@gmail.com</li>
+          <li>Contact us at info@aumvibrations.com</li>
           <li>We'll provide you with a return authorization</li>
           <li>Ship the item back in its original packaging</li>
           <li>Refund will be processed within 5-7 business days</li>
@@ -98,7 +98,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         <p><em>Last updated: June 2026</em></p>
 
         <h3>1. Who we are (Data Controller)</h3>
-        <p>This website www.aumvibrations.com is operated by Mrs Catharina PAWELA MITTAL (AumVibrations), micro-entrepreneur, 800 Avenue de la Libération, 62780 Cucq, France (SIRET: 949674329). For any privacy request, contact us at <strong>aumvibrations7@gmail.com</strong>.</p>
+        <p>This website www.aumvibrations.com is operated by Mrs Catharina PAWELA MITTAL (AumVibrations), micro-entrepreneur, 800 Avenue de la Libération, 62780 Cucq, France (SIRET: 949674329). For any privacy request, contact us at <strong>info@aumvibrations.com</strong>.</p>
 
         <h3>2. Data we collect</h3>
         <ul>
@@ -127,7 +127,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         <p>We keep your data only as long as necessary for the purposes above: account and order data for the duration of the business relationship and the applicable legal retention periods (e.g. accounting records), and newsletter data until you unsubscribe.</p>
 
         <h3>7. Your rights</h3>
-        <p>Under the GDPR you have the right to access, rectify, erase, restrict or object to the processing of your personal data, the right to data portability, and the right to withdraw consent at any time. To exercise these rights, contact <strong>aumvibrations7@gmail.com</strong>. You also have the right to lodge a complaint with the French supervisory authority (CNIL).</p>
+        <p>Under the GDPR you have the right to access, rectify, erase, restrict or object to the processing of your personal data, the right to data portability, and the right to withdraw consent at any time. To exercise these rights, contact <strong>info@aumvibrations.com</strong>. You also have the right to lodge a complaint with the French supervisory authority (CNIL).</p>
 
         <h3>8. Cookies</h3>
         <p>We use essential cookies required for the website and cart to function, and, subject to your choices, analytics cookies to understand how visitors use our site. You can manage or disable cookies at any time through your browser settings.</p>
@@ -147,7 +147,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
           <li><strong>Right of deletion & limitation:</strong> Request deletion or restriction of processing.</li>
           <li><strong>Right of opposition:</strong> Object to data processing as per regulations.</li>
         </ul>
-        <p>Contact: <strong>aumvibrations7@gmail.com</strong></p>
+        <p>Contact: <strong>info@aumvibrations.com</strong></p>
         <h3>Cookie Management</h3>
         <p>The site uses cookies to facilitate navigation, remember login credentials and save your shopping cart. You can disable cookies at any time via your browser settings.</p>
       `
@@ -222,7 +222,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         </ul>
         <h3>Upcoming sessions & Registration</h3>
         <p>Our training takes place in small groups to ensure high-quality guidance and immersive practice. Places are limited – contact us now for upcoming dates and detailed programme information.</p>
-        <p><strong>Phone:</strong> 07 55 62 68 64<br><strong>Email:</strong> aumvibrations7@gmail.com<br>Or via our <a href="/contact">contact form</a>.</p>
+        <p><strong>Phone:</strong> 07 55 62 68 64<br><strong>Email:</strong> info@aumvibrations.com<br>Or via our <a href="/contact">contact form</a>.</p>
         <h3>Professional funding (Qualiopi & OPCO)</h3>
         <p>If you are an employee, freelancer or healthcare professional and wish to have your training funded by your employer or OPCO (via our Qualiopi certification process), please contact us. We will be happy to assist with administrative procedures.</p>
       `
@@ -261,7 +261,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         <p>Finding the instrument that vibrates in unison with you takes time. When we set a date together, that moment is entirely reserved for you. You enjoy a calm atmosphere, conducive to feeling, while benefiting from our guidance and advice.</p>
         <h3>How to book?</h3>
         <p>Contact us by phone or message:</p>
-        <p><strong>Phone:</strong> 07 55 62 68 64<br><strong>Email:</strong> aumvibrations7@gmail.com</p>
+        <p><strong>Phone:</strong> 07 55 62 68 64<br><strong>Email:</strong> info@aumvibrations.com</p>
         <p>If we are in the middle of a workshop or sound session, simply leave us a message and we will get back to you promptly.</p>
         <h3>Getting here</h3>
         <p><strong>Studio address:</strong> 800 Avenue de la Libération, 62780 Cucq.</p>
@@ -298,7 +298,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         <p>Nous vous fournirons dès que possible un lien pour suivre en ligne la livraison de votre colis.</p>
         <p>Les frais d'expédition comprennent l'emballage, la manutention et les frais postaux. Nous vous conseillons de regrouper vos achats en une unique commande. Un soin particulier est apporté aux colis contenant des produits fragiles.</p>
         <h3>Procédure de retour</h3>
-        <p>Si vous souhaitez effectuer un retour, merci de nous contacter au préalable : <strong>07 55 62 68 64</strong> ou <strong>aumvibrations7@gmail.com</strong>.</p>
+        <p>Si vous souhaitez effectuer un retour, merci de nous contacter au préalable : <strong>07 55 62 68 64</strong> ou <strong>info@aumvibrations.com</strong>.</p>
         <p>Si votre produit est abîmé ou défectueux, envoyez-nous une photo par email et nous vous proposerons des solutions (échange, avoir, remboursement).</p>
         <p>Si vous regrettez simplement votre achat, les frais de retour seront à votre charge (délai légal de rétractation : 14 jours). Adresse de retour :</p>
         <p><strong>AumVibrations – Catharina PAWELA MITTAL<br>800 avenue de la libération<br>62780 Cucq</strong></p>
@@ -316,7 +316,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         <p>Vous disposez de 14 jours après réception pour retourner un article et obtenir un remboursement complet. Les articles doivent être renvoyés dans leur état d'origine.</p>
         <h3>Comment retourner un article</h3>
         <ol>
-          <li>Contactez-nous à aumvibrations7@gmail.com</li>
+          <li>Contactez-nous à info@aumvibrations.com</li>
           <li>Nous vous enverrons une autorisation de retour</li>
           <li>Renvoyez l'article dans son emballage d'origine</li>
           <li>Le remboursement sera effectué sous 5 à 7 jours ouvrés</li>
@@ -354,7 +354,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         <p><em>Dernière mise à jour : juin 2026</em></p>
 
         <h3>1. Qui sommes-nous (Responsable de traitement)</h3>
-        <p>Le site www.aumvibrations.com est exploité par Mme Catharina PAWELA MITTAL (AumVibrations), micro-entrepreneur, 800 Avenue de la Libération, 62780 Cucq, France (SIRET : 949674329). Pour toute demande relative à vos données, contactez-nous à <strong>aumvibrations7@gmail.com</strong>.</p>
+        <p>Le site www.aumvibrations.com est exploité par Mme Catharina PAWELA MITTAL (AumVibrations), micro-entrepreneur, 800 Avenue de la Libération, 62780 Cucq, France (SIRET : 949674329). Pour toute demande relative à vos données, contactez-nous à <strong>info@aumvibrations.com</strong>.</p>
 
         <h3>2. Données que nous collectons</h3>
         <ul>
@@ -383,7 +383,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         <p>Nous conservons vos données uniquement le temps nécessaire aux finalités ci-dessus : les données de compte et de commande pendant la durée de la relation commerciale et les durées légales de conservation applicables (ex. pièces comptables), et les données de newsletter jusqu'à votre désinscription.</p>
 
         <h3>7. Vos droits</h3>
-        <p>Conformément au RGPD, vous disposez des droits d'accès, de rectification, d'effacement, de limitation et d'opposition au traitement de vos données, du droit à la portabilité, et du droit de retirer votre consentement à tout moment. Pour exercer ces droits, contactez <strong>aumvibrations7@gmail.com</strong>. Vous avez également le droit d'introduire une réclamation auprès de la CNIL.</p>
+        <p>Conformément au RGPD, vous disposez des droits d'accès, de rectification, d'effacement, de limitation et d'opposition au traitement de vos données, du droit à la portabilité, et du droit de retirer votre consentement à tout moment. Pour exercer ces droits, contactez <strong>info@aumvibrations.com</strong>. Vous avez également le droit d'introduire une réclamation auprès de la CNIL.</p>
 
         <h3>8. Cookies</h3>
         <p>Nous utilisons des cookies essentiels nécessaires au fonctionnement du site et du panier, et, selon vos choix, des cookies analytiques pour comprendre l'utilisation du site. Vous pouvez gérer ou désactiver les cookies à tout moment via les paramètres de votre navigateur.</p>
@@ -403,7 +403,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
           <li><strong>Droit de suppression et de limitation :</strong> Demandez la suppression ou la restriction du traitement.</li>
           <li><strong>Droit d'opposition :</strong> Opposez-vous au traitement dans les cas prévus par la réglementation.</li>
         </ul>
-        <p>Contact : <strong>aumvibrations7@gmail.com</strong></p>
+        <p>Contact : <strong>info@aumvibrations.com</strong></p>
         <h3>Gestion des Cookies</h3>
         <p>Le site utilise des cookies pour faciliter la navigation, mémoriser vos identifiants et sauvegarder votre panier. Vous pouvez désactiver les cookies à tout moment via les paramètres de votre navigateur.</p>
       `
@@ -478,7 +478,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         </ul>
         <h3>📅 Prochaines sessions & Inscriptions</h3>
         <p>Nos formations se déroulent en petits groupes pour un accompagnement de haute qualité. Les places étant limitées, contactez-nous dès maintenant :</p>
-        <p><strong>Téléphone :</strong> 07 55 62 68 64<br><strong>E-mail :</strong> aumvibrations7@gmail.com<br>Ou via notre <a href="/contact">formulaire de contact</a>.</p>
+        <p><strong>Téléphone :</strong> 07 55 62 68 64<br><strong>E-mail :</strong> info@aumvibrations.com<br>Ou via notre <a href="/contact">formulaire de contact</a>.</p>
         <h3>💡 Financement professionnel (Qualiopi & OPCO)</h3>
         <p>Si vous êtes salarié, indépendant ou professionnel libéral et que vous souhaitez faire financer votre formation par votre employeur ou par votre OPCO (grâce à notre démarche de certification Qualiopi), contactez-nous. Nous vous accompagnerons avec plaisir dans vos démarches administratives.</p>
       `
@@ -517,7 +517,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         <p>Trouver l'instrument qui vibre à l'unisson avec vous demande du temps. Lorsque nous fixons une date ensemble, ce moment vous est entièrement réservé. Vous profitez d'une atmosphère calme, propice au ressenti, tout en bénéficiant de notre accompagnement et de nos conseils.</p>
         <h3>Comment réserver votre moment ?</h3>
         <p>Contactez-nous simplement par téléphone ou par message :</p>
-        <p><strong>Téléphone :</strong> 07 55 62 68 64<br><strong>E-mail :</strong> aumvibrations7@gmail.com</p>
+        <p><strong>Téléphone :</strong> 07 55 62 68 64<br><strong>E-mail :</strong> info@aumvibrations.com</p>
         <p>Si nous sommes en cours d'atelier ou de soin sonore, laissez-nous simplement un message ; nous reprenons contact avec vous très rapidement.</p>
         <h3>Venir jusqu'à nous</h3>
         <p><strong>Adresse du studio :</strong> 800 Avenue de la Libération, 62780 Cucq.</p>

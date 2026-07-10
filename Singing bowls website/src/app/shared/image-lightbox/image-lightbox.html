@@ -1,0 +1,68 @@
+<div
+  class="lightbox-overlay"
+  *ngIf="isOpen"
+  (click)="onBackdropClick($event)"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="'LIGHTBOX.ARIA_LABEL' | translate"
+>
+  <button
+    class="lightbox-close"
+    type="button"
+    (click)="close()"
+    [attr.aria-label]="'LIGHTBOX.CLOSE' | translate"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28" height="28">
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  </button>
+
+  <button
+    *ngIf="hasMultiple"
+    class="lightbox-nav lightbox-prev"
+    type="button"
+    (click)="prev($event)"
+    [attr.aria-label]="'LIGHTBOX.PREVIOUS' | translate"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="32" height="32">
+      <polyline points="15 18 9 12 15 6" />
+    </svg>
+  </button>
+
+  <ng-container *ngIf="currentMedia as current">
+    <img
+      *ngIf="current.type === 'image'"
+      class="lightbox-image"
+      [src]="current.src"
+      [alt]="alt"
+      (click)="$event.stopPropagation()"
+    />
+    <video
+      *ngIf="current.type === 'video'"
+      class="lightbox-video"
+      [src]="current.src"
+      [attr.poster]="current.poster || null"
+      controls
+      autoplay
+      playsinline
+      (click)="$event.stopPropagation()"
+    ></video>
+  </ng-container>
+
+  <button
+    *ngIf="hasMultiple"
+    class="lightbox-nav lightbox-next"
+    type="button"
+    (click)="next($event)"
+    [attr.aria-label]="'LIGHTBOX.NEXT' | translate"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="32" height="32">
+      <polyline points="9 18 15 12 9 6" />
+    </svg>
+  </button>
+
+  <div class="lightbox-counter" *ngIf="hasMultiple" aria-hidden="true">
+    {{ currentIndex + 1 }} / {{ media.length }}
+  </div>
+</div>

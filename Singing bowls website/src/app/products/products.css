@@ -725,6 +725,36 @@
   color: rgba(27, 20, 17, 0.65);
 }
 
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background: rgba(244, 239, 231, 0.75);
+  border-radius: 20px;
+}
+
+.empty-state .empty {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+
+.empty-request {
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+  color: rgba(27, 20, 17, 0.6);
+}
+
+.empty-request a {
+  color: #b5651d;
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.empty-request a:hover {
+  color: #8b4513;
+}
+
 .quantity-controls {
   display: inline-flex;
   align-items: center;

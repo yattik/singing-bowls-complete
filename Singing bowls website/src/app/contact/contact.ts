@@ -2,9 +2,10 @@ import { Component, OnInit, PLATFORM_ID, Inject } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
+import { AuthService } from '../services/auth.service';
 
 declare const grecaptcha: any;
 
@@ -39,12 +40,32 @@ export class Contact implements OnInit {
   constructor(
     private http: HttpClient,
     private translate: TranslateService,
+    private route: ActivatedRoute,
+    private authService: AuthService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.initRecaptcha();
+    }
+    this.prefillFromQueryParams();
+  }
+
+  private prefillFromQueryParams(): void {
+    const reason = this.route.snapshot.queryParamMap.get('reason');
+    if (reason === 'product-request') {
+      const subject = this.translate.instant('PRODUCTS.REQUEST_SUBJECT');
+      const message = this.translate.instant('PRODUCTS.REQUEST_MESSAGE');
+      this.form.message = `[${subject}]\n\n${message}`;
+
+      // Pre-fill user info if authenticated
+      this.authService.currentUser$.subscribe((user) => {
+        if (user) {
+          this.form.name = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+          this.form.email = user.email || '';
+        }
+      });
     }
   }
 

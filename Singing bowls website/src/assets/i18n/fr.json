@@ -150,6 +150,10 @@
     "RESET": "Réinitialiser",
     "CLOSE": "Fermer",
     "NO_RESULTS": "Aucun produit trouvé",
+    "NO_RESULTS_REQUEST": "Vous ne trouvez pas ce que vous cherchez ?",
+    "NO_RESULTS_REQUEST_LINK": "Envoyez-nous une demande",
+    "REQUEST_SUBJECT": "Demande de produit",
+    "REQUEST_MESSAGE": "Bonjour,\n\nJe recherche un produit spécifique que je n'ai pas trouvé sur votre site.\n\nDescription du produit : \n\nMerci !",
     "ADD_TO_CART": "Ajouter au panier",
     "OUT_OF_STOCK": "Épuisé",
     "BREADCRUMB_HOME": "Accueil",
@@ -416,6 +420,17 @@
     "AMOUNT_DUE": "Montant dû",
     "LEFT_TO_PAY": "Reste à payer",
     "FREE_SHIPPING_NOTE": "Ajoutez {{amount}}€ pour bénéficier de la livraison gratuite"
+  },
+  "ADDRESSES": {
+    "TITLE": "Adresses enregistrées",
+    "SUBTITLE": "Vos adresses de livraison sont sauvegardées automatiquement après chaque commande.",
+    "LOADING": "Chargement des adresses…",
+    "EMPTY_TITLE": "Aucune adresse enregistrée.",
+    "EMPTY_TEXT": "Votre adresse de livraison sera sauvegardée automatiquement lors de votre première commande.",
+    "DEFAULT": "Par défaut",
+    "SET_DEFAULT": "Définir par défaut",
+    "DELETE_TITLE": "Supprimer l'adresse",
+    "SET_DEFAULT_TITLE": "Définir comme adresse par défaut"
   },
   "STORE_CREDIT": {
     "BALANCE": "Avoir boutique",

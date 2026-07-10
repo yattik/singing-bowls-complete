@@ -46,6 +46,10 @@
     "RESET": "Reset",
     "CLOSE": "Close",
     "NO_RESULTS": "No products found",
+    "NO_RESULTS_REQUEST": "Can't find what you're looking for?",
+    "NO_RESULTS_REQUEST_LINK": "Send us a request",
+    "REQUEST_SUBJECT": "Product Request",
+    "REQUEST_MESSAGE": "Hello,\n\nI am looking for a specific product that I couldn't find on your website.\n\nProduct description: \n\nThank you!",
     "ADD_TO_CART": "Add to cart",
     "OUT_OF_STOCK": "Out of stock",
     "BREADCRUMB_HOME": "Home",
@@ -416,6 +420,17 @@
     "AMOUNT_DUE": "Amount Due",
     "LEFT_TO_PAY": "Left to Pay",
     "FREE_SHIPPING_NOTE": "Add €{{amount}} more for free shipping"
+  },
+  "ADDRESSES": {
+    "TITLE": "Saved Addresses",
+    "SUBTITLE": "Your shipping addresses are saved automatically after placing an order.",
+    "LOADING": "Loading addresses…",
+    "EMPTY_TITLE": "No saved addresses yet.",
+    "EMPTY_TEXT": "Your delivery address will be saved automatically when you place your first order.",
+    "DEFAULT": "Default",
+    "SET_DEFAULT": "Set default",
+    "DELETE_TITLE": "Delete address",
+    "SET_DEFAULT_TITLE": "Set as default"
   },
   "STORE_CREDIT": {
     "BALANCE": "Store Credit",

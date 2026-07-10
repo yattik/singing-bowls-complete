@@ -19,7 +19,7 @@ password reset, and the guards/strategy other modules rely on.
 - `dto/auth.dto.ts` — Register/Login/Google/Refresh/ForgotPassword/ResetPassword/VerifyEmail.
 
 **Flows:**
-- **Register:** verify reCAPTCHA → check email free → hash password → create
+- **Register:** verify reCAPTCHA (shared `CaptchaService`) → check email free → hash password → create
   `PendingRegistration` + 6-digit OTP (10 min) → email OTP (non-blocking). Returns
   `{ message, email }`; **no tokens yet**.
 - **Verify email:** match OTP (count failures, discard after 5) → create real `User`
@@ -34,11 +34,14 @@ password reset, and the guards/strategy other modules rely on.
   `JWT_REFRESH_EXPIRATION`. `refresh` issues a fresh pair. Logout is a stub (no blacklist).
 
 **Depends on:** `User` repo, `EmailService`, `@nestjs/jwt`, `ConfigService`,
-`@nestjs/axios` (reCAPTCHA), bcrypt, google-auth-library.
+`CaptchaService` (`../common/captcha/` — shared reCAPTCHA verify), bcrypt,
+google-auth-library.
 **Used by:** every guarded module; `req.user` is the full `User` entity.
 
 **Conventions & gotchas:**
-- reCAPTCHA verification is **skipped** when `RECAPTCHA_SECRET_KEY` is unset (dev).
+- reCAPTCHA verification lives in the shared `CaptchaService` (`../common/captcha/`), also
+  used by `contact` and `newsletter`; it is **skipped** when `RECAPTCHA_SECRET_KEY` is
+  unset (dev).
 - `sanitizeUser` strips secret fields; `@Exclude()` on the entity hides them on serialize.
 - OTPs are 6 digits → attempt cap is the real brute-force defence, not just throttling.
 - Password rule (register + reset, in `dto/auth.dto.ts`): ≥8 chars with at least one

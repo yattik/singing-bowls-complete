@@ -14,11 +14,15 @@ import { NewsletterService } from './newsletter.service';
 import { SubscribeNewsletterDto, UnsubscribeNewsletterDto } from './dto/newsletter.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AdminGuard } from '../auth/guards/admin.guard';
+import { CaptchaService } from '../common/captcha/captcha.service';
 
 @ApiTags('newsletter')
 @Controller('newsletter')
 export class NewsletterController {
-  constructor(private readonly newsletterService: NewsletterService) {}
+  constructor(
+    private readonly newsletterService: NewsletterService,
+    private readonly captchaService: CaptchaService,
+  ) {}
 
   @Post('subscribe')
   @HttpCode(HttpStatus.OK)
@@ -26,6 +30,7 @@ export class NewsletterController {
   @ApiResponse({ status: 200, description: 'Subscribed' })
   @ApiResponse({ status: 400, description: 'Invalid input or missing consent' })
   async subscribe(@Body() dto: SubscribeNewsletterDto, @Req() req: Request) {
+    await this.captchaService.verify(dto.captchaToken);
     return this.newsletterService.subscribe(dto, {
       ipAddress: this.extractIp(req),
       userAgent: (req.headers['user-agent'] || '').toString().slice(0, 500),

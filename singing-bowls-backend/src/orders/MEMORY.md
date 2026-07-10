@@ -11,8 +11,6 @@ applies discount **or** store credit, persists an immutable item snapshot, and o
 - `orders.service.ts` — `create`, `findOneForRequester`, `updateStatus`, `cancelOrder`,
   `deductStockForOrder`, `restoreStockForOrder`, `completeFreeOrder`,
   `expireStalePendingOrders` (+ private `releaseOrderReservations` shared by cancel paths).
-- `orders-cleanup.service.ts` — `@Cron` job (every 15 min) that calls
-  `expireStalePendingOrders` to auto-cancel abandoned pending orders.
 - `dto/order.dto.ts` — `CreateOrderDto` (items + shipping/billing + `discountCode`,
   `storeCreditAmount`, `customerNotes`) and `UpdateOrderStatusDto`.
 - `entities/order.entity.ts` — `orderNumber` (`AUM-YYYYMMDD-XXXXXX`), `status` enum
@@ -47,14 +45,18 @@ credit, restore stock — all idempotent). `completeFreeOrder` settles
 `total === 0 && storeCreditApplied > 0` orders (deduct stock → `paid` → record discount
 usage → confirmation email) with no provider.
 
-**Stale-order sweep (safety net):** orders are created `pending` *before* payment, so an
-abandoned checkout (e.g. customer cancels PayPal then closes the tab) can linger as
-`pending`. `OrdersCleanupService` runs `expireStalePendingOrders(minutes)` on a cron
-(every 15 min) to cancel pending orders older than `PENDING_ORDER_EXPIRY_MINUTES` (default
-120, `0` disables). It **skips orders whose payment succeeded** and uses an atomic guarded
+**Stale-order sweep (manual only — cron removed):** orders are created `pending` *before*
+payment, so an abandoned checkout (e.g. customer cancels PayPal then closes the tab) can
+linger as `pending`. `expireStalePendingOrders(minutes)` cancels pending orders older than
+a cutoff — it **skips orders whose payment succeeded** and uses an atomic guarded
 `UPDATE ... WHERE status='pending'` (so it can't race a concurrent payment to `paid`), then
-`releaseOrderReservations`. The frontend still cancels on explicit PayPal
-cancel/error/close; this covers only what the client can't report.
+`releaseOrderReservations`. **This method is no longer run on a schedule:** the old
+`OrdersCleanupService` `@Cron` (every 15 min) was removed because, with the serverless
+Postgres (Neon) + a keep-alive-warmed Render app, it queried the DB every 15 min around
+the clock and prevented the compute from ever suspending. The method remains callable
+(e.g. from a future admin action) but nothing invokes it automatically now. The frontend
+still cancels on explicit PayPal cancel/error/close, so only the tab-closed case is left
+uncovered.
 
 **Conventions & gotchas:**
 - Access control: `findOneForRequester` — admins see all; a registered-user order is only
@@ -64,7 +66,7 @@ cancel/error/close; this covers only what the client can't report.
 - Discount-code usage is recorded by **payments** after `paid`, never at create time.
 
 **Depends on:** `Product` repo, `EmailService`, `DiscountCodesService`, `StoreCreditService`,
-`@nestjs/schedule` (`ScheduleModule.forRoot()` is registered in `app.module.ts`), `ConfigService`.
+`ConfigService`. (No longer uses `@nestjs/schedule` — the cron sweep was removed.)
 **Used by:** `payments` (deduct/restore stock, status), `admin` (status updates).
 
 **Related:** `../payments/MEMORY.md`, `../store-credit/MEMORY.md`,

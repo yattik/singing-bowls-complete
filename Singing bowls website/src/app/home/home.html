@@ -111,6 +111,10 @@
           <a href="/info/privacy" target="_blank" rel="noopener">{{ 'NEWSLETTER.PRIVACY_LINK' | translate }}</a>
         </span>
       </label>
+      <div class="nl-recaptcha">
+        <div id="newsletter-recaptcha"></div>
+        <small class="error" *ngIf="captchaError">{{ captchaError }}</small>
+      </div>
       <p class="error" *ngIf="error">{{ error }}</p>
       <div class="nl-modal-actions">
         <button type="button" class="nl-btn-cancel" (click)="closeConsent()">{{ 'NEWSLETTER.CANCEL' | translate }}</button>

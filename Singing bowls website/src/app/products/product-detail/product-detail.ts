@@ -5,6 +5,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { switchMap, of } from 'rxjs';
 import { CartService } from '../../cart/cart';
+import { ImageLightboxComponent } from '../../shared/image-lightbox/image-lightbox';
 import {
   Product,
   ProductCatalogService,
@@ -21,13 +22,14 @@ interface DetailProduct extends Product, ProductPresentation {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule],
+  imports: [CommonModule, RouterModule, TranslateModule, ImageLightboxComponent],
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.css'
 })
 export class ProductDetailComponent implements OnInit {
   product: DetailProduct | null = null;
   selectedImageIndex = 0;
+  lightboxOpen = false;
   loading = true;
   breadcrumbs: Array<{ labelKey?: string; label?: string; link?: any[]; queryParams?: Record<string, string>; isCurrent?: boolean }> = [];
 
@@ -104,6 +106,31 @@ export class ProductDetailComponent implements OnInit {
 
   changeSelectedImage(index: number): void {
     this.selectedImageIndex = index;
+  }
+
+  /** Show the next media item in the main viewer (wraps around). */
+  nextMedia(): void {
+    if (!this.product || this.product.media.length <= 1) {
+      return;
+    }
+    this.selectedImageIndex = (this.selectedImageIndex + 1) % this.product.media.length;
+  }
+
+  /** Show the previous media item in the main viewer (wraps around). */
+  prevMedia(): void {
+    if (!this.product || this.product.media.length <= 1) {
+      return;
+    }
+    const count = this.product.media.length;
+    this.selectedImageIndex = (this.selectedImageIndex - 1 + count) % count;
+  }
+
+  openLightbox(): void {
+    this.lightboxOpen = true;
+  }
+
+  closeLightbox(): void {
+    this.lightboxOpen = false;
   }
 
   get discountPercent(): number {

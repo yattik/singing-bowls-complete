@@ -9,6 +9,10 @@ No business logic / API calls — they take inputs and emit outputs.
 - `toast/` (`toast.ts`) — renders the global notification stack by subscribing to
   `ToastService.toasts$`. Mounted once in the root `App` shell, not per-feature.
 - `confirmation-dialog/` — generic confirm/cancel modal (e.g. delete confirmations).
+- `image-lightbox/` — full-screen media overlay (images **and** videos) triggered from a
+  product image/expand button. Inputs: `isOpen`, `media` (`LightboxMedia[]`: `type`,
+  `src`, `poster?`), `startIndex`, `alt`. Output: `closed`. Supports prev/next navigation
+  (buttons + arrow keys) with a counter; dismisses on Escape or backdrop click.
 
 **Conventions & gotchas:**
 - Keep these **dumb/presentational**: pass data via `@Input()`, surface actions via

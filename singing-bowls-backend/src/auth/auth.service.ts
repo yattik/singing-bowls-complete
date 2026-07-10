@@ -15,8 +15,7 @@ import { User } from '../users/entities/user.entity';
 import { PendingRegistration } from './entities/pending-registration.entity';
 import { RegisterDto, LoginDto, ResetPasswordDto } from './dto/auth.dto';
 import { EmailService } from '../email/email.service';
-import { HttpService } from '@nestjs/axios';
-import { firstValueFrom } from 'rxjs';
+import { CaptchaService } from '../common/captcha/captcha.service';
 
 @Injectable()
 export class AuthService {
@@ -34,49 +33,15 @@ export class AuthService {
     private jwtService: JwtService,
     private configService: ConfigService,
     private emailService: EmailService,
-    private httpService: HttpService,
+    private captchaService: CaptchaService,
   ) {}
-
-  private async verifyCaptcha(captchaToken: string): Promise<void> {
-    const secretKey = this.configService.get<string>('RECAPTCHA_SECRET_KEY');
-    if (!secretKey) {
-      // If no secret key configured, skip verification (for dev environments)
-      console.warn('RECAPTCHA_SECRET_KEY not configured, skipping CAPTCHA verification');
-      return;
-    }
-
-    try {
-      const response = await firstValueFrom(
-        this.httpService.post(
-          'https://www.google.com/recaptcha/api/siteverify',
-          null,
-          {
-            params: {
-              secret: secretKey,
-              response: captchaToken,
-            },
-          },
-        ),
-      );
-
-      if (!response.data.success) {
-        throw new BadRequestException('CAPTCHA verification failed. Please try again.');
-      }
-    } catch (error) {
-      if (error instanceof BadRequestException) {
-        throw error;
-      }
-      console.error('CAPTCHA verification error:', error.message);
-      throw new BadRequestException('CAPTCHA verification failed. Please try again.');
-    }
-  }
 
   async register(registerDto: RegisterDto) {
     const { email, password, confirmPassword, firstName, lastName, captchaToken } =
       registerDto;
 
     // Verify reCAPTCHA token with Google
-    await this.verifyCaptcha(captchaToken);
+    await this.captchaService.verify(captchaToken);
 
     if (password !== confirmPassword) {
       throw new BadRequestException('Passwords do not match');

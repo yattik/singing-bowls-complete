@@ -236,6 +236,7 @@
     "SUCCESS": "Thanks for joining!",
     "CONSENT": "I agree to receive the AumVibrations newsletter (news, blog articles and offers) by email. I can unsubscribe at any time via the link in each email.",
     "CONSENT_REQUIRED": "Please tick the consent box to subscribe.",
+    "CAPTCHA_REQUIRED": "Please complete the CAPTCHA verification.",
     "INVALID_EMAIL": "Please enter a valid email address.",
     "ERROR": "Something went wrong. Please try again.",
     "PRIVACY_LINK": "Privacy Policy",
@@ -245,7 +246,8 @@
   },
   "CONTACT": {
     "SEND": "Send",
-    "SENDING": "Sending..."
+    "SENDING": "Sending...",
+    "CAPTCHA_REQUIRED": "Please complete the CAPTCHA verification."
   },
   "FOOTER": {
     "TAGLINE": "Calming, spiritual and natural sound instruments.",
@@ -349,6 +351,12 @@
     "LOGOUT_TITLE": "Sign Out",
     "LOGOUT_MESSAGE": "Are you sure you want to sign out of your account?",
     "LOGOUT_CONFIRM": "Yes, Sign Out"
+  },
+  "LIGHTBOX": {
+    "ARIA_LABEL": "Full-size image viewer",
+    "CLOSE": "Close image",
+    "PREVIOUS": "Previous image",
+    "NEXT": "Next image"
   },
   "CHECKOUT": {
     "BACK_TO_CART": "Back to Cart",

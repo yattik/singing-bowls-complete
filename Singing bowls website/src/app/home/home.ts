@@ -1,6 +1,6 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, PLATFORM_ID, Inject } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -9,6 +9,8 @@ import { FeaturedProductCardComponent, FeaturedCardView } from '../shared/featur
 import { buildProductPresentation } from '../products/product-catalog';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
+
+declare const grecaptcha: any;
 
 @Component({
   selector: 'app-home',
@@ -27,6 +29,11 @@ export class Home implements OnInit, OnDestroy {
   submitting = false;
   showConsentModal = false;
 
+  // reCAPTCHA (shown inside the consent modal)
+  captchaToken = '';
+  captchaError = '';
+  private recaptchaWidgetId: number | null = null;
+
   // Featured products from the dedicated featured_products table
   featuredProducts: FeaturedCardView[] = [];
   loading = true;
@@ -36,9 +43,38 @@ export class Home implements OnInit, OnDestroy {
   constructor(
     private cartService: CartService,
     private http: HttpClient,
-    private translate: TranslateService
+    private translate: TranslateService,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.intervalId = setInterval(() => this.next(), 5000);
+  }
+
+  /** Render the reCAPTCHA widget once its script is ready and the host exists. */
+  private renderRecaptcha(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    if (typeof grecaptcha === 'undefined' || !grecaptcha.render) {
+      setTimeout(() => this.renderRecaptcha(), 200);
+      return;
+    }
+    const container = document.getElementById('newsletter-recaptcha');
+    // The host <div> only exists while the consent modal is open, and is
+    // recreated each time; only render into an empty element.
+    if (!container || container.childElementCount > 0) {
+      return;
+    }
+    this.captchaToken = '';
+    this.recaptchaWidgetId = grecaptcha.render('newsletter-recaptcha', {
+      sitekey: environment.recaptchaSiteKey,
+      callback: (token: string) => {
+        this.captchaToken = token;
+        this.captchaError = '';
+      },
+      'expired-callback': () => {
+        this.captchaToken = '';
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -184,12 +220,19 @@ export class Home implements OnInit, OnDestroy {
       return;
     }
     this.consent = false;
+    this.captchaToken = '';
+    this.captchaError = '';
     this.showConsentModal = true;
+    // Render the widget once Angular has created the modal's host element.
+    setTimeout(() => this.renderRecaptcha(), 100);
   }
 
   closeConsent() {
     this.showConsentModal = false;
     this.error = '';
+    this.captchaToken = '';
+    this.captchaError = '';
+    this.recaptchaWidgetId = null;
   }
 
   onModalBackdrop(event: MouseEvent) {
@@ -204,12 +247,17 @@ export class Home implements OnInit, OnDestroy {
       this.error = this.translate.instant('NEWSLETTER.CONSENT_REQUIRED');
       return;
     }
+    if (!this.captchaToken) {
+      this.captchaError = this.translate.instant('NEWSLETTER.CAPTCHA_REQUIRED');
+      return;
+    }
     this.submitting = true;
     this.http
       .post(`${environment.apiUrl}/newsletter/subscribe`, {
         email: this.email.trim(),
         consent: this.consent,
         language: this.translate.currentLang || 'en',
+        captchaToken: this.captchaToken,
       })
       .subscribe({
         next: () => {
@@ -218,10 +266,16 @@ export class Home implements OnInit, OnDestroy {
           this.showConsentModal = false;
           this.email = '';
           this.consent = false;
+          this.captchaToken = '';
+          this.recaptchaWidgetId = null;
         },
         error: () => {
           this.error = this.translate.instant('NEWSLETTER.ERROR');
           this.submitting = false;
+          if (this.recaptchaWidgetId !== null && typeof grecaptcha !== 'undefined') {
+            grecaptcha.reset(this.recaptchaWidgetId);
+            this.captchaToken = '';
+          }
         },
       });
   }

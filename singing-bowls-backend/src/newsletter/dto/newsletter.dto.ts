@@ -15,6 +15,11 @@ export class SubscribeNewsletterDto {
   @IsString()
   @MaxLength(10)
   language?: string;
+
+  // reCAPTCHA token from the client; verified server-side before subscribing.
+  @IsString()
+  @IsNotEmpty({ message: 'CAPTCHA verification is required' })
+  captchaToken: string;
 }
 
 export class UnsubscribeNewsletterDto {

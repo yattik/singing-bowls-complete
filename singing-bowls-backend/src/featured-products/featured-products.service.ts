@@ -22,6 +22,11 @@ export class FeaturedProductsService {
    * with full product data (translations + media) for a given language.
    */
   async findAll(language: string = 'en') {
+    // NOTE: do NOT filter the translations join by language here. Adding a
+    // WHERE on a leftJoinAndSelect'd relation turns it into an INNER JOIN, which
+    // would drop featured products whose product has no translation for the
+    // requested language. Load all translations and let transformProduct pick
+    // the language (with fallback) instead.
     const featuredItems = await this.featuredRepo
       .createQueryBuilder('fp')
       .leftJoinAndSelect('fp.product', 'product')
@@ -30,7 +35,6 @@ export class FeaturedProductsService {
       .where('fp.isActive = :isActive', { isActive: true })
       .andWhere('product.isActive = :productActive', { productActive: true })
       .andWhere('product.deletedAt IS NULL')
-      .andWhere('translation.language = :language', { language })
       .orderBy('fp.displayOrder', 'ASC')
       .getMany();
 
@@ -42,9 +46,14 @@ export class FeaturedProductsService {
    * identical to the shape returned by ProductsService.transformProduct
    */
   private transformProduct(product: any, language: string) {
+    // Fallback order: requested language -> English -> first available, so a
+    // product without the requested translation still shows a title rather than
+    // being blank (and is never dropped from the list).
+    const translations = product.translations ?? [];
     const translation =
-      product.translations?.find((t: any) => t.language === language) ||
-      product.translations?.[0];
+      translations.find((t: any) => t.language === language) ||
+      translations.find((t: any) => t.language === 'en') ||
+      translations[0];
 
     const images =
       product.media

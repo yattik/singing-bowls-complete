@@ -13,13 +13,20 @@ its own join table (separate from the boolean `products.featured` flag).
   `ManyToOne Product` (**eager**, cascade delete).
 
 **Conventions & gotchas:**
+- **Never filter the translations join by language (invariant):** `findAll` loads
+  `product.translations` via `leftJoinAndSelect` with **no** `WHERE translation.language`
+  clause. Adding one turns the LEFT JOIN into an INNER JOIN and silently drops featured
+  products whose product lacks a translation for the requested language (this is exactly
+  the bug that hid untranslated products from the homepage for English visitors). Load all
+  translations and let `transformProduct` pick the language — fallback order requested →
+  `en` → first available. Same invariant as `../products/`.
 - Two sources represent "featured": the `featured_products` **table** (ordered curation,
   read here) and the `products.featured` **boolean** (used by the public `/products`
   featured filter). The **admin module keeps both in sync** on create/update/toggle —
   preserve that when changing featured logic.
 - Read-only here; writes happen through `../admin/`.
-- Output shape mirrors `products.service.transformProduct` (note: this service does **not**
-  apply `MEDIA_BASE_URL` rewriting — media URLs are returned as stored).
+- Output shape mirrors `products.service.transformProduct`, and this service **does** apply
+  `MEDIA_BASE_URL` rewriting via `resolveMediaUrl(url, mediaBaseUrl)`.
 
 **Depends on:** `FeaturedProduct` repo (eager `Product` + translations/media).
 **Used by:** homepage featured carousel.

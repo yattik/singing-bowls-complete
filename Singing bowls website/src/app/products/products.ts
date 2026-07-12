@@ -240,7 +240,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   private enrichProduct(p: Product): EnrichedProduct {
-    const presentation = buildProductPresentation(p);
+    const presentation = buildProductPresentation(p, this.translate.currentLang || 'en');
     return {
       ...p,
       ...presentation,
@@ -362,7 +362,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   private buildProductMeta(product: Product): ProductPresentation {
-    return buildProductPresentation(product);
+    return buildProductPresentation(product, this.translate.currentLang || 'en');
   }
 
   private ensureSelectedProduct(): void {

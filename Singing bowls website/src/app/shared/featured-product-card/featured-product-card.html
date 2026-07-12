@@ -53,7 +53,7 @@
     <h3 class="fp-card__title">
       <a [routerLink]="link">{{ product.title }}</a>
     </h3>
-    <p class="fp-card__meta">{{ product.weight }} g · {{ product.chakraLabel | translate }}</p>
+    <p class="fp-card__meta">{{ product.weight }} g<ng-container *ngIf="product.chakraLabel"> · {{ product.chakraLabel | translate }}</ng-container></p>
 
     <!-- Price + Cart -->
     <div class="fp-card__bottom">

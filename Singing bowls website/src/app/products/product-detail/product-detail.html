@@ -75,6 +75,10 @@
         </span>
       </div>
 
+      <div class="detail-audio" *ngIf="product.audio && product.audio.length > 0">
+        <audio controls [src]="product.audio[0]"></audio>
+      </div>
+
       <div class="detail-actions">
         <ng-container *ngIf="product.quantity > 0; else detailPrimaryCta">
           <div class="quantity-controls">
@@ -90,23 +94,20 @@
         </ng-template>
       </div>
 
-      <div class="detail-includes" *ngIf="product.includesKeys.length > 0">
+      <app-trust-badges></app-trust-badges>
+
+      <div class="detail-includes" *ngIf="product.includesCustom.length > 0">
         <h3>{{ 'PRODUCTS.INCLUDES_TITLE' | translate }}</h3>
         <ul>
-          <li *ngFor="let inc of product.includesKeys">{{ inc | translate }}</li>
+          <li *ngFor="let inc of product.includesCustom">{{ inc }}</li>
         </ul>
       </div>
 
       <div class="detail-meta">
         <span>{{ product.weight }} g</span>
-        <span>{{ product.chakraLabel | translate }}</span>
+        <span *ngIf="product.chakraLabel">{{ product.chakraLabel | translate }}</span>
       </div>
 
-      <div class="detail-audio" *ngIf="product.audio && product.audio.length > 0">
-        <audio controls [src]="product.audio[0]"></audio>
-      </div>
-
-      <p class="detail-sku">{{ 'PRODUCTS.SKU' | translate }} {{ product.sku }}</p>
       <p class="detail-description">{{ product.descriptionKey | translate }}</p>
 
       <ul class="detail-highlights">

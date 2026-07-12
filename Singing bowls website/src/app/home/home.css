@@ -1,13 +1,29 @@
 /* Hero Carousel */
-.hero-carousel { position: relative; overflow: hidden; border-radius: 12px; background: linear-gradient(135deg, var(--sage), var(--sand)); color: var(--mist); }
+.hero-carousel { position: relative; overflow: hidden; border-radius: 12px; background: url('/assets/images/hero-banner.webp') center/cover no-repeat; color: var(--mist); }
 .slides { display: flex; transition: transform .6s ease; }
-.slide { flex: 0 0 100%; min-height: 280px; display: grid; place-items: center; }
-.slide-content { text-align: center; padding: 3rem 1rem; }
+.slide { flex: 0 0 100%; min-height: 480px; display: grid; place-items: center; position: relative; }
+.slide::before { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); }
+.slide-content { text-align: center; padding: 3rem 1rem; position: relative; z-index: 1; }
 .slide-content h1 { margin: 0 0 .5rem; font-size: clamp(1.5rem, 3vw, 2.5rem); }
 .slide-content p { margin: 0; opacity: .95; }
 .slide-content .cta { display: inline-block; margin-top: 1rem; padding: .75rem 1rem; background: var(--mist); color: var(--earth); border-radius: 8px; text-decoration: none; font-weight: 600; }
 .controls { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
 .controls button { pointer-events: auto; background: rgba(0,0,0,.25); border: none; color: #fff; width: 40px; height: 40px; border-radius: 50%; margin: .5rem; cursor: pointer; }
+
+/* Hero responsive scaling — the single 1920x720 image is scaled/cropped per screen */
+@media (max-width: 1024px) {
+  .slide { min-height: 400px; }
+}
+@media (max-width: 768px) {
+  .slide { min-height: 340px; }
+  .slide-content { padding: 2rem 1rem; }
+}
+@media (max-width: 480px) {
+  .slide { min-height: 300px; }
+  /* keep the focal point centred so narrow crops still frame the subject */
+  .hero-carousel { background-position: center center; }
+  .controls button { width: 34px; height: 34px; }
+}
 
 /* Collections */
 .section-title { margin: 1.5rem 0 .75rem; font-size: 1.25rem; }

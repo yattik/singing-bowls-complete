@@ -12,6 +12,9 @@ No business logic / API calls — they take inputs and emit outputs.
 - `toast/` (`toast.ts`) — renders the global notification stack by subscribing to
   `ToastService.toasts$`. Mounted once in the root `App` shell, not per-feature.
 - `confirmation-dialog/` — generic confirm/cancel modal (e.g. delete confirmations).
+- `trust-badges/` — static reassurance row (secure payment / fast shipping / easy returns)
+  shown on the product detail page under the add-to-cart CTA. No inputs; copy lives in
+  i18n under `TRUST.*` (Font Awesome solid icons). Edit the JSON to change the claims.
 - `image-lightbox/` — full-screen media overlay (images **and** videos) triggered from a
   product image/expand button. Inputs: `isOpen`, `media` (`LightboxMedia[]`: `type`,
   `src`, `poster?`), `startIndex`, `alt`. Output: `closed`. Supports prev/next navigation

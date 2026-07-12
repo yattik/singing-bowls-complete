@@ -20,7 +20,8 @@ export interface Product {
   id: string;
   title: string;
   type: string;
-  chakra: ChakraKey;
+  /** Musical note / chakra. `null` when the product has no associated note (e.g. malas, accessories). */
+  chakra: ChakraKey | null;
   weight: number;
   price: number;
   originalPrice?: number;
@@ -32,12 +33,13 @@ export interface Product {
   images?: string[];
   audio?: string[];
   videos?: string[];
+  /** Raw backend metadata (jsonb). Holds admin-editable extras such as `includes` (see resolveIncludesFromMetadata). */
+  metadata?: Record<string, any> | null;
 }
 
 export interface ProductMeta {
   descriptionKey: string;
   highlightsKeys: string[];
-  includesKeys: string[];
   gallery: string[];
   audio?: string;
   videos?: string[];
@@ -45,10 +47,16 @@ export interface ProductMeta {
 
 export interface ProductPresentation {
   typeLabel: string;
+  /** i18n key for the note/chakra label, or '' when the product has no note. */
   chakraLabel: string;
   descriptionKey: string;
   highlightsKeys: string[];
-  includesKeys: string[];
+  /**
+   * "What's included" lines (plain text, already resolved for the active language).
+   * Sourced ONLY from admin-entered `product.metadata.includes`; empty when the admin
+   * has set nothing, in which case the section is not rendered (no per-type defaults).
+   */
+  includesCustom: string[];
   gallery: string[];
   audio?: string[];
   sku?: string;
@@ -108,131 +116,113 @@ export const TYPE_TO_CATEGORY: Record<string, string> = Object.entries(CATEGORY_
   {} as Record<string, string>
 );
 
+// Per-type presentation defaults for description + highlights + media.
+// NOTE: "What's included" is intentionally NOT defined here — that list is
+// admin-managed per product via `product.metadata.includes` (see buildProductPresentation).
 export const PRODUCT_META_BY_TYPE: Record<string, ProductMeta> = {
   engraved: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.ENGRAVED',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HAND_HAMMERED', 'PRODUCTS.HIGHLIGHTS.PURE_TONE', 'PRODUCTS.HIGHLIGHTS.FAIR_TRADE'],
-    includesKeys: ['PRODUCTS.INCLUDES.CUSHION', 'PRODUCTS.INCLUDES.MALLET', 'PRODUCTS.INCLUDES.CARE_CARD'],
     gallery: []
   },
   full_moon: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.FULL_MOON',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.FULL_MOON', 'PRODUCTS.HIGHLIGHTS.HARMONICS', 'PRODUCTS.HIGHLIGHTS.ENERGY_BALANCE'],
-    includesKeys: ['PRODUCTS.INCLUDES.MALLET', 'PRODUCTS.INCLUDES.CARE_CARD'],
     gallery: []
   },
   plain: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.PLAIN',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.STARTER_FRIENDLY', 'PRODUCTS.HIGHLIGHTS.WARM_TONE', 'PRODUCTS.HIGHLIGHTS.CRAFTED_NEPAL'],
-    includesKeys: ['PRODUCTS.INCLUDES.CUSHION', 'PRODUCTS.INCLUDES.MALLET'],
     gallery: []
   },
   antique: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.ANTIQUE',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.COLLECTOR', 'PRODUCTS.HIGHLIGHTS.AUTHENTIC_PATINA', 'PRODUCTS.HIGHLIGHTS.RARE_FIND'],
-    includesKeys: ['PRODUCTS.INCLUDES.CERTIFICATE', 'PRODUCTS.INCLUDES.CARE_CARD'],
     gallery: []
   },
   accessories: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.ACCESSORIES',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.SIZED_FOR_BOWLS', 'PRODUCTS.HIGHLIGHTS.SOFT_FABRIC', 'PRODUCTS.HIGHLIGHTS.HANDMADE'],
-    includesKeys: ['PRODUCTS.INCLUDES.GIFT_WRAP'],
     gallery: []
   },
   large_volume: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.LARGE_VOLUME',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.GROUNDING', 'PRODUCTS.HIGHLIGHTS.DEEP_RESONANCE', 'PRODUCTS.HIGHLIGHTS.SOUND_BATH'],
-    includesKeys: ['PRODUCTS.INCLUDES.MALLET', 'PRODUCTS.INCLUDES.FELT_RING'],
     gallery: []
   },
   malas: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.MALA',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.MEDITATION', 'PRODUCTS.HIGHLIGHTS.NATURAL_BEADS', 'PRODUCTS.HIGHLIGHTS.HAND_STRUNG'],
-    includesKeys: ['PRODUCTS.INCLUDES.COTTON_POUCH', 'PRODUCTS.INCLUDES.CARE_CARD'],
     gallery: []
   },
   bracelets: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.BRACELET',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.NATURAL_BEADS', 'PRODUCTS.HIGHLIGHTS.RESIZABLE', 'PRODUCTS.HIGHLIGHTS.FAIR_TRADE'],
-    includesKeys: ['PRODUCTS.INCLUDES.COTTON_POUCH'],
     gallery: []
   },
   gong_accessories: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.GONG_ACCESSORIES',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.STURDY_BUILD', 'PRODUCTS.HIGHLIGHTS.SOFT_CONTACT'],
-    includesKeys: ['PRODUCTS.INCLUDES.CARE_CARD'],
     gallery: []
   },
   solar_gongs: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.SOLAR_GONGS',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.SOLAR_ENERGY', 'PRODUCTS.HIGHLIGHTS.LUSH_OVERTONES', 'PRODUCTS.HIGHLIGHTS.SOUND_HEALING'],
-    includesKeys: ['PRODUCTS.INCLUDES.STAND', 'PRODUCTS.INCLUDES.MALLET'],
     gallery: []
   },
   lunar_gongs: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.LUNAR_GONGS',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.LUNAR_CYCLE', 'PRODUCTS.HIGHLIGHTS.SILKY_SUSTAIN', 'PRODUCTS.HIGHLIGHTS.SOUND_HEALING'],
-    includesKeys: ['PRODUCTS.INCLUDES.STAND', 'PRODUCTS.INCLUDES.MALLET'],
     gallery: []
   },
   diapasons: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.TUNING_FORK',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.MEDICAL_GRADE', 'PRODUCTS.HIGHLIGHTS.PURE_TONE', 'PRODUCTS.HIGHLIGHTS.CHAKRA_MATCHED'],
-    includesKeys: ['PRODUCTS.INCLUDES.COTTON_POUCH'],
     gallery: []
   },
   crystal_bowls: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.CRYSTAL',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.QUARTZ', 'PRODUCTS.HIGHLIGHTS.HARMONICS', 'PRODUCTS.HIGHLIGHTS.CHAKRA_MATCHED'],
-    includesKeys: ['PRODUCTS.INCLUDES.RUBBER_RING', 'PRODUCTS.INCLUDES.MALLET'],
     gallery: []
   },
   cymbals_bells: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.CYMBALS',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.BRONZE', 'PRODUCTS.HIGHLIGHTS.CRISP_ATTACK', 'PRODUCTS.HIGHLIGHTS.PORTABLE'],
-    includesKeys: ['PRODUCTS.INCLUDES.COTTON_POUCH'],
     gallery: []
   },
   drums: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.DRUMS',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HAND_STRETCHED', 'PRODUCTS.HIGHLIGHTS.TRIBAL_RHYTHM', 'PRODUCTS.HIGHLIGHTS.NATURAL_MATERIALS'],
-    includesKeys: ['PRODUCTS.INCLUDES.CARE_CARD'],
     gallery: []
   },
   incense: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.INCENSE',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.SMALL_BATCH', 'PRODUCTS.HIGHLIGHTS.NATURAL_SCENTS', 'PRODUCTS.HIGHLIGHTS.LONG_BURN'],
-    includesKeys: ['PRODUCTS.INCLUDES.GIFT_WRAP'],
     gallery: []
   },
   statues: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.STATUES',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HAND_FINISHED', 'PRODUCTS.HIGHLIGHTS.BRASS_ALLOY', 'PRODUCTS.HIGHLIGHTS.SHRINE_READY'],
-    includesKeys: ['PRODUCTS.INCLUDES.CARE_CARD'],
     gallery: []
   },
   ayurveda: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.AYURVEDA',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.AYURVEDIC_FORMULA', 'PRODUCTS.HIGHLIGHTS.ORGANIC', 'PRODUCTS.HIGHLIGHTS.SMALL_BATCH'],
-    includesKeys: ['PRODUCTS.INCLUDES.GIFT_WRAP'],
     gallery: []
   },
   reflexology: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.REFLEXOLOGY',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.PRESSURE_MAP', 'PRODUCTS.HIGHLIGHTS.NATURAL_MATERIALS'],
-    includesKeys: ['PRODUCTS.INCLUDES.CARE_CARD'],
     gallery: []
   },
   other: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.OTHER',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HANDMADE', 'PRODUCTS.HIGHLIGHTS.SMALL_BATCH'],
-    includesKeys: ['PRODUCTS.INCLUDES.COTTON_POUCH'],
     gallery: []
   },
   gifts: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.GIFTS',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.INSTANT_EMAIL', 'PRODUCTS.HIGHLIGHTS.GIFTING_READY'],
-    includesKeys: ['PRODUCTS.INCLUDES.DIGITAL_CARD'],
     gallery: []
   }
 };
@@ -240,7 +230,6 @@ export const PRODUCT_META_BY_TYPE: Record<string, ProductMeta> = {
 const DEFAULT_META: ProductMeta = {
   descriptionKey: 'PRODUCTS.DESCRIPTIONS.DEFAULT',
   highlightsKeys: ['PRODUCTS.HIGHLIGHTS.CRAFTED_NEPAL'],
-  includesKeys: ['PRODUCTS.INCLUDES.CARE_CARD'],
   gallery: [],
   videos: []
 };
@@ -288,7 +277,33 @@ export interface FilterRanges {
   weight: { min: number; max: number };
 }
 
-export function buildProductPresentation(product: Product): ProductPresentation {
+/**
+ * Resolve the admin-entered "What's included" list from a product's metadata for
+ * the given language. Metadata shape: `metadata.includes = { en: string[], fr: string[] }`.
+ * Falls back to the English list when the requested language has no entries.
+ * Returns an empty array when nothing usable is stored.
+ */
+export function resolveIncludesFromMetadata(
+  metadata: Record<string, any> | null | undefined,
+  lang: string
+): string[] {
+  const includes = metadata?.['includes'];
+  if (!includes || typeof includes !== 'object') {
+    return [];
+  }
+  const forLang = includes[lang];
+  const chosen =
+    Array.isArray(forLang) && forLang.length
+      ? forLang
+      : Array.isArray(includes['en'])
+        ? includes['en']
+        : [];
+  return chosen
+    .filter((item: unknown) => typeof item === 'string' && item.trim().length > 0)
+    .map((item: string) => item.trim());
+}
+
+export function buildProductPresentation(product: Product, lang: string = 'en'): ProductPresentation {
   const meta = PRODUCT_META_BY_TYPE[product.type] ?? DEFAULT_META;
   
   // Use product images if available, otherwise fall back to meta gallery
@@ -311,12 +326,17 @@ export function buildProductPresentation(product: Product): ProductPresentation 
     ...videos.map(src => ({ type: 'video' as const, src, poster: gallery[0] }))
   ];
 
+  // "What's included" is admin-managed only: it comes solely from product.metadata.includes.
+  // When the admin has set nothing, the list stays empty and the section is hidden — there
+  // are no per-type defaults (PRODUCT_META_BY_TYPE.includesKeys is no longer used here).
+  const includesCustom = resolveIncludesFromMetadata(product.metadata, lang);
+
   return {
     typeLabel: TYPE_MAP[product.type] ?? product.type,
-    chakraLabel: CHAKRA_MAP[product.chakra] ?? product.chakra,
+    chakraLabel: product.chakra ? (CHAKRA_MAP[product.chakra] ?? product.chakra) : '',
     descriptionKey: product.description || (meta.descriptionKey ?? DEFAULT_META.descriptionKey),
     highlightsKeys: meta.highlightsKeys?.length ? meta.highlightsKeys : DEFAULT_META.highlightsKeys,
-    includesKeys: meta.includesKeys?.length ? meta.includesKeys : DEFAULT_META.includesKeys,
+    includesCustom,
     gallery,
     audio,
     sku: product.sku || `AUM-${product.id.toUpperCase()}`,
@@ -344,7 +364,8 @@ export class ProductCatalogService {
       id: bp.id,
       title: bp.title,
       type: bp.type,
-      chakra: (bp.chakra || 'heart') as ChakraKey,
+      // Keep the note absent when the backend has none — no artificial default.
+      chakra: (bp.chakra || null) as ChakraKey | null,
       weight: bp.weight ? bp.weight * 1000 : 0, // Convert kg to grams
       price: bp.price,
       originalPrice: bp.originalPrice ?? undefined,
@@ -356,6 +377,7 @@ export class ProductCatalogService {
       images: bp.images,
       audio: bp.audio,
       videos: bp.videos,
+      metadata: bp.metadata ?? undefined,
     };
   }
 

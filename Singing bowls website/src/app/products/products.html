@@ -143,10 +143,9 @@
         <div class="product-hero__details">
           <p class="product-hero__category">{{ product.typeLabel | translate }}</p>
           <h1>{{ product.title }}</h1>
-          <p class="product-hero__sku">{{ 'PRODUCTS.SKU' | translate }} {{ product.sku }}</p>
           <div class="product-hero__meta">
             <span>{{ product.weight }} kg</span>
-            <span>{{ product.chakraLabel | translate }}</span>
+            <span *ngIf="product.chakraLabel">{{ product.chakraLabel | translate }}</span>
           </div>
           <p class="product-hero__description">{{ product.descriptionKey | translate }}</p>
 
@@ -182,10 +181,10 @@
             </ng-template>
           </div>
 
-          <div class="product-hero__includes" *ngIf="product.includesKeys.length > 0">
+          <div class="product-hero__includes" *ngIf="product.includesCustom.length > 0">
             <h3>{{ 'PRODUCTS.INCLUDES_TITLE' | translate }}</h3>
             <ul>
-              <li *ngFor="let inc of product.includesKeys">{{ inc | translate }}</li>
+              <li *ngFor="let inc of product.includesCustom">{{ inc }}</li>
             </ul>
           </div>
 

@@ -46,7 +46,7 @@
     <h3 class="product-title">
       <a [routerLink]="link">{{ product.title }}</a>
     </h3>
-    <p class="product-meta">{{ product.weight }} g • {{ product.chakraLabel | translate }}</p>
+    <p class="product-meta">{{ product.weight }} g<ng-container *ngIf="product.chakraLabel"> • {{ product.chakraLabel | translate }}</ng-container></p>
 
     <a class="product-card__link" [routerLink]="link">{{ 'PRODUCTS.VIEW_DETAILS' | translate }}</a>
 

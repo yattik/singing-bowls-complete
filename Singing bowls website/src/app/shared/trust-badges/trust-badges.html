@@ -1,0 +1,11 @@
+<ul class="trust-badges">
+  <li class="trust-badge" *ngFor="let badge of badges">
+    <span class="trust-badge__icon" aria-hidden="true">
+      <i class="fas" [ngClass]="badge.icon"></i>
+    </span>
+    <span class="trust-badge__content">
+      <span class="trust-badge__title">{{ badge.titleKey | translate }}</span>
+      <span class="trust-badge__text">{{ badge.textKey | translate }}</span>
+    </span>
+  </li>
+</ul>

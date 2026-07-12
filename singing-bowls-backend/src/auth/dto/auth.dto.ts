@@ -5,8 +5,12 @@ import {
   MaxLength,
   Matches,
   IsNotEmpty,
+  IsBoolean,
+  IsOptional,
+  Equals,
+  IsIn,
 } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class RegisterDto {
   @ApiProperty({ example: 'user@example.com' })
@@ -49,6 +53,33 @@ export class RegisterDto {
   @IsString()
   @IsNotEmpty({ message: 'CAPTCHA verification is required' })
   captchaToken: string;
+
+  @ApiProperty({
+    description:
+      'Mandatory acceptance of the Terms & Conditions and Privacy Policy. Must be true.',
+    example: true,
+  })
+  @IsBoolean()
+  @Equals(true, {
+    message: 'You must accept the Terms & Conditions and Privacy Policy to register.',
+  })
+  acceptedTerms: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Optional opt-in to marketing emails / newsletter.',
+    example: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  acceptsMarketing?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Language the consent wording was shown in (for proof of consent).',
+    example: 'fr',
+  })
+  @IsOptional()
+  @IsIn(['en', 'fr'])
+  language?: string;
 }
 
 export class LoginDto {
@@ -65,6 +96,32 @@ export class GoogleAuthDto {
   @ApiProperty()
   @IsString()
   idToken: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Terms & Privacy acceptance. Required by the client when signing UP with Google '
+      + '(ignored for returning users signing in).',
+    example: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  acceptedTerms?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Optional opt-in to marketing emails / newsletter (Google sign-up).',
+    example: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  acceptsMarketing?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Language the consent wording was shown in (for proof of consent).',
+    example: 'fr',
+  })
+  @IsOptional()
+  @IsIn(['en', 'fr'])
+  language?: string;
 }
 
 export class RefreshTokenDto {

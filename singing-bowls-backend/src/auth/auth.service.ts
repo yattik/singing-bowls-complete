@@ -16,6 +16,17 @@ import { PendingRegistration } from './entities/pending-registration.entity';
 import { RegisterDto, LoginDto, ResetPasswordDto } from './dto/auth.dto';
 import { EmailService } from '../email/email.service';
 import { CaptchaService } from '../common/captcha/captcha.service';
+import { NewsletterService } from '../newsletter/newsletter.service';
+import {
+  TERMS_CONSENT_VERSION,
+  normalizeConsentLanguage,
+} from './consent.constants';
+
+/** Client context captured for proof-of-consent records (marketing opt-in). */
+export interface ConsentRequestContext {
+  ipAddress?: string;
+  userAgent?: string;
+}
 
 @Injectable()
 export class AuthService {
@@ -34,14 +45,32 @@ export class AuthService {
     private configService: ConfigService,
     private emailService: EmailService,
     private captchaService: CaptchaService,
+    private newsletterService: NewsletterService,
   ) {}
 
   async register(registerDto: RegisterDto) {
-    const { email, password, confirmPassword, firstName, lastName, captchaToken } =
-      registerDto;
+    const {
+      email,
+      password,
+      confirmPassword,
+      firstName,
+      lastName,
+      captchaToken,
+      acceptedTerms,
+      acceptsMarketing,
+      language,
+    } = registerDto;
 
     // Verify reCAPTCHA token with Google
     await this.captchaService.verify(captchaToken);
+
+    // Terms acceptance is mandatory (also enforced by the DTO). Guard here too so
+    // the User can never be created without a recorded acceptance.
+    if (!acceptedTerms) {
+      throw new BadRequestException(
+        'You must accept the Terms & Conditions and Privacy Policy to register.',
+      );
+    }
 
     if (password !== confirmPassword) {
       throw new BadRequestException('Passwords do not match');
@@ -66,7 +95,8 @@ export class AuthService {
     // Delete any existing pending registration for this email
     await this.pendingRegistrationsRepository.delete({ email });
 
-    // Create pending registration
+    // Create pending registration (consent is carried over to the real User once
+    // the email is verified — see verifyEmail).
     const pendingRegistration = this.pendingRegistrationsRepository.create({
       email,
       passwordHash,
@@ -74,6 +104,10 @@ export class AuthService {
       lastName,
       otp,
       otpExpires,
+      acceptedTerms: true,
+      termsVersion: TERMS_CONSENT_VERSION,
+      acceptsMarketing: acceptsMarketing === true,
+      language: normalizeConsentLanguage(language),
     });
 
     await this.pendingRegistrationsRepository.save(pendingRegistration);
@@ -122,7 +156,14 @@ export class AuthService {
     };
   }
 
-  async googleLogin(idToken: string) {
+  async googleLogin(
+    idToken: string,
+    options: {
+      acceptedTerms?: boolean;
+      acceptsMarketing?: boolean;
+      language?: string;
+    } & ConsentRequestContext = {},
+  ) {
     // Verify Google ID token
     const client = new OAuth2Client(
       this.configService.get('GOOGLE_OAUTH_CLIENT_ID'),
@@ -149,6 +190,11 @@ export class AuthService {
       where: { googleId },
     });
 
+    // Whether this call results in a brand-new account (Google sign-UP) vs a
+    // returning user / linking to an existing email (sign-IN). Consent is only
+    // captured for a genuinely new account.
+    let isNewAccount = false;
+
     if (!user) {
       // Check if email exists
       user = await this.usersRepository.findOne({
@@ -163,7 +209,12 @@ export class AuthService {
         user.emailVerified = true;
         user.emailVerifiedAt = new Date();
       } else {
-        // Create new user
+        // Create new user. Completing Google OAuth is an explicit affirmative act
+        // that creates the account, so we record Terms acceptance now (the signup
+        // UI also surfaces the terms checkbox and passes acceptedTerms=true).
+        const now = new Date();
+        const wantsMarketing = options.acceptsMarketing === true;
+        isNewAccount = true;
         user = this.usersRepository.create({
           email,
           googleId,
@@ -173,11 +224,33 @@ export class AuthService {
           profilePhoto: picture,
           authProvider: 'google',
           emailVerified: true,
-          emailVerifiedAt: new Date(),
+          emailVerifiedAt: now,
+          acceptedTerms: true,
+          termsAcceptedAt: now,
+          termsVersion: TERMS_CONSENT_VERSION,
+          acceptsMarketing: wantsMarketing,
+          marketingConsentAt: wantsMarketing ? now : null,
         });
       }
 
       await this.usersRepository.save(user);
+    }
+
+    // Record the newsletter opt-in for newly-created Google accounts only.
+    // Best-effort — must not break sign-in.
+    if (isNewAccount && options.acceptsMarketing === true) {
+      try {
+        await this.newsletterService.recordAccountConsent(
+          user.email,
+          options.language,
+          { ipAddress: options.ipAddress, userAgent: options.userAgent },
+        );
+      } catch (error) {
+        console.error(
+          'Failed to record newsletter consent on Google sign-up:',
+          error?.message,
+        );
+      }
     }
 
     // Update last login
@@ -192,7 +265,10 @@ export class AuthService {
     };
   }
 
-  async verifyEmail(verifyEmailDto: { email: string; otp: string }) {
+  async verifyEmail(
+    verifyEmailDto: { email: string; otp: string },
+    ctx: ConsentRequestContext = {},
+  ) {
     const { email, otp } = verifyEmailDto;
 
     // Find pending registration
@@ -223,7 +299,11 @@ export class AuthService {
       throw new BadRequestException('Invalid OTP');
     }
 
-    // Create the actual user account
+    // Create the actual user account, carrying over the consent captured at
+    // registration. The email is now verified, so an opt-in becomes a confirmed
+    // (double) opt-in.
+    const now = new Date();
+    const wantsMarketing = pendingRegistration.acceptsMarketing === true;
     const user = this.usersRepository.create({
       email: pendingRegistration.email,
       passwordHash: pendingRegistration.passwordHash,
@@ -232,10 +312,32 @@ export class AuthService {
       displayName: `${pendingRegistration.firstName} ${pendingRegistration.lastName}`,
       authProvider: 'email',
       emailVerified: true,
-      emailVerifiedAt: new Date(),
+      emailVerifiedAt: now,
+      acceptedTerms: true,
+      termsAcceptedAt: now,
+      termsVersion: pendingRegistration.termsVersion || TERMS_CONSENT_VERSION,
+      acceptsMarketing: wantsMarketing,
+      marketingConsentAt: wantsMarketing ? now : null,
     });
 
     await this.usersRepository.save(user);
+
+    // Record the newsletter/marketing opt-in in the proof-of-consent ledger.
+    // Best-effort: never let a newsletter write fail account creation.
+    if (wantsMarketing) {
+      try {
+        await this.newsletterService.recordAccountConsent(
+          user.email,
+          pendingRegistration.language,
+          ctx,
+        );
+      } catch (error) {
+        console.error(
+          'Failed to record newsletter consent on email verification:',
+          error?.message,
+        );
+      }
+    }
 
     // Delete pending registration
     await this.pendingRegistrationsRepository.delete({ email });

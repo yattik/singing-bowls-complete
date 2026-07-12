@@ -15,18 +15,34 @@ password reset, and the guards/strategy other modules rely on.
   `null` (used for guest-capable endpoints: cart, order create, payments).
 - `guards/admin.guard.ts` — `ForbiddenException` unless `req.user.isAdmin`.
 - `entities/pending-registration.entity.ts` — pre-verification holding row (email,
-  passwordHash, OTP, `otpExpires`, `otpAttempts`). No `User` exists until verified.
+  passwordHash, OTP, `otpExpires`, `otpAttempts`, plus consent captured at sign-up:
+  `acceptedTerms`, `termsVersion`, `acceptsMarketing`, `language`). No `User` exists
+  until verified.
 - `dto/auth.dto.ts` — Register/Login/Google/Refresh/ForgotPassword/ResetPassword/VerifyEmail.
+  `RegisterDto` requires `acceptedTerms` (`@Equals(true)`) and takes optional
+  `acceptsMarketing` + `language` (`en`|`fr`); `GoogleAuthDto` takes the same optional
+  consent trio for Google sign-UP.
+- `consent.constants.ts` — `TERMS_CONSENT_VERSION`, canonical `TERMS_CONSENT_STATEMENTS`
+  (en/fr), `normalizeConsentLanguage`. Bump the version when the terms wording changes;
+  keep in sync with the frontend i18n key `AUTH.ACCEPT_TERMS_HTML`.
 
 **Flows:**
-- **Register:** verify reCAPTCHA (shared `CaptchaService`) → check email free → hash password → create
-  `PendingRegistration` + 6-digit OTP (10 min) → email OTP (non-blocking). Returns
-  `{ message, email }`; **no tokens yet**.
+- **Register:** verify reCAPTCHA (shared `CaptchaService`) → **require `acceptedTerms`** →
+  check email free → hash password → create `PendingRegistration` + 6-digit OTP (10 min),
+  **storing the consent** (terms + version, marketing opt-in, language) → email OTP
+  (non-blocking). Returns `{ message, email }`; **no tokens yet**.
 - **Verify email:** match OTP (count failures, discard after 5) → create real `User`
-  (`emailVerified`) → delete pending → issue tokens.
+  (`emailVerified`), **copying consent from the pending row** (`termsAcceptedAt`,
+  `termsVersion`, `acceptsMarketing`, `marketingConsentAt`). If marketing was opted in,
+  record it in the newsletter proof-of-consent ledger via
+  `NewsletterService.recordAccountConsent` (best-effort; the verified email makes it a
+  double opt-in). Then delete pending → issue tokens.
 - **Login:** only for `authProvider === 'email'`; bcrypt compare; updates `lastLoginAt`.
 - **Google:** verify ID token via `google-auth-library`; link to existing email or create
-  a new `google` user (auto-verified).
+  a new `google` user (auto-verified). For a **newly-created** account, consent is
+  recorded (terms accepted, `termsVersion`, and — if the client passed
+  `acceptsMarketing` — the newsletter opt-in via `NewsletterService`); returning users
+  signing in are unaffected.
 - **Password reset:** `forgot-password` sets reset OTP (10 min, attempt-capped), never
   reveals if the email exists; `reset-password` verifies OTP and sets new hash.
 - **Tokens:** access `{type, userId, email, isAdmin}` signed with `JWT_SECRET`/
@@ -34,8 +50,9 @@ password reset, and the guards/strategy other modules rely on.
   `JWT_REFRESH_EXPIRATION`. `refresh` issues a fresh pair. Logout is a stub (no blacklist).
 
 **Depends on:** `User` repo, `EmailService`, `@nestjs/jwt`, `ConfigService`,
-`CaptchaService` (`../common/captcha/` — shared reCAPTCHA verify), bcrypt,
-google-auth-library.
+`CaptchaService` (`../common/captcha/` — shared reCAPTCHA verify),
+`NewsletterService` (`../newsletter/` — records marketing consent; `AuthModule` imports
+`NewsletterModule`), bcrypt, google-auth-library.
 **Used by:** every guarded module; `req.user` is the full `User` entity.
 
 **Conventions & gotchas:**
@@ -49,6 +66,14 @@ google-auth-library.
   regex uses lookaheads + `.{8,}`; do **not** reintroduce a restrictive trailing class like
   `[a-zA-Z\d@$!%*?&]` — it rejects valid passwords containing other symbols (e.g. the
   hyphens in Apple Keychain passwords such as `sikjek-Kutdew-haxdy1`).
+- **Consent (GDPR / French law):** terms acceptance is mandatory and enforced twice (DTO
+  `@Equals(true)` + a guard in `register`); marketing is a separate optional opt-in, never
+  implied. Consent is captured on the `PendingRegistration` and only becomes a `User`
+  (and a newsletter subscriber) after OTP verification — i.e. double opt-in. The
+  marketing subscribe is best-effort and must never break account creation. `verifyEmail`
+  and `googleLogin` accept a client-context arg (`{ ipAddress, userAgent }`, built by
+  `extractConsentContext` in the controller) that is stored in the newsletter ledger as
+  proof of consent.
 - `cleanupExpiredPendingRegistrations()` exists but isn't scheduled — call if needed.
 
 **Related:** `../users/MEMORY.md`, `../email/MEMORY.md`, steering `backend.md`.

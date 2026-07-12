@@ -116,6 +116,35 @@ export interface OrderFilters {
   dateTo?: string;
 }
 
+export interface AdminUser {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  displayName: string | null;
+  authProvider: 'email' | 'google';
+  emailVerified: boolean;
+  isAdmin: boolean;
+  acceptedTerms: boolean;
+  termsAcceptedAt: string | null;
+  acceptsMarketing: boolean;
+  marketingConsentAt: string | null;
+  storeCreditBalance: number;
+  lastLoginAt: string | null;
+  createdAt: string;
+}
+
+export interface AdminUsersResponse {
+  data: AdminUser[];
+  pagination: { page: number; limit: number; total: number; totalPages: number };
+}
+
+export interface UserFilters {
+  page?: number;
+  limit?: number;
+  search?: string;
+}
+
 export interface CreateProductPayload {
   sku: string;
   slug: string;
@@ -227,5 +256,26 @@ export class AdminService {
 
   updateOrderStatus(id: string, payload: { status: string; trackingNumber?: string; carrier?: string; adminNotes?: string }): Observable<AdminOrder> {
     return this.http.patch<AdminOrder>(`${this.apiUrl}/orders/${id}/status`, payload);
+  }
+
+  // ─── Users ───────────────────────────────────────────
+
+  getUsers(filters: UserFilters = {}): Observable<AdminUsersResponse> {
+    let params = new HttpParams();
+    if (filters.page) params = params.set('page', filters.page.toString());
+    if (filters.limit) params = params.set('limit', filters.limit.toString());
+    if (filters.search?.trim()) params = params.set('search', filters.search.trim());
+
+    return this.http.get<AdminUsersResponse>(`${this.apiUrl}/users`, { params }).pipe(
+      catchError(error => {
+        console.error('Error fetching admin users:', error);
+        return of({ data: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } });
+      })
+    );
+  }
+
+  /** All newsletter opt-in email addresses (across every page) for copying. */
+  getMarketingEmails(): Observable<{ count: number; emails: string[] }> {
+    return this.http.get<{ count: number; emails: string[] }>(`${this.apiUrl}/users/marketing-emails`);
   }
 }

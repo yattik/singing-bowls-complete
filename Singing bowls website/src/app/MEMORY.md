@@ -20,7 +20,7 @@ interceptor, and shared models. This is the map of "what page does what".
 | `/admin` (+ children) | `admin/admin-layout/` | `adminGuard` |
 
 Admin children: `''` dashboard, `products`, `products/new`, `products/:id/edit`,
-`discount-codes`, `orders`, `orders/:id`. See `admin/MEMORY.md`.
+`discount-codes`, `orders`, `orders/:id`, `users`. See `admin/MEMORY.md`.
 
 ## Feature components (storefront)
 
@@ -38,7 +38,12 @@ Admin children: `''` dashboard, `products`, `products/new`, `products/:id/edit`,
   `pending` in the admin dashboard. Stripe form-close is left to the webhook/verify flow
   (don't cancel — the charge may be completing). Cancellation feedback uses a toast because
   `paymentError` only renders inside the payment panels.
-- `signin/` — multi-step: login, register → OTP, forgot-password → OTP → reset.
+- `signin/` — multi-step: login, register → OTP, forgot-password → OTP → reset. The
+  signup step has two consent checkboxes (GDPR / French law): a **mandatory** Terms +
+  Privacy acceptance (links to `/info/terms` + `/info/privacy`) and an **optional**
+  marketing/newsletter opt-in. `onSignUp` blocks until terms are accepted and sends
+  `acceptedTerms`/`acceptsMarketing`/`language` to `/auth/register`; the Google button is
+  likewise gated on terms in signup mode.
 - `otp-verification/` — reusable 6-digit OTP entry (register + reset flows). The resend
   cooldown is **timestamp-based** (remaining seconds are computed from an end time each
   tick, plus a `visibilitychange` listener) so it doesn't stall when the tab is
@@ -69,7 +74,19 @@ Singleton services hold state in `BehaviorSubject`s; components subscribe to `*$
   vs. authenticated backend); merges guest→user on login.
 - **Toast** — `ToastService.toasts$` (rendered by `shared/toast`).
 - **Products** — `ProductCatalogService` caches the catalogue; also exposes label maps
-  (`CHAKRA_MAP`, `TYPE_MAP`, `CATEGORY_GROUPS`) and `buildProductPresentation`.
+  (`CHAKRA_MAP`, `TYPE_MAP`, `CATEGORY_GROUPS`) and `buildProductPresentation(product, lang)`.
+  - **Note/chakra:** `Product.chakra` is `ChakraKey | null`; there is **no default note**
+    (a product with no backend `chakra` shows none). `chakraLabel` is `''` in that case and
+    every template guards the note with `*ngIf`. Don't reintroduce a `|| 'heart'` fallback.
+  - **"What's included":** admin-editable per-language list stored **only** in
+    `product.metadata.includes = { en: [], fr: [] }` and resolved by
+    `resolveIncludesFromMetadata(metadata, lang)` → `ProductPresentation.includesCustom`
+    (plain text). There are **no per-type defaults** — when the admin sets nothing the
+    list is empty and the section is hidden (`PRODUCT_META_BY_TYPE` no longer carries
+    `includesKeys`). Callers must pass the active language (`translate.currentLang`) to
+    `buildProductPresentation`.
+  - **PDP layout:** on `product-detail`, the audio player sits directly below the price
+    (above add-to-cart); the SKU/"Référence" line is intentionally not rendered.
 
 ## Conventions & gotchas
 - Add new routes here and guard them appropriately. New top-level features get their own

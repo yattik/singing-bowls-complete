@@ -283,6 +283,14 @@
     "THIRD": "A – Third eye",
     "CROWN": "B – Crown"
   },
+  "TRUST": {
+    "SECURE_PAYMENT_TITLE": "Secure payment",
+    "SECURE_PAYMENT_TEXT": "Encrypted checkout with Stripe & PayPal",
+    "FAST_SHIPPING_TITLE": "Fast shipping",
+    "FAST_SHIPPING_TEXT": "Orders dispatched within 24–48h",
+    "EASY_RETURNS_TITLE": "Returns policy",
+    "EASY_RETURNS_TEXT": "Returns accepted within 21 days"
+  },
   "AUTH": {
     "SIGN_IN": "Sign In",
     "SIGN_UP": "Sign Up",
@@ -310,6 +318,10 @@
     "PASSWORD_HINT": "Password must be at least 6 characters",
     "SHOW_PASSWORD": "Show password",
     "HIDE_PASSWORD": "Hide password",
+    "ACCEPT_TERMS_HTML": "I have read and accept the <a href=\"/info/terms\" target=\"_blank\" rel=\"noopener\">Terms &amp; Conditions of Sale</a> and the <a href=\"/info/privacy\" target=\"_blank\" rel=\"noopener\">Privacy Policy</a>, and I agree to be contacted by email about my orders.",
+    "MARKETING_OPTIN": "I'd like to receive the newsletter: wellness &amp; Ayurvedic tips, new products and exclusive offers.",
+    "MARKETING_OPTIN_HINT": "Optional. You can unsubscribe at any time from any email.",
+    "ACCEPT_TERMS_REQUIRED": "Please accept the Terms & Conditions and Privacy Policy to create your account.",
     "MY_ACCOUNT": "My Account",
     "WELCOME": "Welcome",
     "MEMBER_SINCE": "Member since",

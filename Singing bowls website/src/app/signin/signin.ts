@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild, PLATFORM_ID, Inject } from '@angular/core
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../services/auth.service';
 import { CartService } from '../cart/cart';
 import { UserCredentials, UserRegistration } from '../models/user.model';
@@ -42,11 +42,14 @@ export class SignInComponent implements OnInit {
     password: '',
     confirmPassword: '',
     firstName: '',
-    lastName: ''
+    lastName: '',
+    acceptedTerms: false,
+    acceptsMarketing: false
   };
 
   errorMessage = '';
   successMessage = '';
+  termsError = '';
   isLoading = false;
   showPassword = false;
   showConfirmPassword = false;
@@ -60,8 +63,15 @@ export class SignInComponent implements OnInit {
     private authService: AuthService,
     private cartService: CartService,
     private router: Router,
+    private translate: TranslateService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {}
+
+  /** Current UI language normalized to a supported consent language ('en' | 'fr'). */
+  private get consentLanguage(): 'en' | 'fr' {
+    const lang = (this.translate.currentLang || this.translate.defaultLang || 'en').toLowerCase();
+    return lang.startsWith('fr') ? 'fr' : 'en';
+  }
 
   ngOnInit(): void {
     // Don't redirect here - let the auth guard handle redirects
@@ -146,8 +156,18 @@ export class SignInComponent implements OnInit {
     if (response.credential) {
       this.isLoading = true;
       this.errorMessage = '';
-      
-      this.authService.googleLogin(response.credential).subscribe({
+
+      // Pass consent only when signing UP (new account). For returning users
+      // signing in, the backend ignores it.
+      const consent = this.mode === 'signup'
+        ? {
+            acceptedTerms: this.signUpData.acceptedTerms === true,
+            acceptsMarketing: this.signUpData.acceptsMarketing === true,
+            language: this.consentLanguage
+          }
+        : undefined;
+
+      this.authService.googleLogin(response.credential, consent).subscribe({
         next: (authResponse) => {
           this.isLoading = false;
           this.successMessage = 'Google login successful!';
@@ -182,6 +202,7 @@ export class SignInComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
     this.captchaError = '';
+    this.termsError = '';
 
     // Render reCAPTCHA when switching to signup mode
     if (mode === 'signup') {
@@ -241,6 +262,13 @@ export class SignInComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
     this.captchaError = '';
+    this.termsError = '';
+
+    // Terms & Conditions + Privacy acceptance is mandatory (GDPR / French law).
+    if (!this.signUpData.acceptedTerms) {
+      this.termsError = this.translate.instant('AUTH.ACCEPT_TERMS_REQUIRED');
+      return;
+    }
 
     // Validate reCAPTCHA
     if (!this.captchaToken) {
@@ -252,7 +280,12 @@ export class SignInComponent implements OnInit {
 
     console.log('📝 Submitting registration for:', this.signUpData.email);
 
-    this.authService.register({ ...this.signUpData, captchaToken: this.captchaToken }).subscribe({
+    this.authService.register({
+      ...this.signUpData,
+      captchaToken: this.captchaToken,
+      acceptsMarketing: this.signUpData.acceptsMarketing === true,
+      language: this.consentLanguage
+    }).subscribe({
       next: (response) => {
         console.log('✅ Registration API response:', response);
         console.log('📧 Email from response:', response.email);
@@ -373,14 +406,18 @@ export class SignInComponent implements OnInit {
     this.successMessage = '';
     this.captchaError = '';
     this.isLoading = false;
-    // Reset form to allow re-registration
+    // Reset form to allow re-registration. Consent is intentionally reset to
+    // false so the user must actively re-accept the terms (GDPR / French law).
     this.signUpData = {
       email: this.signUpData.email, // Keep email for convenience
       password: '',
       confirmPassword: '',
       firstName: this.signUpData.firstName,
-      lastName: this.signUpData.lastName
+      lastName: this.signUpData.lastName,
+      acceptedTerms: false,
+      acceptsMarketing: false
     };
+    this.termsError = '';
     // The signup form (and its reCAPTCHA host element) was destroyed when we
     // switched to the OTP screen. Re-render the widget once Angular recreates
     // the host element on the next change-detection pass.
@@ -476,7 +513,14 @@ export class SignInComponent implements OnInit {
   onGoogleSignIn(): void {
     this.errorMessage = '';
     this.successMessage = '';
-    
+    this.termsError = '';
+
+    // When signing UP with Google, Terms & Privacy acceptance is mandatory too.
+    if (this.mode === 'signup' && !this.signUpData.acceptedTerms) {
+      this.termsError = this.translate.instant('AUTH.ACCEPT_TERMS_REQUIRED');
+      return;
+    }
+
     if (typeof google !== 'undefined' && google.accounts) {
       // Use renderButton to create a proper popup experience
       // Create a temporary container for the button

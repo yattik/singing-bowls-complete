@@ -10,12 +10,14 @@ import { User } from '../users/entities/user.entity';
 import { PendingRegistration } from './entities/pending-registration.entity';
 import { EmailModule } from '../email/email.module';
 import { CaptchaModule } from '../common/captcha/captcha.module';
+import { NewsletterModule } from '../newsletter/newsletter.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([User, PendingRegistration]),
     PassportModule,
     CaptchaModule,
+    NewsletterModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({

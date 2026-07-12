@@ -116,6 +116,89 @@ export class AdminService {
     };
   }
 
+  /**
+   * Paginated, searchable list of registered users for the admin panel.
+   * Explicitly selects only non-sensitive columns (never passwordHash / OTP /
+   * reset tokens) so no secret can leak regardless of serialization.
+   */
+  async getUsers(page: number = 1, limit: number = 20, search?: string) {
+    const pageNum = Math.max(1, Number(page) || 1);
+    const limitNum = Math.min(100, Math.max(1, Number(limit) || 20));
+
+    const query = this.usersRepository
+      .createQueryBuilder('user')
+      .select([
+        'user.id',
+        'user.email',
+        'user.firstName',
+        'user.lastName',
+        'user.displayName',
+        'user.authProvider',
+        'user.emailVerified',
+        'user.isAdmin',
+        'user.acceptedTerms',
+        'user.termsAcceptedAt',
+        'user.acceptsMarketing',
+        'user.marketingConsentAt',
+        'user.storeCreditBalance',
+        'user.lastLoginAt',
+        'user.createdAt',
+      ])
+      .orderBy('user.createdAt', 'DESC');
+
+    if (search && search.trim()) {
+      query.andWhere(
+        '(user.email ILIKE :search OR user.firstName ILIKE :search OR user.lastName ILIKE :search OR user.displayName ILIKE :search)',
+        { search: `%${search.trim()}%` },
+      );
+    }
+
+    query.skip((pageNum - 1) * limitNum).take(limitNum);
+
+    const [users, total] = await query.getManyAndCount();
+
+    return {
+      data: users.map((u) => ({
+        ...u,
+        // decimal columns come back as strings from pg — expose a number.
+        storeCreditBalance: Number(u.storeCreditBalance) || 0,
+      })),
+      pagination: {
+        page: pageNum,
+        limit: limitNum,
+        total,
+        totalPages: Math.ceil(total / limitNum),
+      },
+    };
+  }
+
+  /**
+   * All email addresses of users who opted in to marketing (newsletter = yes),
+   * for the admin to copy and email personally. Soft-deleted users are excluded
+   * by TypeORM automatically. Returns lowercase-deduplicated addresses newest
+   * first, plus the count.
+   */
+  async getMarketingEmails() {
+    const rows = await this.usersRepository.find({
+      where: { acceptsMarketing: true },
+      select: ['email'],
+      order: { createdAt: 'DESC' },
+    });
+
+    const seen = new Set<string>();
+    const emails: string[] = [];
+    for (const row of rows) {
+      const email = (row.email || '').trim();
+      const key = email.toLowerCase();
+      if (email && !seen.has(key)) {
+        seen.add(key);
+        emails.push(email);
+      }
+    }
+
+    return { count: emails.length, emails };
+  }
+
   async getAllOrders(
     page: number = 1,
     limit: number = 20,

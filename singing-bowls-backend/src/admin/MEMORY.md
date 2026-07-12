@@ -6,15 +6,22 @@ configured admin emails on startup.
 
 **Key files:**
 - `admin.controller.ts` — `/admin`, guarded by **`JwtAuthGuard` + `AdminGuard`**:
-  `GET dashboard`; orders `GET orders` (filter: page/limit/status/search/date),
+  `GET dashboard`; `GET users` (registered-user list; filter: page/limit/search),
+  `GET users/marketing-emails` (all newsletter opt-in addresses for copy-to-clipboard);
+  orders `GET orders` (filter: page/limit/status/search/date),
   `GET orders/:id`, `PATCH orders/:id/status` (delegates to `OrdersService.updateStatus`);
   products `GET products` (includes inactive), `GET products/:id`, `POST products`,
   `PATCH products/:id`, `DELETE products/:id` (soft delete),
   `PATCH products/:id/toggle-featured`, `PATCH products/:id/toggle-active`;
   media `POST media` (multipart `file` → `StorageService.upload` → `{url,key,mediaType}`,
   size cap `STORAGE_MAX_UPLOAD_MB`), `DELETE media` (`{url}` → `StorageService.delete`).
-- `admin.service.ts` — dashboard aggregation, admin product list/detail, product
-  create/update/delete, featured + active toggles, `transformAdminProduct`. Includes
+- `admin.service.ts` — dashboard aggregation, `getUsers` (paginated/searchable user list
+  that **explicitly selects only non-sensitive columns** — never passwordHash/OTP/reset
+  tokens — and exposes `storeCreditBalance` as a number plus consent flags
+  `acceptedTerms`/`acceptsMarketing`), admin product list/detail, product
+  create/update/delete, featured + active toggles, `transformAdminProduct`,
+  `getMarketingEmails` (deduped, lowercase-keyed list of `acceptsMarketing` users'
+  emails). Includes
   inactive products and full `translations`/`media` for editing. Media URLs are
   **resolved for display** via `resolveMediaUrl` (relative `assets/Bowls data/...` seed
   paths → `MEDIA_BASE_URL`/S3), mirroring `ProductsService`, so the admin shows the same

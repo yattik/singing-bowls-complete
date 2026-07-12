@@ -83,6 +83,28 @@ export class User {
   @Column({ default: false })
   isAdmin: boolean;
 
+  // ─── Consent (GDPR / French law) ─────────────────────────────────────────
+  // Mandatory acceptance of the Terms & Conditions (CGV) + Privacy Policy at
+  // sign-up. We keep the timestamp and the wording version as proof of consent.
+  @Column({ default: false })
+  acceptedTerms: boolean;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  termsAcceptedAt: Date;
+
+  @Column({ length: 20, nullable: true })
+  termsVersion: string;
+
+  // Optional, opt-in marketing consent (newsletter / promotions). Must be a
+  // free, specific, unambiguous choice — never pre-ticked (CNIL/RGPD). The
+  // newsletter_subscribers ledger holds the full proof-of-consent record; this
+  // flag is the quick per-user view used by the admin panel.
+  @Column({ default: false })
+  acceptsMarketing: boolean;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  marketingConsentAt: Date;
+
   // Authoritative store-credit balance (refunds for returns, goodwill grants,
   // etc.). Mutated only inside pessimistic-locked transactions in
   // StoreCreditService so concurrent checkouts can't double-spend. The

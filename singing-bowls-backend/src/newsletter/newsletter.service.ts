@@ -35,8 +35,32 @@ export class NewsletterService {
   ) {}
 
   async subscribe(dto: SubscribeNewsletterDto, ctx: ConsentContext) {
-    const email = dto.email.trim().toLowerCase();
-    const language = dto.language === 'fr' ? 'fr' : 'en';
+    return this.upsertSubscription(dto.email, dto.language, ctx);
+  }
+
+  /**
+   * Record newsletter/marketing consent captured during account registration or
+   * social sign-up. Uses the same proof-of-consent ledger as the public form,
+   * minus the CAPTCHA: the surrounding auth flow already gates abuse and, for
+   * email sign-ups, the address is verified by OTP before this runs (effectively
+   * a double opt-in). Best-effort — callers must not let a newsletter write break
+   * account creation.
+   */
+  async recordAccountConsent(
+    email: string,
+    language: string | undefined,
+    ctx: ConsentContext = {},
+  ) {
+    return this.upsertSubscription(email, language, ctx);
+  }
+
+  private async upsertSubscription(
+    rawEmail: string,
+    rawLanguage: string | undefined,
+    ctx: ConsentContext,
+  ) {
+    const email = rawEmail.trim().toLowerCase();
+    const language = rawLanguage === 'fr' ? 'fr' : 'en';
     const consentStatement =
       NEWSLETTER_CONSENT_STATEMENTS[language] || NEWSLETTER_CONSENT_STATEMENTS.en;
 

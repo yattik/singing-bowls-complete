@@ -16,9 +16,11 @@ by auth, orders, cart, store credit, discounts).
 (`@Exclude`), `firstName`/`lastName`/`displayName`, `profilePhoto`, `authProvider`
 (`email`|`google`), `googleId`, email-verification fields (`emailVerified`,
 `emailVerificationOtp`, …), password-reset fields (`passwordResetOtp`,
-`passwordResetAttempts`, …), `isAdmin`, **`storeCreditBalance`** (`decimal(10,2)`,
-authoritative — mutated only under lock by store-credit), `lastLoginAt`, timestamps,
-soft-delete `deletedAt`. Relations: `addresses`, `orders`, `cartItems`.
+`passwordResetAttempts`, …), `isAdmin`, **consent** (`acceptedTerms`, `termsAcceptedAt`,
+`termsVersion`, `acceptsMarketing`, `marketingConsentAt` — captured at sign-up; see
+`../auth/MEMORY.md`), **`storeCreditBalance`** (`decimal(10,2)`, authoritative — mutated
+only under lock by store-credit), `lastLoginAt`, timestamps, soft-delete `deletedAt`.
+Relations: `addresses`, `orders`, `cartItems`.
 
 **Conventions & gotchas:**
 - `PATCH /me` **strips privileged/sensitive fields** (`isAdmin`, `passwordHash`,

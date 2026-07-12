@@ -272,3 +272,57 @@
     font-size: 1.5rem;
   }
 }
+
+/* Consent checkboxes (terms + marketing opt-in) */
+.consent-group {
+  gap: 0.85rem;
+}
+
+.consent-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-weight: 400 !important;
+  cursor: pointer;
+  line-height: 1.45;
+}
+
+.consent-checkbox input[type='checkbox'] {
+  width: 1.1rem;
+  height: 1.1rem;
+  min-width: 1.1rem;
+  margin-top: 0.15rem;
+  accent-color: #4e6e5d;
+  cursor: pointer;
+}
+
+.consent-text {
+  font-size: 0.88rem;
+  color: #3b2a20;
+}
+
+.consent-text a {
+  color: #4e6e5d;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.consent-text a:hover {
+  color: #3b2a20;
+}
+
+.consent-hint {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  color: #8a7a6c;
+}
+
+.consent-checkbox.consent-error .consent-text {
+  color: #c33;
+}
+
+.consent-checkbox.consent-error input[type='checkbox'] {
+  outline: 2px solid #c33;
+  outline-offset: 2px;
+}

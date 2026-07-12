@@ -7,10 +7,13 @@ and hold shared client state in RxJS `BehaviorSubject`s. All HTTP uses
 **Files:**
 - `auth.service.ts` — **auth + session state**. Exposes `currentUser$` / `isAuthenticated$`.
   `register`, `verifyOtp`, `resendOtp`, `login`, `googleLogin`, `forgotPassword`,
-  `resetPassword`, `refreshToken`, `logout`. Persists `accessToken`/`refreshToken`/
-  `currentUser` in `localStorage`; `initializeAuthState()` (run by `APP_INITIALIZER`)
-  restores the cached user and verifies in the background. Defines the `User` interface
-  reused across the app. NOTE: backend returns auth responses **directly** (not wrapped).
+  `resetPassword`, `refreshToken`, `logout`. `register` sends consent
+  (`acceptedTerms` required, optional `acceptsMarketing` + `language`); `googleLogin`
+  takes an optional consent arg forwarded for Google sign-UP. Persists
+  `accessToken`/`refreshToken`/`currentUser` in `localStorage`; `initializeAuthState()`
+  (run by `APP_INITIALIZER`) restores the cached user and verifies in the background.
+  Defines the `User` interface (incl. `acceptsMarketing`) reused across the app. NOTE:
+  backend returns auth responses **directly** (not wrapped).
 - `order.service.ts` — `createOrder`, `getOrders`, `getOrderById`, `cancelOrder`,
   `completeFreeOrder`, `verifyPayment` (calls `/payments/verify-intent`). Defines
   `CreateOrderData` (items + shipping/billing + `discountCode` + `storeCreditAmount`).

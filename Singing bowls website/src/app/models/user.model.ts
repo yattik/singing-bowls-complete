@@ -28,4 +28,8 @@ export interface UserRegistration extends UserCredentials {
   firstName: string;
   lastName: string;
   confirmPassword: string;
+  /** Mandatory acceptance of Terms & Conditions + Privacy Policy (GDPR/French law). */
+  acceptedTerms: boolean;
+  /** Optional opt-in to marketing emails / newsletter. */
+  acceptsMarketing: boolean;
 }

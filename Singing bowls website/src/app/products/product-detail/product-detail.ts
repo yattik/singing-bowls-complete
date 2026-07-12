@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { switchMap, of } from 'rxjs';
 import { CartService } from '../../cart/cart';
 import { ImageLightboxComponent } from '../../shared/image-lightbox/image-lightbox';
+import { TrustBadgesComponent } from '../../shared/trust-badges/trust-badges';
 import {
   Product,
   ProductCatalogService,
@@ -22,7 +23,7 @@ interface DetailProduct extends Product, ProductPresentation {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule, ImageLightboxComponent],
+  imports: [CommonModule, RouterModule, TranslateModule, ImageLightboxComponent, TrustBadgesComponent],
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.css'
 })
@@ -174,7 +175,7 @@ export class ProductDetailComponent implements OnInit {
   }
 
   private hydrateProduct(baseProduct: Product): DetailProduct {
-    const presentation = buildProductPresentation(baseProduct);
+    const presentation = buildProductPresentation(baseProduct, this.translate.currentLang || 'en');
     const quantity = this.getQuantityInCart(baseProduct.id);
 
     return {

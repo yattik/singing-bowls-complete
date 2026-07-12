@@ -144,3 +144,22 @@
 .action-btn.primary:hover {
   background: #2d2d4e;
 }
+
+/* Clickable stat card (Users -> /admin/users) */
+.stat-card-link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.stat-card-link .stat-card-arrow {
+  margin-left: auto;
+  color: #ccc;
+  font-size: 0.9rem;
+  transition: color 0.2s, transform 0.2s;
+}
+
+.stat-card-link:hover .stat-card-arrow {
+  color: #4e6e5d;
+  transform: translateX(3px);
+}

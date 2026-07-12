@@ -267,6 +267,32 @@
         </div>
       </div>
 
+      <!-- Consent: mandatory Terms/Privacy + optional marketing opt-in (GDPR / French law) -->
+      <div class="form-group consent-group">
+        <label class="consent-checkbox" [class.consent-error]="termsError">
+          <input
+            type="checkbox"
+            name="acceptedTerms"
+            [(ngModel)]="signUpData.acceptedTerms"
+            (ngModelChange)="termsError = ''"
+          />
+          <span class="consent-text" [innerHTML]="'AUTH.ACCEPT_TERMS_HTML' | translate"></span>
+        </label>
+        <small *ngIf="termsError" class="captcha-error">{{ termsError }}</small>
+
+        <label class="consent-checkbox">
+          <input
+            type="checkbox"
+            name="acceptsMarketing"
+            [(ngModel)]="signUpData.acceptsMarketing"
+          />
+          <span class="consent-text">
+            {{ 'AUTH.MARKETING_OPTIN' | translate }}
+            <span class="consent-hint">{{ 'AUTH.MARKETING_OPTIN_HINT' | translate }}</span>
+          </span>
+        </label>
+      </div>
+
       <!-- reCAPTCHA widget -->
       <div class="form-group recaptcha-container">
         <div id="signup-recaptcha"></div>

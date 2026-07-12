@@ -139,7 +139,7 @@ export class Home implements OnInit, OnDestroy {
       const product = this.transformFeatured(bp);
       return {
         ...product,
-        ...buildProductPresentation(product),
+        ...buildProductPresentation(product, this.translate.currentLang || 'en'),
         quantity: this.getQuantityInCart(product.id)
       } as FeaturedCardView;
     });
@@ -151,7 +151,7 @@ export class Home implements OnInit, OnDestroy {
       id: bp.id,
       title: bp.title,
       type: bp.type,
-      chakra: bp.chakra || 'heart',
+      chakra: bp.chakra || null,
       weight: bp.weight ? bp.weight * 1000 : 0,
       price: bp.price,
       originalPrice: bp.originalPrice ?? undefined,
@@ -163,6 +163,7 @@ export class Home implements OnInit, OnDestroy {
       images: bp.images,
       audio: bp.audio,
       videos: bp.videos,
+      metadata: bp.metadata ?? undefined,
     };
   }
 

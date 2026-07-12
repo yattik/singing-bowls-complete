@@ -16,6 +16,8 @@ export interface User {
   createdAt: Date;
   authProvider: 'email' | 'google';
   lastLogin: Date;
+  acceptsMarketing?: boolean;
+  acceptedTerms?: boolean;
 }
 
 export interface AuthResponse {
@@ -159,6 +161,9 @@ export class AuthService {
     firstName: string;
     lastName: string;
     captchaToken: string;
+    acceptedTerms: boolean;
+    acceptsMarketing?: boolean;
+    language?: string;
   }): Observable<PendingRegistrationResponse> {
     return this.http.post<PendingRegistrationResponse>(`${this.apiUrl}/auth/register`, data);
   }
@@ -192,8 +197,11 @@ export class AuthService {
     );
   }
 
-  googleLogin(idToken: string): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/google`, { idToken }).pipe(
+  googleLogin(
+    idToken: string,
+    consent?: { acceptedTerms?: boolean; acceptsMarketing?: boolean; language?: string }
+  ): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/google`, { idToken, ...consent }).pipe(
       tap(response => this.handleAuthSuccess(response))
     );
   }

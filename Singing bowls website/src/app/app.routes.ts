@@ -18,6 +18,7 @@ import { ProductFormComponent } from './admin/product-form/product-form';
 import { AdminDiscountCodesComponent } from './admin/admin-discount-codes/admin-discount-codes';
 import { AdminOrdersComponent } from './admin/admin-orders/admin-orders';
 import { AdminOrderDetailComponent } from './admin/admin-order-detail/admin-order-detail';
+import { AdminUsersComponent } from './admin/admin-users/admin-users';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'AUMSHOP — Accueil' },
@@ -42,6 +43,7 @@ export const routes: Routes = [
       { path: 'discount-codes', component: AdminDiscountCodesComponent, title: 'Admin — Discount Codes' },
       { path: 'orders', component: AdminOrdersComponent, title: 'Admin — Orders' },
       { path: 'orders/:id', component: AdminOrderDetailComponent, title: 'Admin — Order Detail' },
+      { path: 'users', component: AdminUsersComponent, title: 'Admin — Users' },
     ]
   }
 ];

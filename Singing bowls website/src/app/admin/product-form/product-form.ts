@@ -18,6 +18,8 @@ interface TranslationEntry {
   title: string;
   description: string;
   shortDescription: string;
+  /** Admin-editable "What's included" lines for this language (stored in product.metadata.includes). */
+  includes: string[];
 }
 
 @Component({
@@ -51,12 +53,16 @@ export class ProductFormComponent implements OnInit {
 
   // Translations
   translations: TranslationEntry[] = [
-    { language: 'en', title: '', description: '', shortDescription: '' },
-    { language: 'fr', title: '', description: '', shortDescription: '' }
+    { language: 'en', title: '', description: '', shortDescription: '', includes: [] },
+    { language: 'fr', title: '', description: '', shortDescription: '', includes: [] }
   ];
 
   // Media
   mediaEntries: MediaEntry[] = [];
+
+  // Raw product metadata (jsonb) preserved across edits so admin-managed extras
+  // (e.g. seeded sNo/note) survive. "What's included" is merged into metadata.includes on save.
+  private metadata: Record<string, any> | null = null;
 
   // Reference data
   categories = Object.keys(CATEGORY_GROUPS);
@@ -122,9 +128,13 @@ export class ProductFormComponent implements OnInit {
     this.diameterCm = p.diameterCm;
     this.featured = p.featured;
     this.isActive = p.isActive;
+    this.metadata = p.metadata ?? null;
 
     // Update available types for the selected category
     this.onCategoryChange();
+
+    // Per-language "What's included" lines live in metadata.includes = { en: [], fr: [] }.
+    const includesByLang: Record<string, string[]> = this.metadata?.['includes'] || {};
 
     // Populate translations
     if (p.translations?.length) {
@@ -132,7 +142,8 @@ export class ProductFormComponent implements OnInit {
         language: t.language,
         title: t.title,
         description: t.description || '',
-        shortDescription: t.shortDescription || ''
+        shortDescription: t.shortDescription || '',
+        includes: Array.isArray(includesByLang[t.language]) ? [...includesByLang[t.language]] : []
       }));
     }
 
@@ -174,7 +185,8 @@ export class ProductFormComponent implements OnInit {
         language: available.code,
         title: '',
         description: '',
-        shortDescription: ''
+        shortDescription: '',
+        includes: []
       });
     }
   }
@@ -187,6 +199,21 @@ export class ProductFormComponent implements OnInit {
 
   getLanguageLabel(code: string): string {
     return this.languages.find(l => l.code === code)?.label || code;
+  }
+
+  // ─── "What's included" management (per language) ────────
+
+  addIncludeItem(t: TranslationEntry): void {
+    t.includes.push('');
+  }
+
+  removeIncludeItem(t: TranslationEntry, index: number): void {
+    t.includes.splice(index, 1);
+  }
+
+  /** Stable identity for *ngFor over primitive-string arrays so inputs keep focus while typing. */
+  trackByIndex(index: number): number {
+    return index;
   }
 
   // ─── Media management ───────────────────────────────────
@@ -263,7 +290,13 @@ export class ProductFormComponent implements OnInit {
       diameterCm: this.diameterCm || undefined,
       featured: this.featured,
       isActive: this.isActive,
-      translations: this.translations.filter(t => t.title.trim()),
+      metadata: this.buildMetadata(),
+      translations: this.translations.filter(t => t.title.trim()).map(t => ({
+        language: t.language,
+        title: t.title,
+        description: t.description,
+        shortDescription: t.shortDescription
+      })),
       media: this.mediaEntries.filter(m => m.url.trim()).map((m, i) => ({
         mediaType: m.mediaType,
         url: m.url.trim(),
@@ -298,6 +331,31 @@ export class ProductFormComponent implements OnInit {
         }
       });
     }
+  }
+
+  /**
+   * Merge the per-language "What's included" lines into the preserved product metadata.
+   * Existing metadata keys (e.g. seeded sNo/note) are kept intact; empty lines are dropped.
+   * Returns `{}` when there is nothing to store.
+   */
+  private buildMetadata(): Record<string, any> {
+    const base: Record<string, any> = this.metadata ? { ...this.metadata } : {};
+
+    const includes: Record<string, string[]> = {};
+    for (const t of this.translations) {
+      const items = t.includes.map(s => s.trim()).filter(s => s.length > 0);
+      if (items.length) {
+        includes[t.language] = items;
+      }
+    }
+
+    if (Object.keys(includes).length) {
+      base['includes'] = includes;
+    } else {
+      delete base['includes'];
+    }
+
+    return base;
   }
 
   private validateForm(): boolean {

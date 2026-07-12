@@ -63,6 +63,24 @@ export class AdminController {
     return this.adminService.getDashboardStats();
   }
 
+  @Get('users')
+  @ApiOperation({ summary: 'Get all registered users (admin)' })
+  async getUsers(
+    @Query('page') page: number = 1,
+    @Query('limit') limit: number = 20,
+    @Query('search') search?: string,
+  ) {
+    return this.adminService.getUsers(page, limit, search);
+  }
+
+  @Get('users/marketing-emails')
+  @ApiOperation({
+    summary: 'Get all newsletter opt-in emails (admin) for copying into a mail client',
+  })
+  async getMarketingEmails() {
+    return this.adminService.getMarketingEmails();
+  }
+
   @Get('orders')
   @ApiOperation({ summary: 'Get all orders (admin)' })
   async getAllOrders(

@@ -1,0 +1,115 @@
+<div class="admin-users">
+  <div class="page-header">
+    <div class="header-left">
+      <h1>Users</h1>
+      <span class="user-count" *ngIf="!loading">{{ totalUsers }} registered user{{ totalUsers !== 1 ? 's' : '' }}</span>
+    </div>
+    <div class="header-right">
+      <button class="copy-emails-btn" (click)="copyNewsletterEmails()" [disabled]="copying"
+              title="Copy the email addresses of everyone who opted in to the newsletter">
+        <i class="fas" [ngClass]="copying ? 'fa-spinner fa-spin' : 'fa-envelope'"></i>
+        {{ copying ? 'Copying…' : 'Copy newsletter emails' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="copy-feedback" *ngIf="copyFeedback" [ngClass]="copyFeedbackOk ? 'ok' : 'err'">
+    <i class="fas" [ngClass]="copyFeedbackOk ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    {{ copyFeedback }}
+  </div>
+
+  <!-- Search bar -->
+  <div class="filters-bar">
+    <div class="filter-row">
+      <div class="search-bar">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" [(ngModel)]="search" (ngModelChange)="onSearchChange()"
+               placeholder="Search by name or email..." class="search-input" />
+        <button *ngIf="search" class="clear-search" (click)="clearSearch()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="loading">
+    <i class="fas fa-spinner fa-spin"></i> Loading users...
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="!loading && users.length === 0">
+    <i class="fas fa-users"></i>
+    <p *ngIf="search">No users match your search.</p>
+    <p *ngIf="!search">No registered users yet.</p>
+  </div>
+
+  <!-- Users table -->
+  <div class="table-container" *ngIf="!loading && users.length > 0">
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th class="col-name">Name</th>
+          <th class="col-email">Email</th>
+          <th class="col-method">Sign-up</th>
+          <th class="col-verified">Verified</th>
+          <th class="col-marketing">Newsletter</th>
+          <th class="col-credit">Store credit</th>
+          <th class="col-date">Joined</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users">
+          <td class="col-name">
+            <span class="user-name">{{ fullName(user) }}</span>
+            <span class="badge badge-admin" *ngIf="user.isAdmin">Admin</span>
+          </td>
+          <td class="col-email">
+            <a class="user-email" [href]="'mailto:' + user.email">{{ user.email }}</a>
+          </td>
+          <td class="col-method">
+            <span class="method" [ngClass]="user.authProvider === 'google' ? 'method-google' : 'method-email'">
+              <i [class]="user.authProvider === 'google' ? 'fab fa-google' : 'fas fa-envelope'"></i>
+              {{ user.authProvider === 'google' ? 'Google' : 'Email' }}
+            </span>
+          </td>
+          <td class="col-verified">
+            <span class="badge" [ngClass]="user.emailVerified ? 'badge-yes' : 'badge-muted'">
+              <i [class]="user.emailVerified ? 'fas fa-check-circle' : 'fas fa-clock'"></i>
+              {{ user.emailVerified ? 'Verified' : 'Pending' }}
+            </span>
+          </td>
+          <td class="col-marketing">
+            <span class="badge" [ngClass]="user.acceptsMarketing ? 'badge-yes' : 'badge-muted'"
+                  [title]="user.marketingConsentAt ? ('Opted in on ' + (user.marketingConsentAt | date:'medium')) : 'Not subscribed'">
+              {{ user.acceptsMarketing ? 'Subscribed' : 'No' }}
+            </span>
+          </td>
+          <td class="col-credit">
+            <span class="store-credit" [class.has-credit]="user.storeCreditBalance > 0">
+              €{{ user.storeCreditBalance | number:'1.2-2' }}
+            </span>
+          </td>
+          <td class="col-date">
+            <span class="date-main">{{ user.createdAt | date:'MMM d, y' }}</span>
+            <span class="date-time">{{ user.createdAt | date:'HH:mm' }}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button class="page-btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+      <i class="fas fa-chevron-left"></i>
+    </button>
+    <button *ngFor="let p of getPageNumbers()" class="page-btn" [class.active]="p === currentPage" (click)="goToPage(p)">
+      {{ p }}
+    </button>
+    <button class="page-btn" [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+      <i class="fas fa-chevron-right"></i>
+    </button>
+    <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+  </div>
+</div>

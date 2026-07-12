@@ -38,14 +38,15 @@
       </div>
     </div>
 
-    <div class="stat-card">
+    <a routerLink="/admin/users" class="stat-card stat-card-link" title="View all registered users">
       <div class="stat-icon users"><i class="fas fa-users"></i></div>
       <div class="stat-info">
         <span class="stat-value">{{ stats.users.total }}</span>
         <span class="stat-label">Total Users</span>
         <span class="stat-sub">{{ stats.users.recent }} new in 30 days</span>
       </div>
-    </div>
+      <i class="fas fa-chevron-right stat-card-arrow"></i>
+    </a>
   </div>
 
   <div class="quick-actions" *ngIf="!loading">
@@ -56,6 +57,9 @@
       </a>
       <a routerLink="/admin/products/new" class="action-btn primary">
         <i class="fas fa-plus"></i> Add New Product
+      </a>
+      <a routerLink="/admin/users" class="action-btn">
+        <i class="fas fa-users"></i> View Users
       </a>
     </div>
   </div>

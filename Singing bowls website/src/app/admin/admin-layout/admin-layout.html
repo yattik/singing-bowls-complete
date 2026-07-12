@@ -20,6 +20,10 @@
         <i class="fas fa-shopping-bag"></i>
         <span *ngIf="!sidebarCollapsed">Orders</span>
       </a>
+      <a routerLink="/admin/users" routerLinkActive="active" class="nav-item">
+        <i class="fas fa-users"></i>
+        <span *ngIf="!sidebarCollapsed">Users</span>
+      </a>
       <a routerLink="/admin/discount-codes" routerLinkActive="active" class="nav-item">
         <i class="fas fa-tags"></i>
         <span *ngIf="!sidebarCollapsed">Discount Codes</span>

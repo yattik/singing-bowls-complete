@@ -110,3 +110,4 @@ finally {
     Remove-Job -Name "SB_Dev_Backend","SB_Dev_Frontend" -Force -ErrorAction SilentlyContinue
     Write-Host "Both servers stopped." -ForegroundColor Green
 }
+#End

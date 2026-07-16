@@ -456,5 +456,8 @@
     "REASON_ORDER_PAYMENT": "Utilisé sur une commande",
     "REASON_ORDER_RELEASE": "Avoir restitué",
     "BALANCE_AFTER": "Solde"
+  },
+  "APP": {
+    "UPDATE_AVAILABLE": "Une nouvelle version est disponible — la page va se rafraîchir automatiquement."
   }
 }

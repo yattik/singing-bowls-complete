@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { RouterOutlet, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import { CartService } from './cart/cart';
 import { AuthService, User } from './services/auth.service';
 import { ToastComponent } from './shared/toast/toast';
+import { VersionCheckService } from './services/version-check.service';
 import { Subscription } from 'rxjs';
 import { environment } from '../environments/environment';
 
@@ -15,7 +16,7 @@ import { environment } from '../environments/environment';
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App implements OnDestroy {
+export class App implements OnInit, OnDestroy {
   private readonly supportedLanguages = new Set(['en', 'fr']);
   private readonly defaultLanguage = this.normalizeToSupported(environment.defaultLanguage);
   currentLang: string;
@@ -30,7 +31,8 @@ export class App implements OnDestroy {
   constructor(
     private translate: TranslateService,
     public cartService: CartService,
-    public authService: AuthService
+    public authService: AuthService,
+    private versionCheck: VersionCheckService
   ) {
     const saved = localStorage.getItem('lang') as string | null;
     const initial = this.normalizeLanguage(saved || navigator.language || this.defaultLanguage);
@@ -51,6 +53,11 @@ export class App implements OnDestroy {
     });
   }
   
+  ngOnInit() {
+    // Detect new deployments and auto-refresh stale clients (production only).
+    this.versionCheck.start();
+  }
+
   ngOnDestroy() {
     if (this.cartSubscription) {
       this.cartSubscription.unsubscribe();

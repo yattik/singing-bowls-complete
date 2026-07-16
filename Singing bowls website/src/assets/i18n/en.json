@@ -456,5 +456,8 @@
     "REASON_ORDER_PAYMENT": "Applied to order",
     "REASON_ORDER_RELEASE": "Credit returned",
     "BALANCE_AFTER": "Balance"
+  },
+  "APP": {
+    "UPDATE_AVAILABLE": "A new version is available — the page will refresh automatically."
   }
 }

@@ -77,8 +77,34 @@ if [[ "${DRY_RUN:-0}" == "1" ]]; then
   exit 0
 fi
 
-echo "==> Uploading build to S3..."
-aws s3 sync "$DIST_DIR/" "s3://$S3_BUCKET/" --delete --region "$AWS_REGION"
+echo "==> Uploading build to S3 (two-tier cache headers)..."
+
+# Pass 1 — fingerprinted, immutable assets (hashed JS/CSS/media). Safe to cache
+# forever because a new build changes the filename. --delete prunes old bundles.
+# Exclude the files that must always be revalidated (handled in pass 2).
+aws s3 sync "$DIST_DIR/" "s3://$S3_BUCKET/" --delete --region "$AWS_REGION" \
+  --cache-control "public, max-age=31536000, immutable" \
+  --exclude "index.html" \
+  --exclude "version.json" \
+  --exclude "assets/i18n/*"
+
+# Pass 2 — revalidate-every-load files. These keep stable URLs, so a stale copy
+# in a returning visitor's browser is exactly what breaks the site after a
+# deploy. no-cache forces the browser to revalidate on each load; combined with
+# the CloudFront invalidation below, returning users pick up the new build.
+aws s3 cp "$DIST_DIR/index.html" "s3://$S3_BUCKET/index.html" --region "$AWS_REGION" \
+  --cache-control "no-cache, must-revalidate" \
+  --content-type "text/html; charset=utf-8"
+
+aws s3 cp "$DIST_DIR/version.json" "s3://$S3_BUCKET/version.json" --region "$AWS_REGION" \
+  --cache-control "no-cache, must-revalidate" \
+  --content-type "application/json"
+
+if [[ -d "$DIST_DIR/assets/i18n" ]]; then
+  aws s3 cp "$DIST_DIR/assets/i18n/" "s3://$S3_BUCKET/assets/i18n/" --recursive --region "$AWS_REGION" \
+    --cache-control "no-cache, must-revalidate" \
+    --content-type "application/json"
+fi
 
 # --- Invalidate CloudFront -------------------------------------------------
 echo "==> Invalidating CloudFront cache (/*)..."

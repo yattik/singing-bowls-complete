@@ -1,10 +1,12 @@
-import { ApplicationConfig, provideZoneChangeDetection, APP_INITIALIZER } from '@angular/core';
+import { ApplicationConfig, provideZoneChangeDetection, APP_INITIALIZER, ErrorHandler } from '@angular/core';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptorsFromDi, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { AuthInterceptor } from './interceptors/auth.interceptor';
 import { AuthService } from './services/auth.service';
+import { GlobalErrorHandler } from './core/global-error-handler';
+import { APP_VERSION } from '../environments/version';
 import { 
   SocialAuthServiceConfig, 
   GoogleLoginProvider, 
@@ -65,10 +67,14 @@ export const appConfig: ApplicationConfig = {
       } as SocialAuthServiceConfig,
     },
     SocialAuthService,
+    { provide: ErrorHandler, useClass: GlobalErrorHandler },
     provideTranslateService({
       loader: provideTranslateHttpLoader({
         prefix: './assets/i18n/',
-        suffix: '.json'
+        // Cache-bust the (non-fingerprinted) translation files per build so a
+        // freshly-loaded bundle never pairs with a stale cached JSON (which
+        // renders raw keys like TRUST.SECURE_PAYMENT_TITLE).
+        suffix: `.json?v=${APP_VERSION}`
       }),
       defaultLanguage: environment.defaultLanguage
     })

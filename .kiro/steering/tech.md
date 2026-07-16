@@ -138,3 +138,36 @@ Implications for agents:
 - The frontend deployment does **not** ship the `assets/Bowls data/` media; product media
   is served from S3 via `MEDIA_BASE_URL`, so all API media URLs must be resolved through
   `src/common/media-url.util.ts` (relative paths render as broken images in prod).
+
+## The site is LIVE — and the production DB does NOT auto-migrate (READ THIS)
+
+The site is **live in production** (frontend at `https://www.aumvibrations.com`, backend API
+on Render, backed by a real PostgreSQL database with real customer/order data). Treat every
+change as reaching real users and real data.
+
+**Schema auto-sync is only ON in local dev.** In production `synchronize` is **off**, so
+adding/removing/renaming a TypeORM `@Column`, `@Entity`, index, enum value, or relation
+updates the schema **only on the developer's local DB** — it does **NOT** change the
+production database. If prod code expects a column that prod's DB doesn't have, the app
+throws at runtime (e.g. `column "X" does not exist`) and can take down login/checkout.
+
+**Rule for agents — whenever a change alters the DB schema, you MUST:**
+1. **Tell the owner explicitly** that this change requires a production database update
+   (call it out clearly in your summary — don't bury it).
+2. **List exactly what changed** (table + column names, types, defaults, nullability).
+3. **Give a ready-to-run command** to apply it to prod, preferring idempotent SQL:
+   - Column names are the **camelCase entity property names** and Postgres folds unquoted
+     identifiers to lowercase, so the SQL **must double-quote** them, e.g.
+     `ALTER TABLE users ADD COLUMN IF NOT EXISTS "acceptedTerms" boolean NOT NULL DEFAULT false;`
+   - Match the entity exactly: `@Column({ default: X })` → `NOT NULL DEFAULT X`;
+     `nullable: true` → nullable; `length: N` → `varchar(N)`; `timestamptz`/`jsonb`/etc. as declared.
+   - Use `ADD COLUMN IF NOT EXISTS` (Postgres 15) so it's safe to re-run.
+4. Note the alternative (set Render env `DB_SYNCHRONIZE=true`, restart once, then set back
+   to `false`) but prefer explicit SQL/migrations — leaving `synchronize` on in prod can
+   silently alter/drop columns.
+
+**What counts as a schema change:** new/renamed/removed entity columns, new entities/tables,
+changed column type/length/nullability/default, new enum values, new indexes/uniques,
+new relations (FKs). **Not** a schema change: writing into an existing `jsonb` column such
+as `products.metadata` (e.g. the admin "What's included" list lives in `metadata.includes`),
+frontend-only changes, or new endpoints that don't touch the schema.

@@ -40,10 +40,15 @@ password reset, and the guards/strategy other modules rely on.
 - **Login:** only for `authProvider === 'email'`; bcrypt compare; updates `lastLoginAt`.
 - **Google:** verify ID token via `google-auth-library` against `GOOGLE_OAUTH_CLIENT_ID`
   (used as both the `OAuth2Client` id and the `audience`); the frontend must issue the
-  token with the **same** client id (`environment.googleClientId`). If the env var is
-  missing the service throws `Google sign-in is not configured`; if verification fails
-  the real reason (audience mismatch, expired token, clock skew) is logged via `Logger`
-  and the client gets a generic `Invalid Google token`. Then link to existing email or
+  token with the **same** client id (`environment.googleClientId`). The configured id is
+  trimmed and stripped of surrounding quotes before use (env dashboards often add a
+  trailing space/newline or quotes, which otherwise cause a "Wrong recipient" audience
+  mismatch). If the env var is missing the service throws `Google sign-in is not
+  configured`; if verification fails the real reason (audience mismatch, expired token,
+  clock skew) plus the token's `aud`/`iss`/`exp` is logged via `Logger` and the client
+  gets a generic `Invalid Google token`. Note: `google-auth-library` only checks the
+  audience when the configured value is **non-empty**, so an empty/whitespace env var
+  fails with "Wrong recipient" rather than silently passing. Then link to existing email or
   create a new `google` user (auto-verified). For a **newly-created** account, consent is
   recorded (terms accepted, `termsVersion`, and — if the client passed
   `acceptsMarketing` — the newsletter opt-in via `NewsletterService`); returning users

@@ -166,8 +166,13 @@ export class AuthService {
       language?: string;
     } & ConsentRequestContext = {},
   ) {
-    // Verify Google ID token
-    const clientId = this.configService.get<string>('GOOGLE_OAUTH_CLIENT_ID');
+    // Verify Google ID token.
+    // Sanitize the configured client id: env dashboards (e.g. Render) commonly
+    // introduce surrounding quotes or a trailing space/newline, which would make
+    // the audience check fail with a misleading "Invalid Google token" even
+    // though the id "looks" correct.
+    const rawClientId = this.configService.get<string>('GOOGLE_OAUTH_CLIENT_ID');
+    const clientId = rawClientId?.trim().replace(/^["']|["']$/g, '');
 
     if (!clientId) {
       // Misconfiguration (e.g. env var not set on the server) — surface it as a
@@ -176,6 +181,13 @@ export class AuthService {
         'GOOGLE_OAUTH_CLIENT_ID is not configured; cannot verify Google ID token.',
       );
       throw new UnauthorizedException('Google sign-in is not configured');
+    }
+
+    if (rawClientId !== clientId) {
+      this.logger.warn(
+        'GOOGLE_OAUTH_CLIENT_ID contained surrounding quotes/whitespace; ' +
+          'sanitized before use. Fix the env var to avoid audience mismatches.',
+      );
     }
 
     const client = new OAuth2Client(clientId);
@@ -190,10 +202,19 @@ export class AuthService {
     } catch (error) {
       // Log the real reason (audience mismatch, expired token, clock skew, etc.)
       // so failures are diagnosable; the client still gets a generic message.
+      // Decode the token WITHOUT verifying just to surface the mismatching claims
+      // (never trusted for auth — only for the log line).
+      const claims = this.decodeJwtClaims(idToken);
+      const audMatches = claims?.aud === clientId;
       this.logger.warn(
         `Google ID token verification failed: ${
           error instanceof Error ? error.message : String(error)
-        }`,
+        } | token.aud=${claims?.aud ?? 'n/a'} audMatchesConfig=${audMatches} ` +
+          `iss=${claims?.iss ?? 'n/a'} expInPast=${
+            typeof claims?.exp === 'number'
+              ? claims.exp < Math.floor(Date.now() / 1000)
+              : 'n/a'
+          }`,
       );
       throw new UnauthorizedException('Invalid Google token');
     }
@@ -286,6 +307,22 @@ export class AuthService {
       user: this.sanitizeUser(user),
       ...tokens,
     };
+  }
+
+  /**
+   * Decode a JWT's payload WITHOUT verifying its signature. Used only to enrich
+   * diagnostic logs when Google token verification fails — never for auth.
+   */
+  private decodeJwtClaims(
+    jwt: string,
+  ): { aud?: string; iss?: string; exp?: number; email?: string } | null {
+    try {
+      const parts = jwt?.split('.');
+      if (!parts || parts.length !== 3) return null;
+      return JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    } catch {
+      return null;
+    }
   }
 
   async verifyEmail(

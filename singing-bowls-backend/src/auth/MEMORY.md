@@ -38,8 +38,13 @@ password reset, and the guards/strategy other modules rely on.
   `NewsletterService.recordAccountConsent` (best-effort; the verified email makes it a
   double opt-in). Then delete pending → issue tokens.
 - **Login:** only for `authProvider === 'email'`; bcrypt compare; updates `lastLoginAt`.
-- **Google:** verify ID token via `google-auth-library`; link to existing email or create
-  a new `google` user (auto-verified). For a **newly-created** account, consent is
+- **Google:** verify ID token via `google-auth-library` against `GOOGLE_OAUTH_CLIENT_ID`
+  (used as both the `OAuth2Client` id and the `audience`); the frontend must issue the
+  token with the **same** client id (`environment.googleClientId`). If the env var is
+  missing the service throws `Google sign-in is not configured`; if verification fails
+  the real reason (audience mismatch, expired token, clock skew) is logged via `Logger`
+  and the client gets a generic `Invalid Google token`. Then link to existing email or
+  create a new `google` user (auto-verified). For a **newly-created** account, consent is
   recorded (terms accepted, `termsVersion`, and — if the client passed
   `acceptsMarketing` — the newsletter opt-in via `NewsletterService`); returning users
   signing in are unaffected.

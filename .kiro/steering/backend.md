@@ -23,6 +23,14 @@ You're editing the **`singing-bowls-backend`** NestJS + TypeORM + PostgreSQL API
   (auth optional, sets `req.user` or null), `AdminGuard` (requires `isAdmin`).
 - Money is `decimal(10,2)` EUR; entities are the schema (dev auto-syncs, prod uses
   `DB_SYNCHRONIZE` once / migrations). Multi-currency is not implemented.
+- **The production DB is LIVE and does NOT auto-migrate.** Any change to an entity's
+  columns/tables/enums/indexes/relations updates only your local dev DB. Whenever a change
+  alters the schema you **must explicitly tell the owner** and hand them a ready-to-run,
+  idempotent migration — quoted-camelCase SQL, e.g.
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS "acceptedTerms" boolean NOT NULL DEFAULT false;`
+  matching the entity exactly. Writing into an existing `jsonb` column (e.g.
+  `products.metadata`) is **not** a schema change. See `tech.md` → "The site is LIVE" for
+  the full rule.
 - Multi-step money operations use DB transactions + `pessimistic_write` locks and are
   written to be **idempotent** (stock, store credit, discount usage). Preserve that.
 - Read config via `ConfigService` (keys documented in `.env.example`); never hard-code

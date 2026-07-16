@@ -1,5 +1,6 @@
 import {
   Injectable,
+  Logger,
   UnauthorizedException,
   ConflictException,
   BadRequestException,
@@ -30,6 +31,7 @@ export interface ConsentRequestContext {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
   private readonly SALT_ROUNDS = 12;
   // Max wrong OTP guesses before the code is invalidated. With a 6-digit code
   // (1,000,000 combinations) this keeps an online brute force infeasible even
@@ -165,18 +167,39 @@ export class AuthService {
     } & ConsentRequestContext = {},
   ) {
     // Verify Google ID token
-    const client = new OAuth2Client(
-      this.configService.get('GOOGLE_OAUTH_CLIENT_ID'),
-    );
+    const clientId = this.configService.get<string>('GOOGLE_OAUTH_CLIENT_ID');
+
+    if (!clientId) {
+      // Misconfiguration (e.g. env var not set on the server) — surface it as a
+      // server error rather than a misleading "Invalid Google token".
+      this.logger.error(
+        'GOOGLE_OAUTH_CLIENT_ID is not configured; cannot verify Google ID token.',
+      );
+      throw new UnauthorizedException('Google sign-in is not configured');
+    }
+
+    const client = new OAuth2Client(clientId);
 
     let payload;
     try {
       const ticket = await client.verifyIdToken({
         idToken,
-        audience: this.configService.get('GOOGLE_OAUTH_CLIENT_ID'),
+        audience: clientId,
       });
       payload = ticket.getPayload();
     } catch (error) {
+      // Log the real reason (audience mismatch, expired token, clock skew, etc.)
+      // so failures are diagnosable; the client still gets a generic message.
+      this.logger.warn(
+        `Google ID token verification failed: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      throw new UnauthorizedException('Invalid Google token');
+    }
+
+    if (!payload) {
+      this.logger.warn('Google ID token verified but returned an empty payload.');
       throw new UnauthorizedException('Invalid Google token');
     }
 

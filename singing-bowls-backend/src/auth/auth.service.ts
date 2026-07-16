@@ -4,6 +4,7 @@ import {
   UnauthorizedException,
   ConflictException,
   BadRequestException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -11,7 +12,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
-import { OAuth2Client } from 'google-auth-library';
+import { OAuth2Client, TokenPayload } from 'google-auth-library';
 import { User } from '../users/entities/user.entity';
 import { PendingRegistration } from './entities/pending-registration.entity';
 import { RegisterDto, LoginDto, ResetPasswordDto } from './dto/auth.dto';
@@ -190,39 +191,7 @@ export class AuthService {
       );
     }
 
-    const client = new OAuth2Client(clientId);
-
-    let payload;
-    try {
-      const ticket = await client.verifyIdToken({
-        idToken,
-        audience: clientId,
-      });
-      payload = ticket.getPayload();
-    } catch (error) {
-      // Log the real reason (audience mismatch, expired token, clock skew, etc.)
-      // so failures are diagnosable; the client still gets a generic message.
-      // Decode the token WITHOUT verifying just to surface the mismatching claims
-      // (never trusted for auth — only for the log line).
-      const claims = this.decodeJwtClaims(idToken);
-      const audMatches = claims?.aud === clientId;
-      this.logger.warn(
-        `Google ID token verification failed: ${
-          error instanceof Error ? error.message : String(error)
-        } | token.aud=${claims?.aud ?? 'n/a'} audMatchesConfig=${audMatches} ` +
-          `iss=${claims?.iss ?? 'n/a'} expInPast=${
-            typeof claims?.exp === 'number'
-              ? claims.exp < Math.floor(Date.now() / 1000)
-              : 'n/a'
-          }`,
-      );
-      throw new UnauthorizedException('Invalid Google token');
-    }
-
-    if (!payload) {
-      this.logger.warn('Google ID token verified but returned an empty payload.');
-      throw new UnauthorizedException('Invalid Google token');
-    }
+    const payload = await this.verifyGoogleIdToken(idToken, clientId);
 
     const { email, sub: googleId, given_name, family_name, picture } = payload;
 
@@ -307,6 +276,290 @@ export class AuthService {
       user: this.sanitizeUser(user),
       ...tokens,
     };
+  }
+
+  /**
+   * Verify locally first. Only certificate/runtime failures may use Google's
+   * independently verified tokeninfo fallback; definitive token failures stay 401.
+   */
+  private async verifyGoogleIdToken(
+    idToken: string,
+    clientId: string,
+  ): Promise<TokenPayload> {
+    const client = new OAuth2Client({
+      clientId,
+      transporterOptions: { timeout: 5000, retry: false },
+    });
+
+    try {
+      const ticket = await this.withGoogleVerificationTimeout(
+        client.verifyIdToken({ idToken, audience: clientId }),
+        6000,
+      );
+      const payload = ticket.getPayload();
+
+      if (!payload) {
+        throw new Error('google_empty_payload');
+      }
+
+      return this.validateGoogleTokenPayload(payload, clientId);
+    } catch (primaryError) {
+      const reason = this.googleVerificationFailureCode(primaryError);
+      const claims = this.decodeJwtClaims(idToken);
+      const now = Math.floor(Date.now() / 1000);
+      const issuerIsGoogle =
+        claims?.iss === 'accounts.google.com' ||
+        claims?.iss === 'https://accounts.google.com';
+
+      if (!this.isGoogleVerificationFallbackEligible(primaryError)) {
+        this.logger.warn(
+          `Google ID token rejected: reason=${reason} ` +
+            `audMatchesConfig=${claims?.aud === clientId} ` +
+            `issuerIsGoogle=${issuerIsGoogle} ` +
+            `expInPast=${
+              typeof claims?.exp === 'number' ? claims.exp < now : 'n/a'
+            }`,
+        );
+        throw new UnauthorizedException('Invalid Google token');
+      }
+
+      this.logger.warn(
+        `Primary Google verification unavailable: reason=${reason}; ` +
+          'attempting strict tokeninfo fallback',
+      );
+
+      try {
+        const payload = await this.verifyGoogleIdTokenWithTokenInfo(
+          idToken,
+          clientId,
+        );
+        this.logger.warn(
+          `Google tokeninfo fallback succeeded after primary failure: reason=${reason}`,
+        );
+        return payload;
+      } catch (fallbackError) {
+        const fallbackReason = this.googleVerificationFailureCode(fallbackError);
+
+        if (fallbackError instanceof ServiceUnavailableException) {
+          this.logger.error(
+            `Both Google verification paths unavailable: primary=${reason} ` +
+              `fallback=${fallbackReason}`,
+          );
+          throw fallbackError;
+        }
+
+        this.logger.warn(
+          `Google tokeninfo fallback rejected token: reason=${fallbackReason}`,
+        );
+        throw new UnauthorizedException('Invalid Google token');
+      }
+    }
+  }
+
+  private async verifyGoogleIdTokenWithTokenInfo(
+    idToken: string,
+    clientId: string,
+  ): Promise<TokenPayload> {
+    let response: Response;
+
+    try {
+      response = await fetch('https://oauth2.googleapis.com/tokeninfo', {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({ id_token: idToken }),
+        signal: AbortSignal.timeout(5000),
+      });
+    } catch {
+      throw new ServiceUnavailableException(
+        'Google sign-in is temporarily unavailable. Please try again.',
+      );
+    }
+
+    let data: Record<string, unknown>;
+    try {
+      data = (await response.json()) as Record<string, unknown>;
+    } catch {
+      throw new ServiceUnavailableException(
+        'Google sign-in is temporarily unavailable. Please try again.',
+      );
+    }
+
+    if (!response.ok) {
+      if (response.status === 400) {
+        throw new Error('google_tokeninfo_rejected');
+      }
+      throw new ServiceUnavailableException(
+        'Google sign-in is temporarily unavailable. Please try again.',
+      );
+    }
+
+    const stringClaim = (name: string): string | undefined => {
+      const value = data[name];
+      return typeof value === 'string' && value.length > 0 ? value : undefined;
+    };
+    const numberClaim = (name: string): number | undefined =>
+      data[name] === undefined ? undefined : Number(data[name]);
+
+    const payload = {
+      iss: stringClaim('iss'),
+      aud: stringClaim('aud'),
+      azp: stringClaim('azp'),
+      sub: stringClaim('sub'),
+      email: stringClaim('email'),
+      email_verified:
+        data.email_verified === true || data.email_verified === 'true',
+      name: stringClaim('name'),
+      picture: stringClaim('picture'),
+      given_name: stringClaim('given_name'),
+      family_name: stringClaim('family_name'),
+      locale: stringClaim('locale'),
+      hd: stringClaim('hd'),
+      iat: numberClaim('iat'),
+      exp: numberClaim('exp'),
+      nbf: numberClaim('nbf'),
+    } as TokenPayload & { nbf?: number };
+
+    return this.validateGoogleTokenPayload(payload, clientId);
+  }
+
+  private validateGoogleTokenPayload(
+    payload: TokenPayload & { nbf?: number | string },
+    clientId: string,
+  ): TokenPayload {
+    const now = Math.floor(Date.now() / 1000);
+    const clockSkewSeconds = 300;
+    const maxExpirySeconds = 86_400;
+    const audience = payload.aud;
+    const audienceMatches = Array.isArray(audience)
+      ? audience.includes(clientId)
+      : audience === clientId;
+    const issuedAt = Number(payload.iat);
+    const expiresAt = Number(payload.exp);
+    const notBefore = payload.nbf === undefined ? undefined : Number(payload.nbf);
+
+    if (
+      payload.iss !== 'accounts.google.com' &&
+      payload.iss !== 'https://accounts.google.com'
+    ) {
+      throw new Error('google_claim_invalid_issuer');
+    }
+    if (!audienceMatches) {
+      throw new Error('google_claim_invalid_audience');
+    }
+    if (payload.azp && payload.azp !== clientId) {
+      throw new Error('google_claim_invalid_authorized_party');
+    }
+    if (!payload.sub) {
+      throw new Error('google_claim_missing_subject');
+    }
+    if (!payload.email || payload.email_verified !== true) {
+      throw new Error('google_claim_unverified_email');
+    }
+    if (!Number.isFinite(issuedAt) || !Number.isFinite(expiresAt)) {
+      throw new Error('google_claim_invalid_timestamps');
+    }
+    if (expiresAt < issuedAt) {
+      throw new Error('google_claim_invalid_lifetime');
+    }
+    if (now < issuedAt - clockSkewSeconds) {
+      throw new Error('google_claim_used_too_early');
+    }
+    if (now > expiresAt + clockSkewSeconds) {
+      throw new Error('google_claim_expired');
+    }
+    if (expiresAt >= now + maxExpirySeconds) {
+      throw new Error('google_claim_expiry_too_far');
+    }
+    if (
+      notBefore !== undefined &&
+      (!Number.isFinite(notBefore) || now < notBefore - clockSkewSeconds)
+    ) {
+      throw new Error('google_claim_not_active');
+    }
+
+    return {
+      ...payload,
+      iat: issuedAt,
+      exp: expiresAt,
+      email_verified: true,
+    };
+  }
+
+  private async withGoogleVerificationTimeout<T>(
+    operation: Promise<T>,
+    timeoutMs: number,
+  ): Promise<T> {
+    let timer: ReturnType<typeof setTimeout>;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(
+        () => reject(new Error('google_primary_timeout')),
+        timeoutMs,
+      );
+    });
+
+    try {
+      return await Promise.race([operation, timeout]);
+    } finally {
+      clearTimeout(timer!);
+    }
+  }
+
+  private isGoogleVerificationFallbackEligible(error: unknown): boolean {
+    return new Set([
+      'google_cert_fetch_failed',
+      'google_signing_key_missing',
+      'google_primary_timeout',
+      'google_empty_payload',
+    ]).has(this.googleVerificationFailureCode(error));
+  }
+
+  /** Map provider errors to bounded codes so credentials can never reach logs. */
+  private googleVerificationFailureCode(error: unknown): string {
+    if (error instanceof ServiceUnavailableException) {
+      return 'google_provider_unavailable';
+    }
+
+    const message = error instanceof Error ? error.message : '';
+    if (message.startsWith('google_')) return message;
+    if (message.includes('Failed to retrieve verification certificates')) {
+      return 'google_cert_fetch_failed';
+    }
+    if (message.includes('No pem found for envelope')) {
+      return 'google_signing_key_missing';
+    }
+    if (
+      message.includes('Wrong number of segments') ||
+      message.includes("Can't parse token")
+    ) {
+      return 'google_malformed_token';
+    }
+    if (message.includes('Invalid token signature')) {
+      return 'google_invalid_signature';
+    }
+    if (message.includes('Wrong recipient')) {
+      return 'google_claim_invalid_audience';
+    }
+    if (message.includes('Invalid issuer')) {
+      return 'google_claim_invalid_issuer';
+    }
+    if (
+      message.includes('Token used too early') ||
+      message.includes('Token used too late')
+    ) {
+      return 'google_claim_invalid_time_window';
+    }
+    if (
+      message.includes('issue time') ||
+      message.includes('expiration time') ||
+      message.includes('iat field') ||
+      message.includes('exp field')
+    ) {
+      return 'google_claim_invalid_timestamps';
+    }
+    return 'google_verification_error';
   }
 
   /**

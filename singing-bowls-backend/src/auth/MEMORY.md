@@ -38,21 +38,25 @@ password reset, and the guards/strategy other modules rely on.
   `NewsletterService.recordAccountConsent` (best-effort; the verified email makes it a
   double opt-in). Then delete pending → issue tokens.
 - **Login:** only for `authProvider === 'email'`; bcrypt compare; updates `lastLoginAt`.
-- **Google:** verify ID token via `google-auth-library` against `GOOGLE_OAUTH_CLIENT_ID`
-  (used as both the `OAuth2Client` id and the `audience`); the frontend must issue the
-  token with the **same** client id (`environment.googleClientId`). The configured id is
-  trimmed and stripped of surrounding quotes before use (env dashboards often add a
-  trailing space/newline or quotes, which otherwise cause a "Wrong recipient" audience
-  mismatch). If the env var is missing the service throws `Google sign-in is not
-  configured`; if verification fails the real reason (audience mismatch, expired token,
-  clock skew) plus the token's `aud`/`iss`/`exp` is logged via `Logger` and the client
-  gets a generic `Invalid Google token`. Note: `google-auth-library` only checks the
-  audience when the configured value is **non-empty**, so an empty/whitespace env var
-  fails with "Wrong recipient" rather than silently passing. Then link to existing email or
-  create a new `google` user (auto-verified). For a **newly-created** account, consent is
-  recorded (terms accepted, `termsVersion`, and — if the client passed
-  `acceptsMarketing` — the newsletter opt-in via `NewsletterService`); returning users
-  signing in are unaffected.
+- **Google:** verify the GIS ID token via `google-auth-library` against
+  `GOOGLE_OAUTH_CLIENT_ID` (used as both the `OAuth2Client` id and `audience`); the
+  frontend must issue the token with the **same** client id
+  (`environment.googleClientId`). The configured id is trimmed and stripped of
+  surrounding quotes before use. If the env var is missing, the service throws
+  `Google sign-in is not configured`. The primary verifier has a six-second overall
+  deadline and checks Google's signing certificates locally. Only certificate-fetch,
+  signing-key-rotation, timeout, or empty-payload failures may use Google's `tokeninfo`
+  endpoint as a fallback; malformed, bad-signature, wrong-audience, issuer, and time
+  failures remain `401` without a second provider call. Both successful paths share the
+  same strict claim validator (audience + authorized party, Google issuer, valid
+  issue/not-before/expiry times, subject, and verified email). Provider/network failures
+  return retryable `503` responses. Diagnostic logs contain bounded reason codes and
+  booleans, never provider messages or bearer tokens. The route is throttled to five
+  attempts per minute per client. The OAuth client **secret is not used** by this GIS
+  ID-token flow. Then link to an existing email or create a new `google` user
+  (auto-verified). For a **newly-created** account, consent is recorded (terms accepted,
+  `termsVersion`, and — if the client passed `acceptsMarketing` — the newsletter opt-in
+  via `NewsletterService`); returning users signing in are unaffected.
 - **Password reset:** `forgot-password` sets reset OTP (10 min, attempt-capped), never
   reveals if the email exists; `reset-password` verifies OTP and sets new hash.
 - **Tokens:** access `{type, userId, email, isAdmin}` signed with `JWT_SECRET`/

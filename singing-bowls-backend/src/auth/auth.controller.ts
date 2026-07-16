@@ -58,6 +58,7 @@ export class AuthController {
   }
 
   @Post('google')
+  @Throttle({ default: { limit: 5, ttl: 60 } })
   @ApiOperation({ summary: 'Login with Google OAuth' })
   async googleAuth(@Body() googleAuthDto: GoogleAuthDto, @Req() req: ExpressRequest) {
     return this.authService.googleLogin(googleAuthDto.idToken, {

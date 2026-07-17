@@ -38,6 +38,41 @@ if [[ "${1:-}" == "--skip-build" ]]; then
   SKIP_BUILD=1
 fi
 
+# --- Dev-only config that OTHER scripts mutate -----------------------------
+# Local dev / sharing helpers rewrite the frontend's *development* env file,
+# src/environments/environment.ts — specifically its `apiUrl`:
+#   - scripts/set-frontend-api-url.sh   -> localhost | Render | a tunnel URL
+#   - start-all.sh / start-all.ps1      -> localhost (dev mode)
+#   - start-share.sh / start-share.ps1  -> an ephemeral Cloudflare tunnel URL
+# The production build never reads that file — Angular's "production"
+# configuration swaps it for environment.prod.ts via `fileReplacements` (see
+# angular.json) — so those edits never ship. We still restore the file to its
+# committed state before building so the deploy always runs from a clean,
+# expected tree and a stray tunnel/localhost URL can never linger or confuse.
+# Restoring the whole file (not just apiUrl) also covers any other field a
+# helper script might touch in the future.
+#
+# NOTE: environment.prod.ts (the real prod values) is intentionally NOT reset —
+# no script mutates it. version.ts / version.json are regenerated every build
+# by the `prebuild` hook (scripts/generate-version.mjs), so they self-heal and
+# must not be reverted here.
+DEV_ENV_FILE="src/environments/environment.ts"
+
+reset_dev_config() {
+  if ! git -C "$SCRIPT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    echo "    (not a git work tree — skipping dev-config reset for $DEV_ENV_FILE)"
+    return 0
+  fi
+
+  if git -C "$SCRIPT_DIR" diff --quiet -- "$DEV_ENV_FILE"; then
+    echo "    dev config already clean: $DEV_ENV_FILE"
+    return 0
+  fi
+
+  echo "    restoring $DEV_ENV_FILE to its committed state (undoing dev/share edits)"
+  git -C "$SCRIPT_DIR" checkout -- "$DEV_ENV_FILE"
+}
+
 echo "==> AUMSHOP frontend deploy"
 echo "    bucket:       s3://$S3_BUCKET"
 echo "    distribution: $CLOUDFRONT_DISTRIBUTION_ID"
@@ -58,8 +93,13 @@ echo "    identity:     $CALLER_ARN"
 if [[ "$SKIP_BUILD" -eq 1 ]]; then
   echo "==> Skipping build (--skip-build)"
 else
+  echo "==> Resetting dev-only config before build..."
+  reset_dev_config
   echo "==> Building production bundle..."
-  ( cd "$SCRIPT_DIR" && npm run build )
+  # Force the production configuration explicitly so the environment.ts ->
+  # environment.prod.ts fileReplacement always applies, even if angular.json's
+  # defaultConfiguration ever changes.
+  ( cd "$SCRIPT_DIR" && npm run build -- --configuration production )
 fi
 
 if [[ ! -f "$DIST_DIR/index.html" ]]; then

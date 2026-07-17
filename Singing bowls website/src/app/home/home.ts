@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CartService } from '../cart/cart';
 import { FeaturedProductCardComponent, FeaturedCardView } from '../shared/featured-product-card/featured-product-card';
+import { ProductCardSkeletonComponent } from '../shared/product-card-skeleton/product-card-skeleton';
 import { buildProductPresentation } from '../products/product-catalog';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
@@ -14,7 +15,7 @@ declare const grecaptcha: any;
 
 @Component({
   selector: 'app-home',
-  imports: [CommonModule, TranslateModule, FormsModule, RouterModule, FeaturedProductCardComponent],
+  imports: [CommonModule, TranslateModule, FormsModule, RouterModule, FeaturedProductCardComponent, ProductCardSkeletonComponent],
   templateUrl: './home.html',
   styleUrl: './home.css'
 })

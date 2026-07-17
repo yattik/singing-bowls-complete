@@ -1,0 +1,48 @@
+:host {
+  display: block;
+}
+
+.skeleton {
+  display: block;
+  /* Beige shimmer that matches the storefront palette (--mist / --border tones). */
+  background: linear-gradient(
+    110deg,
+    rgba(230, 217, 201, 0.55) 8%,
+    rgba(247, 243, 237, 0.95) 18%,
+    rgba(230, 217, 201, 0.55) 33%
+  );
+  background-color: rgba(230, 217, 201, 0.55);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton--circle {
+  border-radius: 50%;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Respect users who prefer reduced motion: keep a subtle pulse instead of the sweep. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: skeleton-pulse 2s ease-in-out infinite;
+    background: rgba(230, 217, 201, 0.55);
+  }
+
+  @keyframes skeleton-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+}

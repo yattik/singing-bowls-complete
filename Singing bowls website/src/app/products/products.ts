@@ -6,6 +6,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { CartService } from '../cart/cart';
 import { ProductCardComponent, ProductCardView } from '../shared/product-card/product-card';
+import { ProductCardSkeletonComponent } from '../shared/product-card-skeleton/product-card-skeleton';
 import {
   Product,
   ProductCatalogService,
@@ -28,7 +29,7 @@ export interface SortOption {
 
 @Component({
   selector: 'app-products',
-  imports: [CommonModule, FormsModule, TranslateModule, RouterModule, ProductCardComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, RouterModule, ProductCardComponent, ProductCardSkeletonComponent],
   templateUrl: './products.html',
   styleUrl: './products.css'
 })

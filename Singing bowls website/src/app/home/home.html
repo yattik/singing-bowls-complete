@@ -40,16 +40,28 @@
   <h2>{{ 'FEATURED.TITLE' | translate }}</h2>
   <p class="featured-subtitle">{{ 'FEATURED.SUBTITLE' | translate }}</p>
   
-  <div class="featured-grid">
-    <app-featured-product-card
-      *ngFor="let product of featuredProducts; trackBy: trackByProduct"
-      [product]="product"
-      (add)="addToCart($event)"
-      (increment)="incrementQuantity($event)"
-      (decrement)="decrementQuantity($event)"
-      (quantityChange)="updateQuantity(product, $event)"
-      class="featured-card">
-    </app-featured-product-card>
+  <div class="featured-grid" [attr.aria-busy]="loading ? 'true' : null">
+    <!-- Skeletons while featured products load (avoids an empty-grid flash). -->
+    <ng-container *ngIf="loading; else featuredList">
+      <app-product-card-skeleton
+        *ngFor="let s of [1, 2, 3, 4]"
+        aspectRatio="5 / 3"
+        radius="16px"
+        class="featured-card">
+      </app-product-card-skeleton>
+    </ng-container>
+
+    <ng-template #featuredList>
+      <app-featured-product-card
+        *ngFor="let product of featuredProducts; trackBy: trackByProduct"
+        [product]="product"
+        (add)="addToCart($event)"
+        (increment)="incrementQuantity($event)"
+        (decrement)="decrementQuantity($event)"
+        (quantityChange)="updateQuantity(product, $event)"
+        class="featured-card">
+      </app-featured-product-card>
+    </ng-template>
   </div>
   
   <div class="featured-cta">

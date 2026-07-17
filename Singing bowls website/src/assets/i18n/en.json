@@ -1,5 +1,8 @@
 ﻿{
   "BRAND": "AUM VIBRATIONS",
+  "COMMON": {
+    "LOADING": "Loading…"
+  },
   "NAV": {
     "HOME": "Home",
     "PRODUCTS": "Products",

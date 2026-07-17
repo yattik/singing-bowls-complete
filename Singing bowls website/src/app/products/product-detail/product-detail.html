@@ -1,3 +1,37 @@
+<!-- Loading skeleton: shown while the product is being fetched so the user
+     never sees the "product not available" message during a normal load. -->
+<section
+  class="detail-page detail-skeleton"
+  *ngIf="loading; else loadedOrMissing"
+  role="status"
+  aria-busy="true"
+  [attr.aria-label]="'COMMON.LOADING' | translate"
+>
+  <app-skeleton class="skeleton-breadcrumb" width="220px" height="0.85rem"></app-skeleton>
+
+  <div class="detail-hero">
+    <div class="detail-media">
+      <app-skeleton aspectRatio="4 / 3" radius="1.25rem"></app-skeleton>
+      <div class="skeleton-thumbs">
+        <app-skeleton *ngFor="let t of [1, 2, 3, 4]" width="80px" height="80px" radius="0.75rem"></app-skeleton>
+      </div>
+    </div>
+
+    <div class="detail-info">
+      <app-skeleton width="35%" height="0.85rem"></app-skeleton>
+      <app-skeleton width="75%" height="2.1rem"></app-skeleton>
+      <app-skeleton width="45%" height="1.75rem"></app-skeleton>
+      <app-skeleton width="170px" height="3rem" radius="999px"></app-skeleton>
+      <div class="skeleton-lines">
+        <app-skeleton width="100%" height="0.9rem"></app-skeleton>
+        <app-skeleton width="92%" height="0.9rem"></app-skeleton>
+        <app-skeleton width="80%" height="0.9rem"></app-skeleton>
+      </div>
+    </div>
+  </div>
+</section>
+
+<ng-template #loadedOrMissing>
 <section class="detail-page" *ngIf="product as product; else notFound">
   <nav class="breadcrumbs" aria-label="{{ 'PRODUCTS.BREADCRUMB_ARIA' | translate }}">
     <ng-container *ngFor="let crumb of breadcrumbs; let last = last">
@@ -128,6 +162,7 @@
     </div>
   </div>
 </section>
+</ng-template>
 
 <ng-template #notFound>
   <section class="not-found">

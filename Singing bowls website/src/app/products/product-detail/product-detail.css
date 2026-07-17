@@ -488,3 +488,19 @@
     min-height: 40px;
   }
 }
+
+/* ===== Loading skeleton ===== */
+.detail-skeleton .skeleton-breadcrumb {
+  margin-bottom: 2rem;
+}
+
+.detail-skeleton .skeleton-thumbs {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.detail-skeleton .skeleton-lines {
+  display: grid;
+  gap: 0.6rem;
+}

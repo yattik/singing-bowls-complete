@@ -19,6 +19,15 @@ No business logic / API calls — they take inputs and emit outputs.
   product image/expand button. Inputs: `isOpen`, `media` (`LightboxMedia[]`: `type`,
   `src`, `poster?`), `startIndex`, `alt`. Output: `closed`. Supports prev/next navigation
   (buttons + arrow keys) with a counter; dismisses on Escape or backdrop click.
+- `skeleton/` (`<app-skeleton>`) — generic shimmer placeholder primitive for building
+  loading screens. Inputs: `width`, `height`, `radius`, `circle`, `aspectRatio`. Purely
+  decorative (`aria-hidden`) — announce loading on the surrounding container
+  (`role="status"` + `aria-busy`). Beige shimmer matches the palette; honours
+  `prefers-reduced-motion`. Compose several to shape any layout.
+- `product-card-skeleton/` (`<app-product-card-skeleton>`) — card-shaped skeleton
+  (media + type + title + meta + price/CTA) built from `<app-skeleton>`. Inputs:
+  `aspectRatio`, `radius` (match the real card: catalogue `4 / 3` + `22px`, home featured
+  `5 / 3` + `16px`). Used by the home featured grid and products catalogue while data loads.
 
 **Conventions & gotchas:**
 - Keep these **dumb/presentational**: pass data via `@Input()`, surface actions via
@@ -27,6 +36,11 @@ No business logic / API calls — they take inputs and emit outputs.
 - The `toast` **component** (rendering) is separate from the `ToastService` (state in
   `../services/`). Trigger toasts via the service; the component just displays them.
 - User-facing text should use i18n keys, not hard-coded strings.
+- **Loading states:** gate "not found"/empty templates behind `!loading` and show a
+  skeleton (or spinner) while fetching, so a page never flashes its empty/error state
+  during a normal load. The product detail page (`products/product-detail`) is the
+  reference: `*ngIf="loading; else loadedOrMissing"` renders `<app-skeleton>`s, then
+  `#loadedOrMissing` shows the product or the not-found template.
 - Shared presentation is mobile-safe: catalogue/featured cards expose full-width cart
   controls and touch-sized media controls, toast stacks are viewport-bound on phones,
   confirmation dialogs become scrollable bottom sheets, the lightbox uses edge-to-edge

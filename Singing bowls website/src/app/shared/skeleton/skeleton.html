@@ -1,0 +1,9 @@
+<span
+  class="skeleton"
+  [class.skeleton--circle]="circle"
+  [style.width]="width"
+  [style.height]="circle ? width : (aspectRatio ? null : height)"
+  [style.aspect-ratio]="!circle && aspectRatio ? aspectRatio : null"
+  [style.border-radius]="circle ? '50%' : radius"
+  aria-hidden="true"
+></span>

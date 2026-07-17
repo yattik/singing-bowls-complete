@@ -7,6 +7,7 @@ import { switchMap, of } from 'rxjs';
 import { CartService } from '../../cart/cart';
 import { ImageLightboxComponent } from '../../shared/image-lightbox/image-lightbox';
 import { TrustBadgesComponent } from '../../shared/trust-badges/trust-badges';
+import { SkeletonComponent } from '../../shared/skeleton/skeleton';
 import {
   Product,
   ProductCatalogService,
@@ -23,7 +24,7 @@ interface DetailProduct extends Product, ProductPresentation {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule, ImageLightboxComponent, TrustBadgesComponent],
+  imports: [CommonModule, RouterModule, TranslateModule, ImageLightboxComponent, TrustBadgesComponent, SkeletonComponent],
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.css'
 })

@@ -1,4 +1,4 @@
-<header class="site-header">
+<header class="site-header" [class.admin-route]="isAdminRoute">
   <div class="top-info-bar">
     <div class="top-left">
       <a class="contact-link" href="mailto:info@aumvibrations.com">info&#64;aumvibrations.com</a>
@@ -20,7 +20,102 @@
   </div>
 
   <nav class="primary-nav">
-      <div class="brand-area">
+    <button
+      #mobileMenuTrigger
+      type="button"
+      class="mobile-menu-toggle"
+      (click)="toggleMobileMenu()"
+      [attr.aria-expanded]="showMobileMenu"
+      aria-controls="mobile-navigation"
+      [attr.aria-label]="'NAV.MENU' | translate"
+    >
+      <i class="fas fa-bars" aria-hidden="true"></i>
+    </button>
+
+    <div class="mobile-nav-layer" [class.is-open]="showMobileMenu">
+      <button
+        type="button"
+        class="mobile-nav-backdrop"
+        (click)="closeMobileMenu()"
+        tabindex="-1"
+        [attr.aria-label]="'NAV.CLOSE_MENU' | translate"
+      ></button>
+      <div
+        #mobileMenuPanel
+        id="mobile-navigation"
+        class="mobile-nav-panel"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="'NAV.MENU' | translate"
+        [attr.aria-hidden]="!showMobileMenu"
+      >
+        <div class="mobile-nav-header">
+          <span>{{ 'NAV.MENU' | translate }}</span>
+          <button type="button" (click)="closeMobileMenu()" [attr.aria-label]="'NAV.CLOSE_MENU' | translate">
+            <i class="fas fa-times" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="mobile-nav-scroll">
+          <div class="mobile-nav-primary-links">
+            <a routerLink="/" (click)="closeMobileMenu()"><i class="fas fa-home" aria-hidden="true"></i>{{ 'NAV.HOME' | translate }}</a>
+            <a routerLink="/products" (click)="closeMobileMenu()"><i class="fas fa-store" aria-hidden="true"></i>{{ 'NAV.PRODUCTS' | translate }}</a>
+            <a routerLink="/products" [queryParams]="{ promo: 'true' }" (click)="closeMobileMenu()" class="mobile-promo-link"><i class="fas fa-tag" aria-hidden="true"></i>{{ 'NAV.PROMOTIONS' | translate }}</a>
+          </div>
+
+          <div class="mobile-menu-section">
+            <a class="mobile-menu-heading" routerLink="/products" [queryParams]="{ type: 'bowls' }" (click)="closeMobileMenu()">{{ 'NAV.BOWLS' | translate }}</a>
+            <div class="mobile-menu-sublinks">
+              <a routerLink="/products" [queryParams]="{ type: 'plain' }" (click)="closeMobileMenu()">{{ 'BOWLS.PLAIN' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'engraved' }" (click)="closeMobileMenu()">{{ 'BOWLS.ENGRAVED' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'full_moon' }" (click)="closeMobileMenu()">{{ 'BOWLS.FULL_MOON' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'antique' }" (click)="closeMobileMenu()">{{ 'BOWLS.ANTIQUE' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'accessories' }" (click)="closeMobileMenu()">{{ 'BOWLS.ACCESSORIES' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'large_volume' }" (click)="closeMobileMenu()">{{ 'BOWLS.LARGE' | translate }}</a>
+            </div>
+          </div>
+
+          <div class="mobile-menu-section">
+            <a class="mobile-menu-heading" routerLink="/products" [queryParams]="{ type: 'sound_instruments' }" (click)="closeMobileMenu()">{{ 'NAV.SOUND_INSTR' | translate }}</a>
+            <div class="mobile-menu-sublinks">
+              <a routerLink="/products" [queryParams]="{ type: 'diapasons' }" (click)="closeMobileMenu()">{{ 'INSTR.TUNING_FORKS' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'crystal_bowls' }" (click)="closeMobileMenu()">{{ 'INSTR.CRYSTAL_BOWLS' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'cymbals_bells' }" (click)="closeMobileMenu()">{{ 'INSTR.CYMBALS' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'drums' }" (click)="closeMobileMenu()">{{ 'INSTR.DRUMS' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'other' }" (click)="closeMobileMenu()">{{ 'INSTR.OTHER' | translate }}</a>
+            </div>
+          </div>
+
+          <div class="mobile-menu-section">
+            <a class="mobile-menu-heading" routerLink="/products" [queryParams]="{ type: 'gongs' }" (click)="closeMobileMenu()">{{ 'NAV.GONGS' | translate }}</a>
+            <div class="mobile-menu-sublinks">
+              <a routerLink="/products" [queryParams]="{ type: 'solar_gongs' }" (click)="closeMobileMenu()">{{ 'GONGS.SOLAR' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'lunar_gongs' }" (click)="closeMobileMenu()">{{ 'GONGS.LUNAR' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'gong_accessories' }" (click)="closeMobileMenu()">{{ 'GONGS.ACCESSORIES' | translate }}</a>
+            </div>
+          </div>
+
+          <div class="mobile-menu-section">
+            <a class="mobile-menu-heading" routerLink="/products" [queryParams]="{ type: 'wellness' }" (click)="closeMobileMenu()">{{ 'NAV.WELLNESS' | translate }}</a>
+            <div class="mobile-menu-sublinks">
+              <a routerLink="/products" [queryParams]="{ type: 'incense' }" (click)="closeMobileMenu()">{{ 'WELLNESS.INCENSE' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'statues' }" (click)="closeMobileMenu()">{{ 'WELLNESS.STATUES' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'ayurveda' }" (click)="closeMobileMenu()">{{ 'WELLNESS.AYURVEDA' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'reflexology' }" (click)="closeMobileMenu()">{{ 'WELLNESS.REFLEXOLOGY' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'malas' }" (click)="closeMobileMenu()">{{ 'WELLNESS.MALAS' | translate }}</a>
+              <a routerLink="/products" [queryParams]="{ type: 'bracelets' }" (click)="closeMobileMenu()">{{ 'WELLNESS.BRACELETS' | translate }}</a>
+            </div>
+          </div>
+
+          <div class="mobile-nav-secondary-links">
+            <a routerLink="/about" (click)="closeMobileMenu()">{{ 'NAV.ABOUT' | translate }}</a>
+            <a routerLink="/contact" (click)="closeMobileMenu()">{{ 'NAV.CONTACT' | translate }}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="brand-area">
       <a routerLink="/" class="brand"><img src="assets/logo_full-removebg-preview.png" alt="AUMVIBRATIONS Logo" class="brand-icon"></a>
     </div>
     <ul class="nav-menu" role="menubar">

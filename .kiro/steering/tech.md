@@ -119,6 +119,10 @@ Pushing to this repo does **not** auto-deploy. The topology is:
 3. After any push to `origin/main`, the owner must **manually sync the fork** on GitHub
    ("Sync fork") before Render rebuilds and deploys.
 
+**Branching rule:** commit and push directly to `main`. Do **not** create feature
+branches, fix branches, or pull requests. The owner uses a single-branch workflow;
+extra branches cause unnecessary merge conflicts when syncing the deployment fork.
+
 Implications for agents:
 - A backend change is **not live just because it was pushed/committed here**. Do not
   expect prod API behaviour to change until the owner syncs the fork **and** Render

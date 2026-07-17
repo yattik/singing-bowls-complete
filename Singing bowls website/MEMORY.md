@@ -32,6 +32,11 @@ Talks to the NestJS API at `environment.apiUrl` (`/api/v1`). Note: this director
 - **Auth tokens** live in `localStorage` (`accessToken`, `refreshToken`, `currentUser`).
 - **i18n**: user-facing strings are translation keys in `src/assets/i18n/{en,fr}.json`;
   use the translate pipe, don't hard-code copy.
+- **Responsive storefront**: desktop layout rules remain authoritative above `920px`.
+  The root shell adds an off-canvas navigation at `<=920px`, while customer-facing
+  components layer compact layouts at `<=720px` / `<=600px` and narrow-phone fixes near
+  `480px`. Keep responsive changes in max-width media queries so desktop presentation
+  does not regress.
 
 ## Where things are (see the nested MEMORY.md files)
 
@@ -52,6 +57,9 @@ npm start         # ng serve -> http://localhost:4200  (run in a real terminal, 
 npm run build     # verify changes this way from an automated shell
 npm test          # Karma/Jasmine
 ```
+
+The production build's initial-bundle budget warns at `1.1MB` and errors at `1.2MB`;
+component-style budgets remain at their existing limits.
 
 ## Deployment (prod)
 

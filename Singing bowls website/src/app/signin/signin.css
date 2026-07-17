@@ -326,3 +326,70 @@
   outline: 2px solid #c33;
   outline-offset: 2px;
 }
+
+@media (max-width: 600px) {
+  .signin-container {
+    min-height: auto;
+    padding: 0.5rem 0;
+    background: transparent;
+  }
+
+  .signin-card {
+    padding: 1.5rem 1rem;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(59, 42, 32, 0.08);
+  }
+
+  .signin-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .signin-header h1 {
+    margin-top: 0;
+    line-height: 1.2;
+  }
+
+  .auth-form {
+    gap: 1rem;
+  }
+
+  .form-group input,
+  .btn {
+    min-height: 46px;
+    font-size: 1rem;
+  }
+
+  .toggle-password {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    right: 0.25rem;
+    padding: 0;
+  }
+
+  .alert {
+    align-items: flex-start;
+    padding: 0.85rem;
+  }
+
+  .consent-checkbox input[type='checkbox'] {
+    width: 1.25rem;
+    height: 1.25rem;
+    min-width: 1.25rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .signin-card {
+    padding-inline: 0.75rem;
+  }
+
+  #signup-recaptcha {
+    width: 304px;
+    margin-bottom: -12px;
+    transform: scale(0.84);
+    transform-origin: top center;
+  }
+}

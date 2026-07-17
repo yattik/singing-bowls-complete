@@ -1055,3 +1055,181 @@
     font-size: 1.75rem;
   }
 }
+
+@media (max-width: 600px) {
+  .account-container {
+    margin: 0.5rem auto 1.5rem;
+    padding: 0;
+  }
+
+  .payment-success-banner {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .account-header {
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding: 1.25rem 1rem;
+  }
+
+  .user-info {
+    gap: 0.85rem;
+    min-width: 0;
+  }
+
+  .user-avatar,
+  .user-avatar-img {
+    width: 64px;
+    height: 64px;
+  }
+
+  .user-avatar {
+    font-size: 1.5rem;
+  }
+
+  .user-details {
+    min-width: 0;
+  }
+
+  .user-details h1 {
+    margin: 0 0 0.4rem;
+    font-size: 1.4rem;
+    overflow-wrap: anywhere;
+  }
+
+  .user-email,
+  .user-meta {
+    margin-block: 0.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  .account-stats {
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .stat-card {
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .stat-icon {
+    width: 50px;
+    height: 50px;
+  }
+
+  .stat-value {
+    font-size: 1.6rem;
+  }
+
+  .tab-navigation {
+    gap: 0;
+    margin-bottom: 1.25rem;
+    overflow: visible;
+  }
+
+  .tab-button {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0.75rem 0.35rem;
+    font-size: 0.86rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .orders-header h2,
+  .profile-section h2,
+  .saved-addresses-title h2,
+  .store-credit-section-header h2 {
+    font-size: 1.3rem;
+  }
+
+  .order-card {
+    border-radius: 10px;
+  }
+
+  .order-header,
+  .order-info,
+  .order-items,
+  .order-footer,
+  .order-actions {
+    padding: 1rem;
+  }
+
+  .order-id,
+  .order-id strong,
+  .tracking-info span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .order-status {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.82rem;
+  }
+
+  .order-item,
+  .item-details {
+    min-width: 0;
+  }
+
+  .item-details h4 {
+    margin: 0 0 0.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  .profile-section,
+  .saved-addresses-section,
+  .store-credit-section {
+    padding: 1rem;
+  }
+
+  .addresses-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+
+  .address-card-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .address-card-actions {
+    flex-wrap: wrap;
+  }
+
+  .addr-btn {
+    min-height: 40px;
+  }
+
+  .wallet-banner {
+    padding: 1.25rem 1rem;
+  }
+
+  .wallet-banner-left {
+    gap: 0.85rem;
+  }
+
+  .wallet-icon-wrapper {
+    width: 48px;
+    height: 48px;
+  }
+
+  .sc-timeline-item {
+    gap: 0.65rem;
+  }
+
+  .sc-timeline-top,
+  .sc-timeline-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .sc-timeline-amount {
+    font-size: 1rem;
+  }
+}

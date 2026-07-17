@@ -148,3 +148,31 @@
     width: 100%;
   }
 }
+
+@media (max-width: 480px) {
+  .dialog-overlay {
+    align-items: flex-end;
+    padding: 0.75rem;
+    overflow-y: auto;
+  }
+
+  .dialog-container {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+    border-radius: 16px;
+  }
+
+  .dialog-content {
+    padding: 1.5rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+  }
+
+  .dialog-actions {
+    gap: 0.6rem;
+  }
+
+  .btn {
+    min-height: 46px;
+  }
+}

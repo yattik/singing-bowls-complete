@@ -54,6 +54,21 @@ Admin children: `''` dashboard, `products`, `products/new`, `products/:id/edit`,
 
 ## Cross-cutting
 
+- **Responsive shell and storefront** — `app.html` keeps the existing desktop dropdown
+  navigation and adds a translated off-canvas menu at `<=920px`. The drawer behaves as
+  a modal interaction: opening moves focus inside, Tab is trapped, background content and
+  scrolling are isolated, Escape/backdrop closes it, focus returns to the trigger, and
+  route or desktop-breakpoint transitions clear its state. Opening it first closes any
+  catalogue filter so only one mobile overlay can be active. The page shell detects admin
+  routes so the existing compact admin sidebar remains above the storefront header.
+  Mobile-only CSS then compacts the top bar/footer and customer routes without changing
+  desktop layouts.
+  Catalogue filters remain a fixed drawer above the mobile shell; the listing body stays
+  one column at `<=920px`; cart items switch from five columns to named grid areas on phones; checkout
+  keeps the form before the order summary below `900px`; auth/OTP/account/info pages use
+  narrower padding, wrapping, touch-sized controls, and horizontally scrollable info
+  tables where needed. Prefer additive `max-width` overrides at `720px`, `600px`, and
+  `480px` when extending this behavior.
 - `guards/auth.guard.ts` (`authGuard`) — requires a token + resolved auth state, else
   redirects to `/signin` (saving `redirectUrl`).
 - `guards/admin.guard.ts` (`adminGuard`) — waits for the API-validated user and requires

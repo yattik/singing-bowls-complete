@@ -52,3 +52,33 @@ body {
 .product-card__link:focus-visible {
   text-decoration: underline;
 }
+
+/* Responsive safety rails shared by every standalone storefront component. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (max-width: 720px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  img,
+  video,
+  svg {
+    max-width: 100%;
+  }
+}
+
+/* The off-canvas navigation owns scrolling while its modal layer is open. */
+body.mobile-menu-open {
+  overflow: hidden;
+}
+
+/* Prevent a catalogue filter from competing with the root navigation dialog. */
+body.mobile-menu-open .filters {
+  transform: translateX(110%) !important;
+  transition: none !important;
+  pointer-events: none !important;
+}

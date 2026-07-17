@@ -27,6 +27,11 @@ No business logic / API calls — they take inputs and emit outputs.
 - The `toast` **component** (rendering) is separate from the `ToastService` (state in
   `../services/`). Trigger toasts via the service; the component just displays them.
 - User-facing text should use i18n keys, not hard-coded strings.
+- Shared presentation is mobile-safe: catalogue/featured cards expose full-width cart
+  controls and touch-sized media controls, toast stacks are viewport-bound on phones,
+  confirmation dialogs become scrollable bottom sheets, the lightbox uses edge-to-edge
+  media with safe-area controls, and trust badges compact below `480px`. Keep these as
+  CSS-only responsive adaptations; business state still belongs to the parent/service.
 
 **Depends on:** Angular common/forms, i18n, `ToastService` (toast component only).
 **Used by:** storefront + admin feature components.

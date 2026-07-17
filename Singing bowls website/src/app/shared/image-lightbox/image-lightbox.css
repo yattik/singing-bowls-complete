@@ -126,3 +126,33 @@
     right: 0.5rem;
   }
 }
+
+@media (max-width: 600px) {
+  .lightbox-overlay {
+    padding: 0;
+  }
+
+  .lightbox-image,
+  .lightbox-video {
+    max-width: 100vw;
+    max-height: 82dvh;
+    border-radius: 0;
+  }
+
+  .lightbox-close {
+    top: max(0.6rem, env(safe-area-inset-top));
+    right: 0.6rem;
+  }
+
+  .lightbox-prev {
+    left: 0.35rem;
+  }
+
+  .lightbox-next {
+    right: 0.35rem;
+  }
+
+  .lightbox-counter {
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+}

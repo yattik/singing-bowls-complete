@@ -22,8 +22,16 @@ case "$MODE" in
   remote)
     TARGET_URL="$REMOTE_URL"
     ;;
+  share)
+    # share mode: second argument is the full apiUrl to set
+    TARGET_URL="${2:-}"
+    if [ -z "$TARGET_URL" ]; then
+      echo "Usage: $0 share <url>" >&2
+      exit 1
+    fi
+    ;;
   *)
-    echo "Usage: $0 local|remote" >&2
+    echo "Usage: $0 local|remote|share <url>" >&2
     exit 1
     ;;
 esac

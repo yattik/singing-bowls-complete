@@ -91,6 +91,39 @@ import { ToastService, Toast } from '../../services/toast.service';
     .toast__close:hover {
       opacity: 1;
     }
+    @media (max-width: 480px) {
+      .toast-container {
+        right: 0.75rem;
+        bottom: max(0.75rem, env(safe-area-inset-bottom));
+        left: 0.75rem;
+        max-width: none;
+      }
+      .toast {
+        width: 100%;
+        min-height: 52px;
+        padding: 12px 14px;
+        animation-name: slideUp;
+      }
+      .toast__message {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .toast__close {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+      }
+    }
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
   `]
 })
 export class ToastComponent {

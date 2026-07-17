@@ -11,3 +11,37 @@
   color: #dc3545;
   font-size: 0.85rem;
 }
+
+@media (max-width: 600px) {
+  .contact-wrapper {
+    margin: 0.5rem auto 1.5rem;
+    padding: 1rem;
+  }
+
+  .contact-wrapper h1 {
+    margin-top: 0;
+    font-size: 1.65rem;
+  }
+
+  .contact-wrapper > p {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-form input,
+  .contact-form textarea,
+  .contact-form button {
+    width: 100%;
+    min-height: 46px;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 360px) {
+  #contact-recaptcha {
+    width: 304px;
+    margin-bottom: -12px;
+    transform: scale(0.84);
+    transform-origin: top left;
+  }
+}

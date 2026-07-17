@@ -874,3 +874,182 @@
     width: 100%;
   }
 }
+
+/* Mobile shell alignment: preserve the existing desktop/tablet layout above 920px. */
+@media (max-width: 920px) {
+  .page-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filters {
+    z-index: 300;
+  }
+}
+
+@media (max-width: 720px) {
+  .product-page {
+    gap: 1rem;
+    padding: 0.75rem 0 2rem;
+  }
+
+  .breadcrumbs {
+    gap: 0.35rem;
+    font-size: 0.8rem;
+  }
+
+  .search-toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.65rem;
+    padding: 0.75rem;
+    border-radius: 14px;
+  }
+
+  .search-field {
+    grid-column: 1 / -1;
+  }
+
+  .search-field input,
+  .sort-field select,
+  .filter-toggle {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .filter-toggle {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .search-meta {
+    grid-column: 1 / -1;
+    justify-self: start;
+    font-size: 0.82rem;
+  }
+
+  .filters {
+    width: min(390px, 100vw);
+    padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .filters .close-filters {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 1.2rem;
+  }
+
+  .filter-block select,
+  .filter-block input {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .filter-actions {
+    position: sticky;
+    bottom: calc(-1rem - env(safe-area-inset-bottom));
+    margin: 0 -1rem -1rem;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: var(--surface);
+    box-shadow: 0 -8px 16px rgba(27, 20, 17, 0.06);
+  }
+
+  .filter-actions .reset,
+  .filter-actions .apply {
+    min-height: 44px;
+  }
+
+  .main-content,
+  .catalog {
+    gap: 1.25rem;
+  }
+
+  .grid,
+  .loading-skeleton {
+    gap: 1rem;
+  }
+
+  .product-hero {
+    gap: 1.25rem;
+    padding: 1rem;
+    border-radius: 18px;
+  }
+
+  .product-hero__main {
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+  }
+
+  .product-hero__thumbs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0.2rem 0.15rem 0.4rem;
+    scrollbar-width: thin;
+  }
+
+  .product-hero__thumbs button {
+    flex: 0 0 64px;
+  }
+
+  .product-hero h1 {
+    font-size: clamp(1.55rem, 8vw, 2rem);
+  }
+
+  .product-hero__audio audio,
+  .product-hero__actions,
+  .product-hero__actions .add {
+    width: 100%;
+  }
+
+  .product-hero__actions .add {
+    min-height: 46px;
+  }
+
+  .catalog-header h2 {
+    font-size: 1.3rem;
+  }
+
+  .empty-state {
+    padding: 2rem 1rem;
+  }
+
+  .load-more-btn {
+    width: 100%;
+    min-height: 46px;
+  }
+}
+
+@media (max-width: 480px) {
+  .grid,
+  .loading-skeleton {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-hero__price {
+    align-items: flex-start;
+  }
+
+  .product-hero__includes,
+  .product-hero__audio {
+    padding: 0.85rem 0;
+  }
+}
+
+/* Keep the narrow-phone toolbar stacked after the broader <=720px overrides above. */
+@media (max-width: 560px) {
+  .search-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .search-field,
+  .search-meta {
+    grid-column: auto;
+  }
+
+  .sort-field,
+  .filter-toggle {
+    width: 100%;
+  }
+}

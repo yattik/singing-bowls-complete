@@ -10,7 +10,9 @@
     "GONGS": "Gongs",
     "WELLNESS": "Bien-être",
     "GIFT_CARDS": "Cartes cadeaux",
-    "PROMOTIONS": "Promotions"
+    "PROMOTIONS": "Promotions",
+    "MENU": "Menu de navigation",
+    "CLOSE_MENU": "Fermer le menu"
   },
   "TOP": {
     "MIN_SHIPPING": "Livraison offerte dès 200€",

@@ -396,3 +396,95 @@
     justify-content: space-between;
   }
 }
+
+@media (max-width: 600px) {
+  .detail-page {
+    padding: 0.5rem 0 1.5rem;
+  }
+
+  .breadcrumbs {
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .detail-hero,
+  .detail-media,
+  .detail-info {
+    gap: 1rem;
+  }
+
+  .detail-main {
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+  }
+
+  .media-expand,
+  .media-nav {
+    width: 44px;
+    height: 44px;
+  }
+
+  .media-prev {
+    left: 0.4rem;
+  }
+
+  .media-next {
+    right: 0.4rem;
+  }
+
+  .detail-thumbs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0.2rem 0.15rem 0.45rem;
+    scrollbar-width: thin;
+  }
+
+  .detail-thumbs button {
+    flex: 0 0 68px;
+    width: 68px;
+  }
+
+  .detail-info h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 8vw, 2rem);
+    line-height: 1.2;
+  }
+
+  .detail-category,
+  .detail-description,
+  .detail-shipping {
+    margin-block: 0;
+  }
+
+  .detail-price {
+    gap: 0.65rem;
+  }
+
+  .detail-audio audio,
+  .detail-actions .add {
+    width: 100%;
+  }
+
+  .detail-actions .add,
+  .qty-btn {
+    min-height: 44px;
+  }
+
+  .detail-meta {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  .detail-links {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}

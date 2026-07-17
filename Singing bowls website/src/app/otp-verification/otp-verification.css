@@ -109,3 +109,45 @@
 .cancel-button:hover {
   border-color: #999;
 }
+
+@media (max-width: 600px) {
+  .otp-verification-container {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .otp-card {
+    padding: 0.5rem 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .otp-title {
+    margin-top: 0;
+    font-size: 1.25rem;
+  }
+
+  .otp-description,
+  .error-message,
+  .success-message {
+    overflow-wrap: anywhere;
+  }
+
+  .otp-input {
+    min-height: 48px;
+    font-size: 1.15rem;
+    letter-spacing: 0.35em;
+    text-align: center;
+  }
+
+  .verify-button,
+  .cancel-button,
+  .resend-button {
+    min-height: 44px;
+  }
+
+  .cancel-button {
+    width: 100%;
+  }
+}

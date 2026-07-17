@@ -10,7 +10,9 @@
     "GONGS": "Gongs",
     "WELLNESS": "Wellness",
     "GIFT_CARDS": "Gift Cards",
-    "PROMOTIONS": "Promotions"
+    "PROMOTIONS": "Promotions",
+    "MENU": "Browse menu",
+    "CLOSE_MENU": "Close menu"
   },
   "TOP": {
     "MIN_SHIPPING": "Free shipping from €200",

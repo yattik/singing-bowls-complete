@@ -586,6 +586,41 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     .info-content p {
       margin-bottom: 1rem;
     }
+    @media (max-width: 600px) {
+      .info-wrapper {
+        margin: 0.5rem auto 1.5rem;
+        padding: 1rem;
+      }
+      .info-wrapper h1 {
+        margin-top: 0;
+        margin-bottom: 1rem;
+        font-size: 1.6rem;
+        line-height: 1.25;
+      }
+      .info-content {
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+      }
+      .info-content h2 {
+        font-size: 1.3rem;
+        line-height: 1.3;
+      }
+      .info-content h3 {
+        font-size: 1.1rem;
+        line-height: 1.35;
+      }
+      .info-content ul,
+      .info-content ol {
+        padding-left: 1.2rem;
+      }
+      .info-content table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
   `]
 })
 export class InfoComponent implements OnInit, OnDestroy {

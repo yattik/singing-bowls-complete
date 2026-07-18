@@ -1233,3 +1233,12 @@
     font-size: 1rem;
   }
 }
+
+/* In-store pickup indicator on order cards */
+.info-item.order-pickup-tag {
+  color: #8B4513;
+  font-weight: 600;
+}
+.info-item.order-pickup-tag i {
+  color: #8B4513;
+}

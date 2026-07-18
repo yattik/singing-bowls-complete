@@ -52,6 +52,7 @@ export interface AdminOrder {
   id: string;
   orderNumber: string;
   status: string;
+  deliveryMethod?: 'delivery' | 'pickup';
   shippingFullName: string;
   shippingEmail: string;
   shippingPhone?: string;

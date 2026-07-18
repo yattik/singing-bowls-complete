@@ -17,6 +17,19 @@ import { DiscountCodesService } from '../discount-codes/discount-codes.service';
 import { StoreCreditService } from '../store-credit/store-credit.service';
 import { resolveMediaUrl } from '../common/media-url.util';
 
+// In-store pickup location (by appointment / RDV only). For pickup orders we
+// snapshot this onto the order's shipping-address fields (which are NOT NULL)
+// while keeping the customer's own name/email/phone for contact. Pickup never
+// incurs a postage charge — shippingCost is forced to 0.
+const STORE_PICKUP_ADDRESS = {
+  addressLine1: '800 Avenue de la Libération',
+  addressLine2: null as string | null,
+  city: 'Cucq',
+  state: null as string | null,
+  postalCode: '62780',
+  country: 'FR',
+};
+
 @Injectable()
 export class OrdersService {
   private readonly logger = new Logger(OrdersService.name);
@@ -65,6 +78,25 @@ export class OrdersService {
 
   async create(createOrderDto: CreateOrderDto, userId?: string) {
     const { items, discountCode, storeCreditAmount, ...shippingInfo } = createOrderDto;
+
+    // Normalize the fulfilment method so we never persist an unexpected value.
+    const isPickup = shippingInfo.deliveryMethod === 'pickup';
+    shippingInfo.deliveryMethod = isPickup ? 'pickup' : 'delivery';
+
+    // For in-store pickup the customer supplies no delivery address — snapshot
+    // the store address onto the (NOT NULL) shipping fields and keep their
+    // name/email/phone for the appointment. This is authoritative: whatever the
+    // client sent for the address is ignored for pickup.
+    if (isPickup) {
+      Object.assign(shippingInfo, {
+        shippingAddressLine1: STORE_PICKUP_ADDRESS.addressLine1,
+        shippingAddressLine2: STORE_PICKUP_ADDRESS.addressLine2,
+        shippingCity: STORE_PICKUP_ADDRESS.city,
+        shippingState: STORE_PICKUP_ADDRESS.state,
+        shippingPostalCode: STORE_PICKUP_ADDRESS.postalCode,
+        shippingCountry: STORE_PICKUP_ADDRESS.country,
+      });
+    }
 
     const orderId = await this.ordersRepository.manager.transaction(
       async (transactionalEntityManager) => {
@@ -120,8 +152,10 @@ export class OrdersService {
           this.configService.get('FREE_SHIPPING_THRESHOLD') || '200',
         );
 
+        // In-store pickup is always free of postage. Otherwise apply the
+        // free-shipping threshold and weight-based Colissimo bands.
         let shippingCost = 0;
-        if (subtotal < freeShippingThreshold) {
+        if (!isPickup && subtotal < freeShippingThreshold) {
           if (totalWeightKg < 1) shippingCost = 7;
           else if (totalWeightKg >= 1 && totalWeightKg < 3) shippingCost = 12;
           else if (totalWeightKg >= 3 && totalWeightKg <= 5) shippingCost = 15;

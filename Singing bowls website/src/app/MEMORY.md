@@ -28,8 +28,14 @@ Admin children: `''` dashboard, `products`, `products/new`, `products/:id/edit`,
 - `products/` — catalogue list + filters; `products/product-detail/` is the PDP.
   `products/product-catalog.ts` is the **service + label maps**, not a component.
 - `cart/cart.ts` — `CartComponent` (UI) **and** `CartService` (cart state) in one file.
-- `checkout/` — shipping/billing form, discount + store-credit, Stripe/PayPal payment.
-  Creates the order (`POST /orders`) **once** per checkout; retrying payment reuses
+- `checkout/` — delivery-method choice (home **delivery** vs in-store **pickup**),
+  shipping/billing form, discount + store-credit, Stripe/PayPal payment. **Pickup**
+  (`deliveryMethod='pickup'`) collects only contact details (name/email/phone), hides the
+  address fields, shows the Cucq store address + by-appointment (RDV) note, and forces the
+  displayed postage to €0 (component `shippingCost`/`totalBeforeCredit` getters are
+  pickup-aware; the backend is authoritative). `submitOrder` omits the shipping address for
+  pickup (the backend snapshots the store address). Creates the order (`POST /orders`)
+  **once** per checkout; retrying payment reuses
   `pendingOrderId` instead of creating duplicate pending orders. `discardPendingOrder()`
   cancels it via `PATCH /orders/:id/cancel` (releasing store credit + restoring stock) and
   resets to the "Place Order" state; it's called when navigating back to edit

@@ -68,6 +68,9 @@
         <tr *ngFor="let order of orders">
           <td class="col-order">
             <code class="order-number">{{ order.orderNumber }}</code>
+            <span class="pickup-tag" *ngIf="order.deliveryMethod === 'pickup'">
+              <i class="fas fa-store"></i> Pickup
+            </span>
           </td>
           <td class="col-date">
             <span class="date-main">{{ order.createdAt | date:'MMM d, y' }}</span>

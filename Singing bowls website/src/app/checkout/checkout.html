@@ -36,11 +36,43 @@
 
       <!-- ═══ STEP 1: SHIPPING ADDRESS ═══ -->
       <div class="form-section" *ngIf="currentStep === 1">
-        <h2><i class="fas fa-truck"></i> {{ 'CHECKOUT.SHIPPING_ADDRESS' | translate }}</h2>
-        <p class="section-subtitle">{{ 'CHECKOUT.SHIPPING_SUBTITLE' | translate }}</p>
+        <h2><i class="fas fa-dolly"></i> {{ 'CHECKOUT.DELIVERY_METHOD' | translate }}</h2>
+        <p class="section-subtitle">{{ 'CHECKOUT.DELIVERY_METHOD_SUBTITLE' | translate }}</p>
 
-        <!-- Saved Addresses Picker -->
-        <div class="saved-addr-picker" *ngIf="savedAddresses.length > 0">
+        <!-- Delivery method: home delivery vs in-store pickup (no postage) -->
+        <div class="delivery-method-selector">
+          <label class="delivery-option" [class.selected]="deliveryMethod === 'delivery'">
+            <input type="radio" name="deliveryMethod" value="delivery"
+                   [ngModel]="deliveryMethod" (ngModelChange)="setDeliveryMethod($event)" />
+            <div class="delivery-option-body">
+              <i class="fas fa-truck"></i>
+              <div class="delivery-option-text">
+                <span class="delivery-option-title">{{ 'CHECKOUT.DELIVERY_HOME' | translate }}</span>
+                <span class="delivery-option-desc">{{ 'CHECKOUT.DELIVERY_HOME_DESC' | translate }}</span>
+              </div>
+            </div>
+          </label>
+          <label class="delivery-option" [class.selected]="deliveryMethod === 'pickup'">
+            <input type="radio" name="deliveryMethod" value="pickup"
+                   [ngModel]="deliveryMethod" (ngModelChange)="setDeliveryMethod($event)" />
+            <div class="delivery-option-body">
+              <i class="fas fa-store"></i>
+              <div class="delivery-option-text">
+                <span class="delivery-option-title">{{ 'CHECKOUT.DELIVERY_PICKUP' | translate }}</span>
+                <span class="delivery-option-desc">{{ 'CHECKOUT.DELIVERY_PICKUP_DESC' | translate }}</span>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <h3 class="form-subheading">
+          <i class="fas" [ngClass]="isPickup ? 'fa-user' : 'fa-truck'"></i>
+          {{ (isPickup ? 'CHECKOUT.PICKUP_CONTACT' : 'CHECKOUT.SHIPPING_ADDRESS') | translate }}
+        </h3>
+        <p class="section-subtitle">{{ (isPickup ? 'CHECKOUT.PICKUP_SUBTITLE' : 'CHECKOUT.SHIPPING_SUBTITLE') | translate }}</p>
+
+        <!-- Saved Addresses Picker (home delivery only) -->
+        <div class="saved-addr-picker" *ngIf="!isPickup && savedAddresses.length > 0">
           <div class="saved-addr-picker-label">
             <i class="fas fa-bookmark"></i>
             <span>{{ 'CHECKOUT.USE_SAVED_ADDRESS' | translate }}</span>
@@ -109,7 +141,7 @@
             </span>
           </div>
 
-          <div class="form-group full-width">
+          <div class="form-group full-width" *ngIf="!isPickup">
             <label for="ship-addr1">{{ 'CHECKOUT.ADDRESS_LINE_1' | translate }} <span class="required">*</span></label>
             <input id="ship-addr1" type="text" [(ngModel)]="shipping.addressLine1"
                    (blur)="onShippingFieldBlur('addressLine1')"
@@ -120,13 +152,13 @@
             </span>
           </div>
 
-          <div class="form-group full-width">
+          <div class="form-group full-width" *ngIf="!isPickup">
             <label for="ship-addr2">{{ 'CHECKOUT.ADDRESS_LINE_2' | translate }} <span class="optional">({{ 'CHECKOUT.OPTIONAL' | translate }})</span></label>
             <input id="ship-addr2" type="text" [(ngModel)]="shipping.addressLine2"
                    placeholder="Appartement, bâtiment, étage…" maxlength="500" />
           </div>
 
-          <div class="form-group">
+          <div class="form-group" *ngIf="!isPickup">
             <label for="ship-city">{{ 'CHECKOUT.CITY' | translate }} <span class="required">*</span></label>
             <input id="ship-city" type="text" [(ngModel)]="shipping.city"
                    (blur)="onShippingFieldBlur('city')"
@@ -137,13 +169,13 @@
             </span>
           </div>
 
-          <div class="form-group">
+          <div class="form-group" *ngIf="!isPickup">
             <label for="ship-state">{{ 'CHECKOUT.STATE_REGION' | translate }} <span class="optional">({{ 'CHECKOUT.OPTIONAL' | translate }})</span></label>
             <input id="ship-state" type="text" [(ngModel)]="shipping.state"
                    placeholder="Île-de-France" maxlength="100" />
           </div>
 
-          <div class="form-group">
+          <div class="form-group" *ngIf="!isPickup">
             <label for="ship-zip">{{ 'CHECKOUT.POSTAL_CODE' | translate }} <span class="required">*</span></label>
             <input id="ship-zip" type="text" [(ngModel)]="shipping.postalCode"
                    (blur)="onShippingFieldBlur('postalCode')"
@@ -154,7 +186,7 @@
             </span>
           </div>
 
-          <div class="form-group">
+          <div class="form-group" *ngIf="!isPickup">
             <label for="ship-country">{{ 'CHECKOUT.COUNTRY' | translate }} <span class="required">*</span></label>
             <select id="ship-country" [(ngModel)]="shipping.country"
                     (blur)="onShippingFieldBlur('country')"
@@ -166,6 +198,20 @@
               {{ shippingErrors.country }}
             </span>
           </div>
+        </div>
+
+        <!-- In-store pickup details (by appointment / RDV, no postage) -->
+        <div class="pickup-info" *ngIf="isPickup">
+          <div class="pickup-info-header">
+            <i class="fas fa-store"></i> {{ 'CHECKOUT.PICKUP_LOCATION' | translate }}
+          </div>
+          <p class="pickup-address">
+            <strong>{{ storePickup.name }}</strong><br>
+            {{ storePickup.addressLine1 }}<br>
+            {{ storePickup.postalCode }} {{ storePickup.city }}, {{ storePickup.country }}
+          </p>
+          <p class="pickup-note"><i class="fas fa-calendar-check"></i> {{ 'CHECKOUT.PICKUP_RDV_NOTE' | translate }}</p>
+          <p class="pickup-note pickup-note-free"><i class="fas fa-check-circle"></i> {{ 'CHECKOUT.PICKUP_FREE_NOTE' | translate }}</p>
         </div>
 
         <div class="step-actions">
@@ -186,7 +232,7 @@
           <label class="checkbox-label">
             <input type="checkbox" [(ngModel)]="sameAsShipping" />
             <span class="checkmark"></span>
-            {{ 'CHECKOUT.SAME_AS_SHIPPING' | translate }}
+            {{ (isPickup ? 'CHECKOUT.BILLING_NO_ADDRESS' : 'CHECKOUT.SAME_AS_SHIPPING') | translate }}
           </label>
         </div>
 
@@ -290,10 +336,11 @@
           <div class="address-cards">
             <div class="address-card">
               <div class="address-card-header">
-                <i class="fas fa-truck"></i> {{ 'CHECKOUT.SHIPPING_ADDRESS' | translate }}
+                <i class="fas" [ngClass]="isPickup ? 'fa-store' : 'fa-truck'"></i>
+                {{ (isPickup ? 'CHECKOUT.PICKUP_TITLE' : 'CHECKOUT.SHIPPING_ADDRESS') | translate }}
                 <button class="edit-link" (click)="goToStep(1)">{{ 'CHECKOUT.EDIT' | translate }}</button>
               </div>
-              <div class="address-card-body">
+              <div class="address-card-body" *ngIf="!isPickup">
                 <p class="addr-name">{{ shipping.fullName }}</p>
                 <p>{{ shipping.addressLine1 }}</p>
                 <p *ngIf="shipping.addressLine2">{{ shipping.addressLine2 }}</p>
@@ -302,19 +349,31 @@
                 <p class="addr-contact">{{ shipping.email }}</p>
                 <p class="addr-contact" *ngIf="shipping.phone">{{ shipping.phone }}</p>
               </div>
+              <div class="address-card-body" *ngIf="isPickup">
+                <p class="addr-name">{{ shipping.fullName }}</p>
+                <p><strong>{{ storePickup.name }}</strong></p>
+                <p>{{ storePickup.addressLine1 }}</p>
+                <p>{{ storePickup.postalCode }} {{ storePickup.city }}, {{ storePickup.country }}</p>
+                <p class="addr-pickup-note"><i class="fas fa-calendar-check"></i> {{ 'CHECKOUT.PICKUP_RDV_SHORT' | translate }}</p>
+                <p class="addr-contact">{{ shipping.email }}</p>
+                <p class="addr-contact" *ngIf="shipping.phone">{{ shipping.phone }}</p>
+              </div>
             </div>
             <div class="address-card">
               <div class="address-card-header">
                 <i class="fas fa-file-invoice"></i> {{ 'CHECKOUT.BILLING_ADDRESS' | translate }}
-                <span class="badge" *ngIf="sameAsShipping">{{ 'CHECKOUT.SAME_AS_SHIPPING' | translate }}</span>
+                <span class="badge" *ngIf="sameAsShipping">{{ (isPickup ? 'CHECKOUT.BILLING_NONE' : 'CHECKOUT.SAME_AS_SHIPPING') | translate }}</span>
               </div>
               <div class="address-card-body">
                 <ng-container *ngIf="sameAsShipping">
                   <p class="addr-name">{{ shipping.fullName }}</p>
-                  <p>{{ shipping.addressLine1 }}</p>
-                  <p *ngIf="shipping.addressLine2">{{ shipping.addressLine2 }}</p>
-                  <p>{{ shipping.city }}<span *ngIf="shipping.state">, {{ shipping.state }}</span> {{ shipping.postalCode }}</p>
-                  <p>{{ getCountryName(shipping.country) }}</p>
+                  <ng-container *ngIf="!isPickup">
+                    <p>{{ shipping.addressLine1 }}</p>
+                    <p *ngIf="shipping.addressLine2">{{ shipping.addressLine2 }}</p>
+                    <p>{{ shipping.city }}<span *ngIf="shipping.state">, {{ shipping.state }}</span> {{ shipping.postalCode }}</p>
+                    <p>{{ getCountryName(shipping.country) }}</p>
+                  </ng-container>
+                  <p class="addr-contact" *ngIf="isPickup">{{ shipping.email }}</p>
                 </ng-container>
                 <ng-container *ngIf="!sameAsShipping">
                   <p class="addr-name">{{ billing.fullName }}</p>
@@ -502,17 +561,18 @@
 
         <div class="summary-row">
           <div class="shipping-label">
-            <span>{{ 'CHECKOUT.SHIPPING' | translate }}</span>
-            <img src="assets/colissimoLogo.jpg" alt="Colissimo" class="carrier-logo" />
+            <span>{{ (isPickup ? 'CHECKOUT.PICKUP' : 'CHECKOUT.SHIPPING') | translate }}</span>
+            <img *ngIf="!isPickup" src="assets/colissimoLogo.jpg" alt="Colissimo" class="carrier-logo" />
+            <i *ngIf="isPickup" class="fas fa-store shipping-pickup-icon"></i>
           </div>
-          <span>{{ cartService.getShippingCost() === 0 ? ('CHECKOUT.FREE' | translate) : ('€' + (cartService.getShippingCost() | number:'1.2-2')) }}</span>
+          <span>{{ shippingCost === 0 ? ('CHECKOUT.FREE' | translate) : ('€' + (shippingCost | number:'1.2-2')) }}</span>
         </div>
 
         <div class="summary-divider"></div>
 
         <div class="summary-row total-row">
           <span>{{ 'CHECKOUT.TOTAL' | translate }}</span>
-          <span>€{{ (discountApplied ? cartService.getDiscountedTotal(discountPercent) : cartService.getFinalTotal()) | number:'1.2-2' }}</span>
+          <span>€{{ totalBeforeCredit | number:'1.2-2' }}</span>
         </div>
 
         <!-- Store credit applied -->
@@ -528,9 +588,14 @@
           <span>€{{ amountDueAfterCredit | number:'1.2-2' }}</span>
         </div>
 
-        <div class="free-shipping-note" *ngIf="cartService.getTotal() < 200">
+        <div class="free-shipping-note" *ngIf="!isPickup && cartService.getTotal() < 200">
           <i class="fas fa-info-circle"></i>
           {{ 'CHECKOUT.FREE_SHIPPING_NOTE' | translate:{ amount: (200 - cartService.getTotal() | number:'1.0-0') } }}
+        </div>
+
+        <div class="free-shipping-note pickup-summary-note" *ngIf="isPickup">
+          <i class="fas fa-store"></i>
+          {{ 'CHECKOUT.PICKUP_SUMMARY_NOTE' | translate }}
         </div>
 
         <!-- Compact coupon in sidebar (visible on all steps) -->

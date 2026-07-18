@@ -22,15 +22,19 @@ export interface ShippingAddress {
 
 export interface CreateOrderData {
   items: OrderItem[];
+  // 'pickup' = collect in store (Cucq, by appointment, no postage); omitted or
+  // 'delivery' = ship to the address below. For pickup the address fields may
+  // be omitted — the backend snapshots the store address.
+  deliveryMethod?: 'delivery' | 'pickup';
   shippingFullName: string;
   shippingEmail: string;
   shippingPhone?: string;
-  shippingAddressLine1: string;
+  shippingAddressLine1?: string;
   shippingAddressLine2?: string;
-  shippingCity: string;
+  shippingCity?: string;
   shippingState?: string;
-  shippingPostalCode: string;
-  shippingCountry: string;
+  shippingPostalCode?: string;
+  shippingCountry?: string;
   billingFullName?: string;
   billingEmail?: string;
   billingPhone?: string;
@@ -49,6 +53,7 @@ export interface Order {
   id: string;
   orderNumber: string;
   status: string;
+  deliveryMethod?: 'delivery' | 'pickup';
   subtotal: number;
   shippingCost: number;
   tax: number;

@@ -1182,3 +1182,143 @@
     gap: 0.15rem;
   }
 }
+
+/* ── Delivery method selector (home delivery vs in-store pickup) ─────── */
+
+.delivery-method-selector {
+  display: flex;
+  gap: 1rem;
+  margin: 0.5rem 0 1.5rem;
+}
+
+@media (max-width: 560px) {
+  .delivery-method-selector {
+    flex-direction: column;
+  }
+}
+
+.delivery-option {
+  flex: 1;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.delivery-option input[type="radio"] {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+.delivery-option.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(180, 107, 58, 0.12);
+}
+.delivery-option-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.delivery-option-body > i {
+  color: var(--accent);
+  font-size: 1.2rem;
+  margin-top: 0.15rem;
+}
+.delivery-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.delivery-option-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--deep);
+}
+.delivery-option-desc {
+  font-size: 0.8rem;
+  color: #777;
+}
+
+.form-subheading {
+  margin: 0.5rem 0 0.3rem;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--deep);
+}
+.form-subheading i {
+  color: var(--accent);
+  font-size: 0.95rem;
+}
+
+/* ── In-store pickup info box ────────────────────────── */
+
+.pickup-info {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: #faf6f2;
+}
+.pickup-info-header {
+  font-weight: 600;
+  color: var(--deep);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.pickup-info-header i {
+  color: var(--accent);
+}
+.pickup-address {
+  margin: 0 0 0.6rem;
+  line-height: 1.5;
+  color: #444;
+}
+.pickup-note {
+  margin: 0.3rem 0;
+  font-size: 0.88rem;
+  color: #555;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.pickup-note i {
+  color: var(--accent);
+}
+.pickup-note-free {
+  font-weight: 600;
+  color: #2e7d32;
+}
+.pickup-note-free i {
+  color: #2e7d32;
+}
+
+.addr-pickup-note {
+  font-size: 0.82rem;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.3rem 0;
+}
+
+.shipping-pickup-icon {
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.pickup-summary-note {
+  color: #555;
+}
+.pickup-summary-note i {
+  color: var(--accent);
+}

@@ -77,6 +77,17 @@ const EU_COUNTRIES = [
   { code: 'CA', name: 'Canada' },
 ];
 
+// In-store pickup location — collection by appointment (RDV) only. Shown on the
+// checkout when the customer chooses pickup. The backend is authoritative for
+// the persisted order snapshot and forces the postage charge to 0.
+const STORE_PICKUP_ADDRESS = {
+  name: 'AumVibrations',
+  addressLine1: '800 Avenue de la Libération',
+  postalCode: '62780',
+  city: 'Cucq',
+  country: 'France',
+};
+
 @Component({
   selector: 'app-checkout',
   standalone: true,
@@ -95,6 +106,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   // Saved addresses
   savedAddresses: UserAddress[] = [];
   selectedSavedAddressId: string | null = null;
+
+  // Fulfilment method: 'delivery' (ship to the address, weight-based postage)
+  // or 'pickup' (collect in store at Cucq, by appointment — no postage charge).
+  deliveryMethod: 'delivery' | 'pickup' = 'delivery';
+  readonly storePickup = STORE_PICKUP_ADDRESS;
 
   // Shipping address
   shipping: AddressForm = {
@@ -367,6 +383,10 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   validateShipping(): boolean {
+    // Pickup needs only contact details — there's no delivery address.
+    if (this.isPickup) {
+      return this.validatePickupContact(true);
+    }
     return this.validateAddress(this.shipping, this.shippingErrors);
   }
 
@@ -374,8 +394,47 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     return this.validateAddress(this.billing, this.billingErrors);
   }
 
+  /**
+   * Validate the contact fields needed for an in-store pickup (name + email,
+   * optional phone). Mirrors validateAddress's touch behaviour but skips all
+   * address fields, which are hidden in pickup mode.
+   */
+  private validatePickupContact(touchAll = true): boolean {
+    const addr = this.shipping;
+    const errors = this.shippingErrors;
+    if (touchAll) {
+      ['fullName', 'email'].forEach(f => this.shippingTouched.add(f));
+    }
+    Object.keys(errors).forEach(k => delete (errors as any)[k]);
+
+    let valid = true;
+    if (!addr.fullName.trim()) {
+      errors.fullName = 'Full name is required';
+      valid = false;
+    } else if (addr.fullName.trim().length < 2) {
+      errors.fullName = 'Name must be at least 2 characters';
+      valid = false;
+    }
+    if (!addr.email.trim()) {
+      errors.email = 'Email is required';
+      valid = false;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr.email.trim())) {
+      errors.email = 'Please enter a valid email address';
+      valid = false;
+    }
+    if (addr.phone && !/^[+\d\s\-()]{6,20}$/.test(addr.phone.trim())) {
+      errors.phone = 'Please enter a valid phone number';
+      valid = false;
+    }
+    return valid;
+  }
+
   onShippingFieldBlur(field: string) {
     this.shippingTouched.add(field);
+    if (this.isPickup) {
+      this.validatePickupContact(false);
+      return;
+    }
     this.validateAddress(this.shipping, this.shippingErrors, false);
   }
 
@@ -425,14 +484,40 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.discountError = '';
   }
 
-  // ── Store Credit ───────────────────────────────────
+  // ── Delivery method / shipping ─────────────────────
 
-  /** Order total before store credit (after discount + shipping). */
-  get totalBeforeCredit(): number {
-    return this.discountApplied
-      ? this.cartService.getDiscountedTotal(this.discountPercent)
-      : this.cartService.getFinalTotal();
+  get isPickup(): boolean {
+    return this.deliveryMethod === 'pickup';
   }
+
+  /** Effective postage: always 0 for in-store pickup, else the weight estimate. */
+  get shippingCost(): number {
+    return this.isPickup ? 0 : this.cartService.getShippingCost();
+  }
+
+  /** Switch fulfilment method and clear now-irrelevant address validation. */
+  setDeliveryMethod(method: 'delivery' | 'pickup'): void {
+    if (this.deliveryMethod === method) return;
+    this.deliveryMethod = method;
+    // Address requirements differ between the two modes — clear stale errors so
+    // the user isn't blocked by validation for fields that are now hidden.
+    this.shippingErrors = {};
+    this.shippingTouched.clear();
+    // Abandon any pending order so shipping is recomputed for the new method.
+    if (this.pendingOrderId) this.discardPendingOrder();
+  }
+
+  /** Order total before store credit (after discount + shipping/pickup). */
+  get totalBeforeCredit(): number {
+    const subtotal = this.cartService.getTotal();
+    const discount = this.discountApplied
+      ? this.cartService.getDiscountAmount(this.discountPercent)
+      : 0;
+    const total = subtotal - discount + this.shippingCost;
+    return Math.round(total * 100) / 100;
+  }
+
+  // ── Store Credit ───────────────────────────────────
 
   /** How much store credit will actually be applied (clamped to total + balance). */
   get appliedStoreCredit(): number {
@@ -522,34 +607,58 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   private submitOrder(): void {
-    const billingAddr = this.sameAsShipping ? this.shipping : this.billing;
-
     const orderData: any = {
       items: this.cartService.items.map(item => ({
         productId: item.productId!,
         quantity: item.quantity
       })),
+      deliveryMethod: this.deliveryMethod,
       shippingFullName: this.shipping.fullName.trim(),
       shippingEmail: this.shipping.email.trim(),
       shippingPhone: this.shipping.phone.trim() || undefined,
-      shippingAddressLine1: this.shipping.addressLine1.trim(),
-      shippingAddressLine2: this.shipping.addressLine2.trim() || undefined,
-      shippingCity: this.shipping.city.trim(),
-      shippingState: this.shipping.state.trim() || undefined,
-      shippingPostalCode: this.shipping.postalCode.trim(),
-      shippingCountry: this.shipping.country,
-      billingFullName: billingAddr.fullName.trim(),
-      billingEmail: billingAddr.email.trim(),
-      billingPhone: billingAddr.phone.trim() || undefined,
-      billingAddressLine1: billingAddr.addressLine1.trim(),
-      billingAddressLine2: billingAddr.addressLine2.trim() || undefined,
-      billingCity: billingAddr.city.trim(),
-      billingState: billingAddr.state.trim() || undefined,
-      billingPostalCode: billingAddr.postalCode.trim(),
-      billingCountry: billingAddr.country,
       discountCode: this.discountApplied ? this.discountCode.trim().toUpperCase() : undefined,
       storeCreditAmount: this.useStoreCredit && this.appliedStoreCredit > 0 ? this.appliedStoreCredit : undefined
     };
+
+    if (this.isPickup) {
+      // No delivery address for pickup — the backend snapshots the store
+      // address. Keep the customer's name/email on billing for the invoice.
+      orderData.billingFullName = this.shipping.fullName.trim();
+      orderData.billingEmail = this.shipping.email.trim();
+      // Honour an explicit billing address if the customer entered one.
+      if (!this.sameAsShipping) {
+        Object.assign(orderData, {
+          billingFullName: this.billing.fullName.trim(),
+          billingEmail: this.billing.email.trim(),
+          billingPhone: this.billing.phone.trim() || undefined,
+          billingAddressLine1: this.billing.addressLine1.trim(),
+          billingAddressLine2: this.billing.addressLine2.trim() || undefined,
+          billingCity: this.billing.city.trim(),
+          billingState: this.billing.state.trim() || undefined,
+          billingPostalCode: this.billing.postalCode.trim(),
+          billingCountry: this.billing.country,
+        });
+      }
+    } else {
+      const billingAddr = this.sameAsShipping ? this.shipping : this.billing;
+      Object.assign(orderData, {
+        shippingAddressLine1: this.shipping.addressLine1.trim(),
+        shippingAddressLine2: this.shipping.addressLine2.trim() || undefined,
+        shippingCity: this.shipping.city.trim(),
+        shippingState: this.shipping.state.trim() || undefined,
+        shippingPostalCode: this.shipping.postalCode.trim(),
+        shippingCountry: this.shipping.country,
+        billingFullName: billingAddr.fullName.trim(),
+        billingEmail: billingAddr.email.trim(),
+        billingPhone: billingAddr.phone.trim() || undefined,
+        billingAddressLine1: billingAddr.addressLine1.trim(),
+        billingAddressLine2: billingAddr.addressLine2.trim() || undefined,
+        billingCity: billingAddr.city.trim(),
+        billingState: billingAddr.state.trim() || undefined,
+        billingPostalCode: billingAddr.postalCode.trim(),
+        billingCountry: billingAddr.country,
+      });
+    }
 
     this.http.post<any>(`${environment.apiUrl}/orders`, orderData).subscribe({
       next: async (response) => {
@@ -832,6 +941,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   // ── Auto-save address ──────────────────────────────
 
   private saveAddressIfNew(): void {
+    // Pickup orders have no delivery address to save.
+    if (this.isPickup) return;
     // Check if the current shipping address is already saved
     const isAlreadySaved = this.selectedSavedAddressId !== null;
     if (isAlreadySaved) return;

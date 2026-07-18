@@ -140,6 +140,7 @@ export class EmailService {
           orderNumber: order.orderNumber,
           order,
           frontendUrl: this.getSiteUrl(),
+          isPickup: order.deliveryMethod === 'pickup',
         },
       });
       console.log('✅ Order confirmation email sent successfully to:', order.shippingEmail);

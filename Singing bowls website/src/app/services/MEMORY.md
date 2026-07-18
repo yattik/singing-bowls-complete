@@ -16,7 +16,9 @@ and hold shared client state in RxJS `BehaviorSubject`s. All HTTP uses
   backend returns auth responses **directly** (not wrapped).
 - `order.service.ts` — `createOrder`, `getOrders`, `getOrderById`, `cancelOrder`,
   `completeFreeOrder`, `verifyPayment` (calls `/payments/verify-intent`). Defines
-  `CreateOrderData` (items + shipping/billing + `discountCode` + `storeCreditAmount`).
+  `CreateOrderData` (items + optional `deliveryMethod` (`delivery`|`pickup`) +
+  shipping/billing + `discountCode` + `storeCreditAmount`; shipping address fields are
+  optional since pickup omits them) and the `Order` response type (incl. `deliveryMethod`).
 - `payment.service.ts` — loads Stripe.js (`loadStripe(environment.stripePublishableKey)`),
   `createPaymentIntent(orderId)`, `getStripe()`. ⚠ `createPaymentIntent` maps
   `response.data` — confirm the backend's actual shape when touching it.

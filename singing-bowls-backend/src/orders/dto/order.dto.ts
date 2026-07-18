@@ -9,6 +9,8 @@ import {
   Min,
   IsUUID,
   MaxLength,
+  IsIn,
+  ValidateIf,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -31,6 +33,14 @@ export class CreateOrderDto {
   @Type(() => OrderItemDto)
   items: OrderItemDto[];
 
+  // How the order is fulfilled. 'pickup' means collect in store (Cucq, by
+  // appointment) with no postage charge; the backend forces shippingCost to 0
+  // and snapshots the store address. Defaults to 'delivery' when omitted.
+  @ApiPropertyOptional({ enum: ['delivery', 'pickup'], default: 'delivery' })
+  @IsOptional()
+  @IsIn(['delivery', 'pickup'])
+  deliveryMethod?: 'delivery' | 'pickup';
+
   @ApiProperty()
   @IsString()
   @MaxLength(200)
@@ -46,7 +56,10 @@ export class CreateOrderDto {
   @MaxLength(20)
   shippingPhone?: string;
 
+  // Address lines are required for delivery but not for pickup — for pickup the
+  // backend fills them with the store address, so the client may omit them.
   @ApiProperty()
+  @ValidateIf((o) => o.deliveryMethod !== 'pickup')
   @IsString()
   @MaxLength(500)
   shippingAddressLine1: string;
@@ -58,6 +71,7 @@ export class CreateOrderDto {
   shippingAddressLine2?: string;
 
   @ApiProperty()
+  @ValidateIf((o) => o.deliveryMethod !== 'pickup')
   @IsString()
   @MaxLength(100)
   shippingCity: string;
@@ -69,11 +83,13 @@ export class CreateOrderDto {
   shippingState?: string;
 
   @ApiProperty()
+  @ValidateIf((o) => o.deliveryMethod !== 'pickup')
   @IsString()
   @MaxLength(20)
   shippingPostalCode: string;
 
   @ApiProperty()
+  @ValidateIf((o) => o.deliveryMethod !== 'pickup')
   @IsString()
   @MaxLength(2)
   shippingCountry: string;

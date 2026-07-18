@@ -77,7 +77,7 @@
               <span class="discount-value">-€{{ order.discount | number:'1.2-2' }}</span>
             </div>
             <div class="total-row">
-              <span>Shipping</span>
+              <span>{{ order.deliveryMethod === 'pickup' ? 'Pickup' : 'Shipping' }}</span>
               <span>{{ order.shippingCost == 0 ? 'Free' : ('€' + (order.shippingCost | number:'1.2-2')) }}</span>
             </div>
             <div class="total-row" *ngIf="order.storeCreditApplied && order.storeCreditApplied > 0">
@@ -180,8 +180,14 @@
 
         <!-- Shipping Address -->
         <div class="detail-card">
-          <h2><i class="fas fa-truck"></i> Shipping Address</h2>
+          <h2>
+            <i class="fas" [ngClass]="order.deliveryMethod === 'pickup' ? 'fa-store' : 'fa-truck'"></i>
+            {{ order.deliveryMethod === 'pickup' ? 'Store Pickup' : 'Shipping Address' }}
+          </h2>
           <div class="address-block">
+            <p class="pickup-flag" *ngIf="order.deliveryMethod === 'pickup'">
+              <i class="fas fa-calendar-check"></i> Collection by appointment (RDV) — no postage
+            </p>
             <p class="addr-name">{{ order.shippingFullName }}</p>
             <p>{{ order.shippingAddressLine1 }}</p>
             <p *ngIf="order.shippingAddressLine2">{{ order.shippingAddressLine2 }}</p>

@@ -26,10 +26,24 @@
 
     <div style="text-align: right; margin-top: 20px;">
         <p><strong>Subtotal:</strong> €{{order.subtotal}}</p>
+        {{#if isPickup}}
+        <p><strong>Pickup:</strong> Free (in-store collection)</p>
+        {{else}}
         <p><strong>Shipping:</strong> €{{order.shippingCost}}</p>
+        {{/if}}
         <p style="font-size: 18px;"><strong>Total:</strong> €{{order.total}}</p>
     </div>
 
+    {{#if isPickup}}
+    <div style="background-color: #f0f8ff; padding: 15px; margin: 20px 0; border-radius: 5px;">
+        <h3 style="margin-top: 0;">Store Pickup</h3>
+        <p>Your order will be available for collection <strong>by appointment (RDV) only</strong> at:</p>
+        <p><strong>AumVibrations</strong><br>
+        800 Avenue de la Libération<br>
+        62780 Cucq, France</p>
+        <p>We'll contact you{{#if order.shippingEmail}} at {{order.shippingEmail}}{{/if}}{{#if order.shippingPhone}} / {{order.shippingPhone}}{{/if}} to arrange a pickup time.</p>
+    </div>
+    {{else}}
     <div style="background-color: #f0f8ff; padding: 15px; margin: 20px 0; border-radius: 5px;">
         <h3 style="margin-top: 0;">Shipping Address</h3>
         <p>{{order.shippingFullName}}<br>
@@ -38,6 +52,7 @@
         {{order.shippingCity}}, {{order.shippingPostalCode}}<br>
         {{order.shippingCountry}}</p>
     </div>
+    {{/if}}
 
     <div style="text-align: center; margin: 30px 0;">
         <a href="{{frontendUrl}}/orders/{{order.id}}" style="background-color: #8B4513; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">

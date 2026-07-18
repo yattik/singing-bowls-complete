@@ -464,3 +464,20 @@
 }
 .btn-confirm:hover { background: #2d2d4e; }
 .btn-confirm:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* In-store pickup flag on the fulfilment card */
+.pickup-flag {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.6rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  background: #f3ede6;
+  color: #8B4513;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.pickup-flag i {
+  color: #8B4513;
+}

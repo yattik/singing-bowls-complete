@@ -37,7 +37,10 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         <p>Shipping costs are calculated automatically based on your delivery address and the weight of the selected items. <strong>Free shipping on orders over €200</strong> (mainland France only) – deducted automatically.</p>
         <p>Parcels are generally dispatched within 24–48 hours after payment confirmation.</p>
         <h3>Delivery method</h3>
-        <ul><li>Home delivery via Colissimo for mainland France, Corsica, DOM-TOM and international destinations.</li></ul>
+        <ul>
+          <li>Home delivery via Colissimo for mainland France, Corsica, DOM-TOM and international destinations.</li>
+          <li><strong>Free in-store pickup</strong> at our Cucq studio (800 Avenue de la Libération, 62780 Cucq) — by appointment (RDV) only. Choose "Store Pickup" at checkout and no postage is charged.</li>
+        </ul>
         <p>A tracking link will be provided as soon as possible so you can follow your delivery online.</p>
         <p>Shipping fees include packaging, handling and postal charges. They may include a fixed portion and a variable portion based on weight or total price. We recommend grouping purchases into a single order as we cannot combine two separate orders.</p>
         <p>Special care is taken with fragile items – parcels are oversized and well-protected.</p>
@@ -294,7 +297,10 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         <p>Les frais de port sont calculés automatiquement en fonction de votre adresse de livraison et du poids des articles sélectionnés. <strong>Les frais de port sont offerts pour les commandes à plus de 200€ d'achats</strong> (France Métropolitaine uniquement).</p>
         <p>Les colis sont généralement expédiés en 24-48h après réception de votre paiement.</p>
         <h3>Mode d'expédition</h3>
-        <ul><li>Livraison à domicile en Colissimo en France Métropolitaine, Corse, DOM-TOM et étranger.</li></ul>
+        <ul>
+          <li>Livraison à domicile en Colissimo en France Métropolitaine, Corse, DOM-TOM et étranger.</li>
+          <li><strong>Retrait gratuit en boutique</strong> à notre atelier de Cucq (800 avenue de la Libération, 62780 Cucq) — sur rendez-vous (RDV) uniquement. Choisissez « Retrait en boutique » lors du paiement, aucun frais de port n'est appliqué.</li>
+        </ul>
         <p>Nous vous fournirons dès que possible un lien pour suivre en ligne la livraison de votre colis.</p>
         <p>Les frais d'expédition comprennent l'emballage, la manutention et les frais postaux. Nous vous conseillons de regrouper vos achats en une unique commande. Un soin particulier est apporté aux colis contenant des produits fragiles.</p>
         <h3>Procédure de retour</h3>

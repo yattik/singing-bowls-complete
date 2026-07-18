@@ -40,6 +40,13 @@ export class Order {
   })
   status: string;
 
+  // Fulfilment method: 'delivery' (ship to the shipping address) or 'pickup'
+  // (collect in store at the Cucq address, by appointment — no postage charge).
+  // Stored as a plain varchar (not a DB enum) so it can be added to the live
+  // production schema with a simple idempotent ALTER TABLE.
+  @Column({ length: 20, default: 'delivery' })
+  deliveryMethod: string;
+
   // Shipping Address
   @Column({ length: 200 })
   shippingFullName: string;

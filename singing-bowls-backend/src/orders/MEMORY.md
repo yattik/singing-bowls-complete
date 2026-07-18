@@ -11,11 +11,15 @@ applies discount **or** store credit, persists an immutable item snapshot, and o
 - `orders.service.ts` — `create`, `findOneForRequester`, `updateStatus`, `cancelOrder`,
   `deductStockForOrder`, `restoreStockForOrder`, `completeFreeOrder`,
   `expireStalePendingOrders` (+ private `releaseOrderReservations` shared by cancel paths).
-- `dto/order.dto.ts` — `CreateOrderDto` (items + shipping/billing + `discountCode`,
-  `storeCreditAmount`, `customerNotes`) and `UpdateOrderStatusDto`.
+- `dto/order.dto.ts` — `CreateOrderDto` (items + optional `deliveryMethod`
+  (`delivery`|`pickup`, default `delivery`) + shipping/billing + `discountCode`,
+  `storeCreditAmount`, `customerNotes`) and `UpdateOrderStatusDto`. The shipping
+  address fields are `@ValidateIf(deliveryMethod !== 'pickup')` — required for delivery,
+  optional for pickup (the service fills the store address).
 - `entities/order.entity.ts` — `orderNumber` (`AUM-YYYYMMDD-XXXXXX`), `status` enum
   (`pending|paid|processing|shipped|delivered|cancelled|refunded|payment_failed`),
-  shipping+billing address fields, pricing (`subtotal`, `shippingCost`, `tax`,
+  **`deliveryMethod`** (`varchar(20)`, default `delivery`; `pickup` = collect in store,
+  no postage), shipping+billing address fields, pricing (`subtotal`, `shippingCost`, `tax`,
   `discount`, `discountCode`, `storeCreditApplied`, `total`), `currency` (EUR), tracking
   (`trackingNumber`, `carrier`, `shippedAt`, `deliveredAt`), notes, and the
   **`stockDeducted` / `stockRestored`** idempotency flags. Relations: `user`, `items`,
@@ -26,8 +30,11 @@ applies discount **or** store credit, persists an immutable item snapshot, and o
 **Create flow (single DB transaction):**
 1. Validate each product exists and has enough stock (aggregates duplicate productIds).
 2. Recompute `subtotal` and total weight from **live product prices** (not cart prices).
-3. Shipping: free if `subtotal ≥ FREE_SHIPPING_THRESHOLD` (default 200), else weight
-   bands — `<1kg=7`, `1–3kg=12`, `3–5kg=15`, `>5kg=25` €.
+3. Shipping: **`deliveryMethod==='pickup'` forces `shippingCost=0`** and snapshots the
+   store pickup address (`STORE_PICKUP_ADDRESS` const: 800 Avenue de la Libération, Cucq,
+   62780, FR) onto the shipping fields while keeping the customer's name/email/phone.
+   Otherwise (delivery): free if `subtotal ≥ FREE_SHIPPING_THRESHOLD` (default 200), else
+   weight bands — `<1kg=7`, `1–3kg=12`, `3–5kg=15`, `>5kg=25` €.
 4. Discount applies to **subtotal only** (not shipping); re-validated here — invalid code
    throws (no silent full-price charge). **Discount + store credit are mutually exclusive.**
 5. Save order (`pending`) + items. If `storeCreditAmount`, call

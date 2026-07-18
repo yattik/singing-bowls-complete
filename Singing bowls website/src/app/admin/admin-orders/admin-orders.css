@@ -394,3 +394,21 @@
     min-width: unset;
   }
 }
+
+/* In-store pickup badge in the orders table */
+.pickup-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 10px;
+  background: #f3ede6;
+  color: #8B4513;
+  font-size: 0.72rem;
+  font-weight: 600;
+  width: fit-content;
+}
+.pickup-tag i {
+  font-size: 0.7rem;
+}

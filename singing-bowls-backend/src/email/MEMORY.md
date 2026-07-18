@@ -10,7 +10,10 @@ Injected by other modules; no controller.
 - `email.service.ts` — `sendVerificationEmail`, `sendPasswordResetEmail`,
   `sendOrderConfirmation`, `sendShippingNotification`, `sendContactEmail`.
 - `templates/*.hbs` — `verification`, `password-reset`, `order-confirmation`,
-  `shipping-notification`.
+  `shipping-notification`. `order-confirmation` branches on an `isPickup` context flag
+  (`sendOrderConfirmation` passes `order.deliveryMethod === 'pickup'`): pickup shows a
+  "Store Pickup" block (Cucq address, by appointment/RDV) and "Free" postage instead of
+  the shipping address + `shippingCost`.
 
 **Conventions & gotchas:**
 - **DEV MODE:** if `SMTP_USER`/`SMTP_KEY` are missing or contain

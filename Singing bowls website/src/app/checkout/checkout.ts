@@ -612,7 +612,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         productId: item.productId!,
         quantity: item.quantity
       })),
-      deliveryMethod: this.deliveryMethod,
+      // Only send deliveryMethod for pickup. Omitting it for delivery keeps the
+      // payload backward-compatible with a backend that predates this field
+      // (its whitelist validation would otherwise 400 on an unknown property),
+      // so the delivery checkout keeps working during the backend rollout.
+      deliveryMethod: this.isPickup ? 'pickup' : undefined,
       shippingFullName: this.shipping.fullName.trim(),
       shippingEmail: this.shipping.email.trim(),
       shippingPhone: this.shipping.phone.trim() || undefined,

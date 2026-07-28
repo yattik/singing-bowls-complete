@@ -67,7 +67,7 @@
                (see CATEGORIES_WITH_PUBLIC_SUBCATEGORIES in products/product-catalog.ts). -->
           <div class="mobile-menu-section" *ngFor="let category of navCategories">
             <a class="mobile-menu-heading" routerLink="/products" [queryParams]="{ type: category.slug }" (click)="closeMobileMenu()">
-              <i class="fas" [ngClass]="category.icon" aria-hidden="true"></i>{{ category.labelKey | translate }}
+              <img [src]="category.icon" alt="" width="256" height="256" loading="lazy" decoding="async" />{{ category.labelKey | translate }}
             </a>
             <div class="mobile-menu-sublinks" *ngIf="category.subcategories.length > 0">
               <a *ngFor="let sub of category.subcategories"

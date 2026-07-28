@@ -47,8 +47,9 @@ Talks to the NestJS API at `environment.apiUrl` (`/api/v1`). Note: this director
 - `src/app/shared/MEMORY.md` — reusable components (product cards, toast, dialog).
 - `src/app/cart/cart.ts` hosts both `CartService` (state) and `CartComponent`.
 - `src/app/products/product-catalog.ts` hosts `ProductCatalogService`, the **single source
-  of truth for the product taxonomy** (4 categories + sub-categories, labels, icons and the
-  `TAXONOMY_CONTENT` category copy), the chakra map, and `buildProductPresentation`.
+  of truth for the product taxonomy** (4 categories + sub-categories, labels, icon paths and
+  the `TAXONOMY_CONTENT` category copy), the chakra map, and `buildProductPresentation`.
+  Category/sub-category artwork: `public/category-icons/<slug>.webp` — one file per slug.
   It is mirrored server-side by `singing-bowls-backend/src/products/taxonomy.constants.ts`.
 
 ## Commands & verification

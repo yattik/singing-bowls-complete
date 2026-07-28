@@ -144,33 +144,18 @@ export const TYPE_MAP: Record<string, string> = {
   instruments_other: 'INSTR.OTHER'
 };
 
-/** Font Awesome 6 solid icon per category/sub-category — the catalogue has no artwork for these. */
-export const TAXONOMY_ICONS: Record<string, string> = {
-  bowls: 'fa-bowl-food',
-  jewelry_statues: 'fa-gem',
-  wellness: 'fa-spa',
-  sound_instruments: 'fa-drum',
-  plain: 'fa-bowl-food',
-  engraved: 'fa-pen-nib',
-  full_moon: 'fa-moon',
-  lingam: 'fa-yin-yang',
-  therapeutic: 'fa-hand-holding-heart',
-  large_volume: 'fa-weight-hanging',
-  bowls_other: 'fa-star',
-  accessories: 'fa-gavel',
-  statues: 'fa-monument',
-  malas: 'fa-circle-nodes',
-  bracelets: 'fa-ring',
-  sacred_other: 'fa-om',
-  neti_pot: 'fa-droplet',
-  tongue_scraper: 'fa-broom',
-  incense: 'fa-fire-flame-simple',
-  ayurvedic_oils: 'fa-bottle-droplet',
-  wellness_other: 'fa-leaf',
-  gongs: 'fa-drum',
-  diapasons: 'fa-wave-square',
-  instruments_other: 'fa-music'
-};
+/**
+ * Illustrated icon per category/sub-category.
+ *
+ * Files live in `public/category-icons/<slug>.webp` (256x256, transparent) and are copied to
+ * the build root by the `public` asset glob in `angular.json`, so the served path is
+ * `/category-icons/<slug>.webp`. **The filename must match the taxonomy slug exactly** —
+ * adding a sub-category means adding the matching artwork, or the tile renders a broken image.
+ * Full-resolution sources are archived outside the build in `icon-sources/` (git-ignored).
+ */
+export function taxonomyIcon(slug: string): string {
+  return `/category-icons/${slug}.webp`;
+}
 
 export const TYPE_TO_CATEGORY: Record<string, string> = Object.entries(CATEGORY_GROUPS).reduce(
   (acc, [category, types]) => {
@@ -195,6 +180,7 @@ export function taxonomyLabelKey(slug: string | null | undefined): string {
 export interface NavTaxonomyItem {
   slug: string;
   labelKey: string;
+  /** Served path of the illustrated icon (see `taxonomyIcon`). */
   icon: string;
 }
 
@@ -208,11 +194,11 @@ export function buildNavCategories(): NavCategory[] {
   return CATEGORY_ORDER.map(slug => ({
     slug,
     labelKey: TYPE_MAP[slug],
-    icon: TAXONOMY_ICONS[slug],
+    icon: taxonomyIcon(slug),
     subcategories: publicSubcategories(slug).map(sub => ({
       slug: sub,
       labelKey: TYPE_MAP[sub],
-      icon: TAXONOMY_ICONS[sub]
+      icon: taxonomyIcon(sub)
     }))
   }));
 }
@@ -472,7 +458,7 @@ export function buildCollectionCards(): NavTaxonomyItem[] {
   return CATEGORY_ORDER.map(slug => ({
     slug,
     labelKey: TAXONOMY_CONTENT[slug]?.titleKey ?? TYPE_MAP[slug],
-    icon: TAXONOMY_ICONS[slug]
+    icon: taxonomyIcon(slug)
   }));
 }
 

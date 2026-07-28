@@ -14,7 +14,7 @@ import {
   buildProductPresentation,
   ProductPresentation,
   TYPE_MAP,
-  TAXONOMY_ICONS,
+  taxonomyIcon,
   CHAKRA_MAP,
   CATEGORY_GROUPS,
   TYPE_TO_CATEGORY,
@@ -472,7 +472,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
       ? publicSubcategories(this.activeCategory).map(slug => ({
           slug,
           labelKey: this.typeMap[slug] ?? slug,
-          icon: TAXONOMY_ICONS[slug] ?? 'fa-circle'
+          icon: taxonomyIcon(slug)
         }))
       : [];
 
@@ -480,9 +480,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.taxonomyBlock = taxonomyContent(this.activeSubcategory ?? this.activeCategory);
   }
 
-  /** Icon for the active category, used next to the landing title. */
-  get activeCategoryIcon(): string {
+  /** Illustrated icon for the active category/sub-category, shown beside the landing title. */
+  get activeCategoryIcon(): string | null {
     const slug = this.activeSubcategory ?? this.activeCategory;
-    return (slug && TAXONOMY_ICONS[slug]) || 'fa-store';
+    return slug ? taxonomyIcon(slug) : null;
   }
 }

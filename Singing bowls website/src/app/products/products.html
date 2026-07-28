@@ -13,7 +13,7 @@
        when browsing a category or sub-category (i.e. a `type` query param is present). -->
   <header class="category-intro" *ngIf="taxonomyBlock as block">
     <h1 class="category-intro__title">
-      <i class="fas" [ngClass]="activeCategoryIcon" aria-hidden="true"></i>
+      <img *ngIf="activeCategoryIcon as icon" [src]="icon" alt="" width="256" height="256" decoding="async" />
       {{ block.titleKey | translate }}
     </h1>
 
@@ -50,7 +50,9 @@
        routerLink="/products"
        [queryParams]="{ type: activeCategory }"
        [class.is-active]="!activeSubcategory">
-      <span class="subcategory-tile__icon" aria-hidden="true"><i class="fas fa-border-all"></i></span>
+      <span class="subcategory-tile__icon subcategory-tile__icon--all" aria-hidden="true">
+        <i class="fas fa-border-all"></i>
+      </span>
       <span class="subcategory-tile__label">{{ 'PRODUCTS.ALL_IN_CATEGORY' | translate }}</span>
     </a>
     <a class="subcategory-tile"
@@ -58,7 +60,9 @@
        routerLink="/products"
        [queryParams]="{ type: tile.slug }"
        [class.is-active]="activeSubcategory === tile.slug">
-      <span class="subcategory-tile__icon" aria-hidden="true"><i class="fas" [ngClass]="tile.icon"></i></span>
+      <span class="subcategory-tile__icon" aria-hidden="true">
+        <img [src]="tile.icon" alt="" width="256" height="256" loading="lazy" decoding="async" />
+      </span>
       <span class="subcategory-tile__label">{{ tile.labelKey | translate }}</span>
     </a>
   </nav>

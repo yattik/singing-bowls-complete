@@ -57,9 +57,11 @@
   color: var(--earth);
 }
 
-.category-intro__title i {
-  font-size: 0.8em;
-  color: var(--sage);
+.category-intro__title img {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
 }
 
 .category-intro__hook {
@@ -156,12 +158,27 @@
 }
 
 .subcategory-tile__icon {
-  font-size: 1.65rem;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
   line-height: 1;
+}
+
+.subcategory-tile__icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* The "View all" tile has no artwork — it keeps a Font Awesome glyph. */
+.subcategory-tile__icon--all {
+  font-size: 1.65rem;
   color: var(--sage);
 }
 
-.subcategory-tile.is-active .subcategory-tile__icon {
+.subcategory-tile.is-active .subcategory-tile__icon--all {
   color: var(--earth);
 }
 

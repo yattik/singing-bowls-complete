@@ -140,8 +140,9 @@
 .collection-grid .grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1rem; }
 .collection-card { display: grid; place-items: center; text-decoration: none; color: var(--deep); background: var(--surface); border-radius: 12px; padding: 1.25rem; box-shadow: 0 6px 20px rgba(0,0,0,.06); transition: transform .2s ease, box-shadow .2s ease; }
 .collection-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,.12); }
-.collection-card .icon { font-size: 2.5rem; line-height: 1; margin-bottom: .5rem; color: var(--sage); }
-.collection-card:hover .icon { color: var(--earth); }
+.collection-card .icon { line-height: 1; margin-bottom: .5rem; }
+.collection-card .icon img { display: block; width: 84px; height: 84px; object-fit: contain; transition: transform .2s ease; }
+.collection-card:hover .icon img { transform: scale(1.06); }
 .collection-card span { text-align: center; font-weight: 600; }
 
 /* Why Choose Us Section */
@@ -529,7 +530,11 @@
 
   .collection-card .icon {
     margin-bottom: 0.35rem;
-    font-size: 2rem;
+  }
+
+  .collection-card .icon img {
+    width: 62px;
+    height: 62px;
   }
 
   .brand-story,

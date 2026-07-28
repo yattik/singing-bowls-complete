@@ -607,10 +607,12 @@ main { padding: 1.25rem; min-height: 70vh; }
     font-weight: 700;
   }
 
-  .mobile-menu-heading i {
-    width: 20px;
-    color: var(--sage);
-    text-align: center;
+  /* The icons are thin line art, so they need a little more room than a glyph to stay legible. */
+  .mobile-menu-heading img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    flex-shrink: 0;
   }
 
   .mobile-menu-sublinks {

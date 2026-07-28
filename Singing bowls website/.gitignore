@@ -43,3 +43,7 @@ Thumbs.db
 
 # Large data files
 src/assets/Bowls data/
+
+# Full-resolution category icon sources (2048px originals from the image generator).
+# Only the optimised 256px WebP set in public/category-icons/ is committed and deployed.
+icon-sources/

@@ -118,9 +118,7 @@ Singleton services hold state in `BehaviorSubject`s; components subscribe to `*$
   `buildProductPresentation(product, lang)`.
   - **Taxonomy (4 categories):** `CATEGORY_ORDER` = `bowls`, `jewelry_statues`, `wellness`,
     `sound_instruments`; `CATEGORY_GROUPS` maps each to its sub-categories; `TYPE_MAP` gives
-    the i18n label for every category **and** sub-category slug; `TAXONOMY_ICONS` gives a
-    Font Awesome 6 solid class per slug (the catalogue has no category artwork, so nav cards
-    and tiles render icons, not images); `TYPE_TO_CATEGORY` is derived.
+    the i18n label for every category **and** sub-category slug; `TYPE_TO_CATEGORY` is derived.
     `CATEGORIES_WITH_PUBLIC_SUBCATEGORIES` = `['bowls', 'jewelry_statues']` — only those two
     surface sub-categories to shoppers (`publicSubcategories(category)`); `wellness` and
     `sound_instruments` still tag products by sub-category for the admin but list the whole
@@ -134,6 +132,19 @@ Singleton services hold state in `BehaviorSubject`s; components subscribe to `*$
     so inline links stay real `routerLink`s instead of raw HTML. The bowls reassurance block
     (`BOWL_BULLETS` / `BOWL_NOTES` → `TAXONOMY.BOWLS_COMMON.*`) is **shared by reference**
     across all bowl sub-categories rather than duplicated per sub-category.
+  - **Icons (invariant):** `taxonomyIcon(slug)` returns `/category-icons/<slug>.webp`. The
+    artwork lives in `public/category-icons/` (256x256 transparent WebP, copied to the build
+    root by the `public` asset glob), so **every category and sub-category slug must have a
+    file named exactly after it** — adding a sub-category without adding the artwork renders a
+    broken image, and there is no fallback glyph. Only the "View all" tile still uses a Font
+    Awesome glyph, since it maps to no slug.
+    Don't hand-place generated icons: drop the raw originals in `icon-sources/` (git-ignored,
+    outside the build) and run `python3 scripts/build-category-icons.py`. The generator emits
+    2048px **fully opaque** PNGs that *paint a fake checkerboard* around the art and sit it on
+    a beige disc; the script separates art from that painted background (neutral grey/white vs
+    warm beige), rebuilds a real alpha channel from the strokes, drops the disc, and writes the
+    optimised WebP. It fails if any slug has no source. Shipping the raws instead would mean
+    ~4.5 MB per icon and a visible grey box behind every one.
   - `buildNavCategories()` feeds the header + mobile drawer, `buildCollectionCards()` the
     homepage collection cards, and `taxonomyLabelKey(slug)` the admin badges/dropdowns
     (unknown slugs fall back to a prettified slug that the translate pipe passes through).

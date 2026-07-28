@@ -86,7 +86,9 @@
        [ngClass]="card.slug"
        routerLink="/products"
        [queryParams]="{ type: card.slug }">
-      <div class="icon" aria-hidden="true"><i class="fas" [ngClass]="card.icon"></i></div>
+      <div class="icon" aria-hidden="true">
+        <img [src]="card.icon" alt="" width="256" height="256" loading="lazy" decoding="async" />
+      </div>
       <span>{{ card.labelKey | translate }}</span>
     </a>
   </div>

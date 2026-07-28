@@ -70,40 +70,106 @@ export interface ProductMediaItem {
   poster?: string;
 }
 
+// ─── Taxonomy ───────────────────────────────────────────────────────────────
+// Single source of truth for the storefront taxonomy. It is mirrored on the backend in
+// `singing-bowls-backend/src/products/taxonomy.constants.ts` (used to validate admin
+// writes) — keep the two in sync when adding or renaming a category/sub-category.
+
+/** The four main categories, in the order they appear in the nav and on the homepage. */
+export const CATEGORY_ORDER = ['bowls', 'jewelry_statues', 'wellness', 'sound_instruments'] as const;
+
+export type CategorySlug = (typeof CATEGORY_ORDER)[number];
+
+export const CATEGORY_GROUPS: Record<string, string[]> = {
+  bowls: [
+    'plain',
+    'engraved',
+    'full_moon',
+    'lingam',
+    'therapeutic',
+    'large_volume',
+    'bowls_other',
+    'accessories'
+  ],
+  jewelry_statues: ['statues', 'malas', 'bracelets', 'sacred_other'],
+  wellness: ['neti_pot', 'tongue_scraper', 'incense', 'ayurvedic_oils', 'wellness_other'],
+  sound_instruments: ['gongs', 'diapasons', 'instruments_other']
+};
+
+/**
+ * Categories whose sub-categories are surfaced to shoppers (header dropdown, tile row on
+ * the listing page, sidebar filter). The remaining categories still tag their products by
+ * sub-category for the admin, but the storefront shows the whole category as one listing
+ * because the assortment is still small.
+ */
+export const CATEGORIES_WITH_PUBLIC_SUBCATEGORIES: string[] = ['bowls', 'jewelry_statues'];
+
+/** Sub-categories to show to shoppers for a category — empty when they stay admin-only. */
+export function publicSubcategories(category: string): string[] {
+  return CATEGORIES_WITH_PUBLIC_SUBCATEGORIES.includes(category)
+    ? (CATEGORY_GROUPS[category] ?? [])
+    : [];
+}
+
+/** Short i18n labels for every category and sub-category slug (nav, tiles, breadcrumbs). */
 export const TYPE_MAP: Record<string, string> = {
+  // Categories
   bowls: 'NAV.BOWLS',
-  gongs: 'NAV.GONGS',
+  jewelry_statues: 'NAV.SACRED',
   wellness: 'NAV.WELLNESS',
   sound_instruments: 'NAV.SOUND_INSTR',
+  // 1) Bols Tibétains
   plain: 'BOWLS.PLAIN',
   engraved: 'BOWLS.ENGRAVED',
   full_moon: 'BOWLS.FULL_MOON',
-  antique: 'BOWLS.ANTIQUE',
-  accessories: 'BOWLS.ACCESSORIES',
+  lingam: 'BOWLS.LINGAM',
+  therapeutic: 'BOWLS.THERAPEUTIC',
   large_volume: 'BOWLS.LARGE',
-  diapasons: 'INSTR.TUNING_FORKS',
-  crystal_bowls: 'INSTR.CRYSTAL_BOWLS',
-  cymbals_bells: 'INSTR.CYMBALS',
-  drums: 'INSTR.DRUMS',
-  other: 'INSTR.OTHER',
-  solar_gongs: 'GONGS.SOLAR',
-  lunar_gongs: 'GONGS.LUNAR',
-  gong_accessories: 'GONGS.ACCESSORIES',
+  bowls_other: 'BOWLS.OTHER',
+  accessories: 'BOWLS.ACCESSORIES',
+  // 2) Bijoux Sacrés & Statues
+  statues: 'SACRED.STATUES',
+  malas: 'SACRED.MALAS',
+  bracelets: 'SACRED.BRACELETS',
+  sacred_other: 'SACRED.OTHER',
+  // 3) Bien-être & Ayurveda
+  neti_pot: 'WELLNESS.NETI_POT',
+  tongue_scraper: 'WELLNESS.TONGUE_SCRAPER',
   incense: 'WELLNESS.INCENSE',
-  statues: 'WELLNESS.STATUES',
-  ayurveda: 'WELLNESS.AYURVEDA',
-  reflexology: 'WELLNESS.REFLEXOLOGY',
-  malas: 'WELLNESS.MALAS',
-  bracelets: 'WELLNESS.BRACELETS',
-  gifts: 'NAV.GIFT_CARDS'
+  ayurvedic_oils: 'WELLNESS.AYURVEDIC_OILS',
+  wellness_other: 'WELLNESS.OTHER',
+  // 4) Instruments Sonores
+  gongs: 'INSTR.GONGS',
+  diapasons: 'INSTR.TUNING_FORKS',
+  instruments_other: 'INSTR.OTHER'
 };
 
-export const CATEGORY_GROUPS: Record<string, string[]> = {
-  bowls: ['plain', 'engraved', 'full_moon', 'antique', 'accessories', 'large_volume'],
-  gongs: ['solar_gongs', 'lunar_gongs', 'gong_accessories'],
-  wellness: ['incense', 'statues', 'ayurveda', 'reflexology', 'malas', 'bracelets'],
-  sound_instruments: ['diapasons', 'crystal_bowls', 'cymbals_bells', 'drums', 'other'],
-  gifts: ['gifts']
+/** Font Awesome 6 solid icon per category/sub-category — the catalogue has no artwork for these. */
+export const TAXONOMY_ICONS: Record<string, string> = {
+  bowls: 'fa-bowl-food',
+  jewelry_statues: 'fa-gem',
+  wellness: 'fa-spa',
+  sound_instruments: 'fa-drum',
+  plain: 'fa-bowl-food',
+  engraved: 'fa-pen-nib',
+  full_moon: 'fa-moon',
+  lingam: 'fa-yin-yang',
+  therapeutic: 'fa-hand-holding-heart',
+  large_volume: 'fa-weight-hanging',
+  bowls_other: 'fa-star',
+  accessories: 'fa-gavel',
+  statues: 'fa-monument',
+  malas: 'fa-circle-nodes',
+  bracelets: 'fa-ring',
+  sacred_other: 'fa-om',
+  neti_pot: 'fa-droplet',
+  tongue_scraper: 'fa-broom',
+  incense: 'fa-fire-flame-simple',
+  ayurvedic_oils: 'fa-bottle-droplet',
+  wellness_other: 'fa-leaf',
+  gongs: 'fa-drum',
+  diapasons: 'fa-wave-square',
+  instruments_other: 'fa-music'
 };
 
 export const TYPE_TO_CATEGORY: Record<string, string> = Object.entries(CATEGORY_GROUPS).reduce(
@@ -115,6 +181,300 @@ export const TYPE_TO_CATEGORY: Record<string, string> = Object.entries(CATEGORY_
   },
   {} as Record<string, string>
 );
+
+/**
+ * i18n key for a category/sub-category slug. Falls back to a prettified slug for values
+ * that are not part of the taxonomy (legacy rows), which the translate pipe passes through
+ * unchanged — so unknown slugs stay readable instead of rendering a raw key.
+ */
+export function taxonomyLabelKey(slug: string | null | undefined): string {
+  if (!slug) return '';
+  return TYPE_MAP[slug] ?? slug.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+export interface NavTaxonomyItem {
+  slug: string;
+  labelKey: string;
+  icon: string;
+}
+
+export interface NavCategory extends NavTaxonomyItem {
+  /** Empty for categories whose sub-categories stay admin-only. */
+  subcategories: NavTaxonomyItem[];
+}
+
+/** Navigation model for the header menubar and the mobile drawer. */
+export function buildNavCategories(): NavCategory[] {
+  return CATEGORY_ORDER.map(slug => ({
+    slug,
+    labelKey: TYPE_MAP[slug],
+    icon: TAXONOMY_ICONS[slug],
+    subcategories: publicSubcategories(slug).map(sub => ({
+      slug: sub,
+      labelKey: TYPE_MAP[sub],
+      icon: TAXONOMY_ICONS[sub]
+    }))
+  }));
+}
+
+// ─── Category / sub-category editorial content ──────────────────────────────
+// Rendered above the product grid on the listing page. The copy itself lives in
+// `src/assets/i18n/{en,fr}.json` under `TAXONOMY.*`; only the structure is here so
+// inline links stay real router links instead of raw HTML.
+
+/** One line of editorial copy: optional bold lead-in, text, an inline link, and a tail. */
+export interface TaxonomyLine {
+  /** Bold lead-in, e.g. "Prêt à l'usage :". */
+  labelKey?: string;
+  /** Text rendered before the inline link (or the whole line when there is no link). */
+  textKey?: string;
+  /** Label of the inline link. */
+  linkKey?: string;
+  /** Router path the inline link points at. */
+  link?: string;
+  /** Text rendered after the inline link. */
+  tailKey?: string;
+}
+
+export interface TaxonomyBlock {
+  /** Heading shown above the copy (also used as the page H1). */
+  titleKey: string;
+  /** Optional bold hook line, e.g. "Vous cherchez un authentique bol chantant tibétain ?". */
+  hookKey?: string;
+  /** Lead paragraphs, in order. */
+  paragraphKeys: string[];
+  /** Bulleted selling points. */
+  bullets: TaxonomyLine[];
+  /** Closing lines, rendered with a pointer glyph. */
+  notes: TaxonomyLine[];
+}
+
+const GUIDE_PAGE = '/info/nos-conseils';
+const APPOINTMENT_PAGE = '/info/essayer-bols';
+const GUARANTEE_PAGE = '/info/guarantee';
+const CONTACT_PAGE = '/contact';
+
+/** Reassurance bullets repeated under every Tibetan bowl sub-category. */
+const BOWL_BULLETS: TaxonomyLine[] = [
+  { labelKey: 'TAXONOMY.BOWLS_COMMON.READY_LABEL', textKey: 'TAXONOMY.BOWLS_COMMON.READY_TEXT' },
+  {
+    labelKey: 'TAXONOMY.BOWLS_COMMON.SAFETY_LABEL',
+    linkKey: 'TAXONOMY.BOWLS_COMMON.SAFETY_LINK',
+    link: GUARANTEE_PAGE,
+    tailKey: 'TAXONOMY.BOWLS_COMMON.SAFETY_TAIL'
+  },
+  { labelKey: 'TAXONOMY.BOWLS_COMMON.GUIDED_LABEL', textKey: 'TAXONOMY.BOWLS_COMMON.GUIDED_TEXT' }
+];
+
+/** Buying-guide + appointment call-outs repeated under every Tibetan bowl sub-category. */
+const BOWL_NOTES: TaxonomyLine[] = [
+  { linkKey: 'TAXONOMY.BOWLS_COMMON.GUIDE_LINK', link: GUIDE_PAGE },
+  {
+    textKey: 'TAXONOMY.BOWLS_COMMON.APPOINTMENT_TEXT',
+    linkKey: 'TAXONOMY.BOWLS_COMMON.APPOINTMENT_LINK',
+    link: APPOINTMENT_PAGE,
+    tailKey: 'TAXONOMY.BOWLS_COMMON.APPOINTMENT_TAIL'
+  }
+];
+
+/** Lead paragraph shared by the sacred jewellery category and each of its sub-categories. */
+const SACRED_LEAD = 'TAXONOMY.JEWELRY_STATUES.LEAD';
+
+export const TAXONOMY_CONTENT: Record<string, TaxonomyBlock> = {
+  // ── 1) Bols Tibétains ────────────────────────────────────────────────────
+  bowls: {
+    titleKey: 'CATEGORIES.BOWLS',
+    hookKey: 'TAXONOMY.BOWLS.HOOK',
+    paragraphKeys: ['TAXONOMY.BOWLS.LEAD'],
+    bullets: BOWL_BULLETS,
+    notes: BOWL_NOTES
+  },
+  plain: {
+    titleKey: 'BOWLS.PLAIN',
+    paragraphKeys: ['TAXONOMY.PLAIN.LEAD', 'TAXONOMY.PLAIN.LEAD_2'],
+    bullets: BOWL_BULLETS,
+    notes: BOWL_NOTES
+  },
+  engraved: {
+    titleKey: 'BOWLS.ENGRAVED',
+    paragraphKeys: ['TAXONOMY.ENGRAVED.LEAD'],
+    bullets: BOWL_BULLETS,
+    notes: BOWL_NOTES
+  },
+  full_moon: {
+    titleKey: 'BOWLS.FULL_MOON',
+    paragraphKeys: ['TAXONOMY.FULL_MOON.LEAD'],
+    bullets: BOWL_BULLETS,
+    notes: BOWL_NOTES
+  },
+  lingam: {
+    titleKey: 'BOWLS.LINGAM',
+    paragraphKeys: ['TAXONOMY.LINGAM.LEAD'],
+    bullets: BOWL_BULLETS,
+    notes: BOWL_NOTES
+  },
+  therapeutic: {
+    titleKey: 'BOWLS.THERAPEUTIC',
+    paragraphKeys: ['TAXONOMY.THERAPEUTIC.LEAD'],
+    bullets: BOWL_BULLETS,
+    notes: BOWL_NOTES
+  },
+  large_volume: {
+    titleKey: 'BOWLS.LARGE',
+    paragraphKeys: ['TAXONOMY.LARGE_VOLUME.LEAD'],
+    bullets: BOWL_BULLETS,
+    notes: [
+      ...BOWL_NOTES,
+      {
+        labelKey: 'TAXONOMY.LARGE_VOLUME.PRO_TIP_LABEL',
+        textKey: 'TAXONOMY.LARGE_VOLUME.PRO_TIP_TEXT'
+      },
+      {
+        labelKey: 'TAXONOMY.LARGE_VOLUME.MADE_TO_ORDER_LABEL',
+        textKey: 'TAXONOMY.LARGE_VOLUME.MADE_TO_ORDER_TEXT',
+        linkKey: 'TAXONOMY.LARGE_VOLUME.MADE_TO_ORDER_LINK',
+        link: CONTACT_PAGE,
+        tailKey: 'TAXONOMY.LARGE_VOLUME.MADE_TO_ORDER_TAIL'
+      }
+    ]
+  },
+  bowls_other: {
+    titleKey: 'BOWLS.OTHER',
+    paragraphKeys: ['TAXONOMY.BOWLS_OTHER.LEAD'],
+    bullets: BOWL_BULLETS,
+    notes: BOWL_NOTES
+  },
+  accessories: {
+    titleKey: 'BOWLS.ACCESSORIES',
+    paragraphKeys: ['TAXONOMY.ACCESSORIES.LEAD'],
+    bullets: [
+      {
+        labelKey: 'TAXONOMY.ACCESSORIES.STICKS_LABEL',
+        textKey: 'TAXONOMY.ACCESSORIES.STICKS_TEXT'
+      },
+      {
+        labelKey: 'TAXONOMY.ACCESSORIES.BEATERS_LABEL',
+        textKey: 'TAXONOMY.ACCESSORIES.BEATERS_TEXT'
+      },
+      {
+        labelKey: 'TAXONOMY.ACCESSORIES.CUSHIONS_LABEL',
+        textKey: 'TAXONOMY.ACCESSORIES.CUSHIONS_TEXT'
+      }
+    ],
+    notes: []
+  },
+
+  // ── 2) Bijoux Sacrés & Statues ───────────────────────────────────────────
+  jewelry_statues: {
+    titleKey: 'CATEGORIES.SACRED',
+    paragraphKeys: [SACRED_LEAD],
+    bullets: [
+      {
+        labelKey: 'TAXONOMY.JEWELRY_STATUES.STATUES_LABEL',
+        textKey: 'TAXONOMY.JEWELRY_STATUES.STATUES_TEXT'
+      },
+      {
+        labelKey: 'TAXONOMY.JEWELRY_STATUES.MALAS_LABEL',
+        textKey: 'TAXONOMY.JEWELRY_STATUES.MALAS_TEXT'
+      },
+      {
+        labelKey: 'TAXONOMY.JEWELRY_STATUES.ETHICAL_LABEL',
+        textKey: 'TAXONOMY.JEWELRY_STATUES.ETHICAL_TEXT'
+      }
+    ],
+    notes: [{ textKey: 'TAXONOMY.JEWELRY_STATUES.CTA' }]
+  },
+  statues: {
+    titleKey: 'SACRED.STATUES',
+    paragraphKeys: [SACRED_LEAD],
+    bullets: [
+      {
+        labelKey: 'TAXONOMY.JEWELRY_STATUES.STATUES_LABEL',
+        textKey: 'TAXONOMY.JEWELRY_STATUES.STATUES_TEXT'
+      }
+    ],
+    notes: []
+  },
+  malas: {
+    titleKey: 'SACRED.MALAS',
+    paragraphKeys: [SACRED_LEAD],
+    bullets: [
+      {
+        labelKey: 'TAXONOMY.MALAS.LABEL',
+        textKey: 'TAXONOMY.MALAS.TEXT'
+      }
+    ],
+    notes: []
+  },
+  bracelets: {
+    titleKey: 'SACRED.BRACELETS',
+    paragraphKeys: [SACRED_LEAD],
+    bullets: [
+      {
+        labelKey: 'TAXONOMY.BRACELETS.LABEL',
+        textKey: 'TAXONOMY.BRACELETS.TEXT'
+      }
+    ],
+    notes: []
+  },
+  sacred_other: {
+    titleKey: 'SACRED.OTHER',
+    paragraphKeys: [SACRED_LEAD],
+    bullets: [],
+    notes: []
+  },
+
+  // ── 3) Bien-être & Ayurveda ──────────────────────────────────────────────
+  wellness: {
+    titleKey: 'CATEGORIES.WELLNESS',
+    paragraphKeys: ['TAXONOMY.WELLNESS.LEAD'],
+    bullets: [
+      { labelKey: 'TAXONOMY.WELLNESS.RITUALS_LABEL', textKey: 'TAXONOMY.WELLNESS.RITUALS_TEXT' },
+      { labelKey: 'TAXONOMY.WELLNESS.CARE_LABEL', textKey: 'TAXONOMY.WELLNESS.CARE_TEXT' },
+      { labelKey: 'TAXONOMY.WELLNESS.QUALITY_LABEL', textKey: 'TAXONOMY.WELLNESS.QUALITY_TEXT' }
+    ],
+    notes: [{ textKey: 'TAXONOMY.WELLNESS.CTA' }]
+  },
+
+  // ── 4) Instruments Sonores ───────────────────────────────────────────────
+  sound_instruments: {
+    titleKey: 'CATEGORIES.SOUND_INSTR',
+    paragraphKeys: ['TAXONOMY.SOUND_INSTRUMENTS.LEAD'],
+    bullets: [
+      {
+        labelKey: 'TAXONOMY.SOUND_INSTRUMENTS.THERAPY_LABEL',
+        textKey: 'TAXONOMY.SOUND_INSTRUMENTS.THERAPY_TEXT'
+      },
+      {
+        labelKey: 'TAXONOMY.SOUND_INSTRUMENTS.EXPLORATION_LABEL',
+        textKey: 'TAXONOMY.SOUND_INSTRUMENTS.EXPLORATION_TEXT'
+      },
+      {
+        labelKey: 'TAXONOMY.SOUND_INSTRUMENTS.SELECTION_LABEL',
+        textKey: 'TAXONOMY.SOUND_INSTRUMENTS.SELECTION_TEXT'
+      }
+    ],
+    notes: [{ textKey: 'TAXONOMY.SOUND_INSTRUMENTS.CTA' }]
+  }
+};
+
+/** Editorial block for a category or sub-category slug, or `null` when there is none. */
+export function taxonomyContent(slug: string | null | undefined): TaxonomyBlock | null {
+  if (!slug) return null;
+  return TAXONOMY_CONTENT[slug] ?? null;
+}
+
+/**
+ * Homepage "Shop by collection" cards: the four categories with their long titles and icons.
+ * The catalogue has no category artwork, so the cards render an icon rather than an image.
+ */
+export function buildCollectionCards(): NavTaxonomyItem[] {
+  return CATEGORY_ORDER.map(slug => ({
+    slug,
+    labelKey: TAXONOMY_CONTENT[slug]?.titleKey ?? TYPE_MAP[slug],
+    icon: TAXONOMY_ICONS[slug]
+  }));
+}
 
 // Per-type presentation defaults for description + highlights + media.
 // NOTE: "What's included" is intentionally NOT defined here — that list is
@@ -135,8 +495,18 @@ export const PRODUCT_META_BY_TYPE: Record<string, ProductMeta> = {
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.STARTER_FRIENDLY', 'PRODUCTS.HIGHLIGHTS.WARM_TONE', 'PRODUCTS.HIGHLIGHTS.CRAFTED_NEPAL'],
     gallery: []
   },
-  antique: {
-    descriptionKey: 'PRODUCTS.DESCRIPTIONS.ANTIQUE',
+  lingam: {
+    descriptionKey: 'PRODUCTS.DESCRIPTIONS.LINGAM',
+    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HAND_HAMMERED', 'PRODUCTS.HIGHLIGHTS.ENERGY_BALANCE', 'PRODUCTS.HIGHLIGHTS.RARE_FIND'],
+    gallery: []
+  },
+  therapeutic: {
+    descriptionKey: 'PRODUCTS.DESCRIPTIONS.THERAPEUTIC',
+    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.DEEP_RESONANCE', 'PRODUCTS.HIGHLIGHTS.SOUND_HEALING', 'PRODUCTS.HIGHLIGHTS.HAND_HAMMERED'],
+    gallery: []
+  },
+  bowls_other: {
+    descriptionKey: 'PRODUCTS.DESCRIPTIONS.BOWLS_OTHER',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.COLLECTOR', 'PRODUCTS.HIGHLIGHTS.AUTHENTIC_PATINA', 'PRODUCTS.HIGHLIGHTS.RARE_FIND'],
     gallery: []
   },
@@ -160,39 +530,24 @@ export const PRODUCT_META_BY_TYPE: Record<string, ProductMeta> = {
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.NATURAL_BEADS', 'PRODUCTS.HIGHLIGHTS.RESIZABLE', 'PRODUCTS.HIGHLIGHTS.FAIR_TRADE'],
     gallery: []
   },
-  gong_accessories: {
-    descriptionKey: 'PRODUCTS.DESCRIPTIONS.GONG_ACCESSORIES',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.STURDY_BUILD', 'PRODUCTS.HIGHLIGHTS.SOFT_CONTACT'],
+  statues: {
+    descriptionKey: 'PRODUCTS.DESCRIPTIONS.STATUES',
+    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HAND_FINISHED', 'PRODUCTS.HIGHLIGHTS.BRASS_ALLOY', 'PRODUCTS.HIGHLIGHTS.SHRINE_READY'],
     gallery: []
   },
-  solar_gongs: {
-    descriptionKey: 'PRODUCTS.DESCRIPTIONS.SOLAR_GONGS',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.SOLAR_ENERGY', 'PRODUCTS.HIGHLIGHTS.LUSH_OVERTONES', 'PRODUCTS.HIGHLIGHTS.SOUND_HEALING'],
+  sacred_other: {
+    descriptionKey: 'PRODUCTS.DESCRIPTIONS.SACRED_OTHER',
+    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HANDMADE', 'PRODUCTS.HIGHLIGHTS.FAIR_TRADE'],
     gallery: []
   },
-  lunar_gongs: {
-    descriptionKey: 'PRODUCTS.DESCRIPTIONS.LUNAR_GONGS',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.LUNAR_CYCLE', 'PRODUCTS.HIGHLIGHTS.SILKY_SUSTAIN', 'PRODUCTS.HIGHLIGHTS.SOUND_HEALING'],
+  neti_pot: {
+    descriptionKey: 'PRODUCTS.DESCRIPTIONS.NETI_POT',
+    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.NATURAL_MATERIALS', 'PRODUCTS.HIGHLIGHTS.HANDMADE'],
     gallery: []
   },
-  diapasons: {
-    descriptionKey: 'PRODUCTS.DESCRIPTIONS.TUNING_FORK',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.MEDICAL_GRADE', 'PRODUCTS.HIGHLIGHTS.PURE_TONE', 'PRODUCTS.HIGHLIGHTS.CHAKRA_MATCHED'],
-    gallery: []
-  },
-  crystal_bowls: {
-    descriptionKey: 'PRODUCTS.DESCRIPTIONS.CRYSTAL',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.QUARTZ', 'PRODUCTS.HIGHLIGHTS.HARMONICS', 'PRODUCTS.HIGHLIGHTS.CHAKRA_MATCHED'],
-    gallery: []
-  },
-  cymbals_bells: {
-    descriptionKey: 'PRODUCTS.DESCRIPTIONS.CYMBALS',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.BRONZE', 'PRODUCTS.HIGHLIGHTS.CRISP_ATTACK', 'PRODUCTS.HIGHLIGHTS.PORTABLE'],
-    gallery: []
-  },
-  drums: {
-    descriptionKey: 'PRODUCTS.DESCRIPTIONS.DRUMS',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HAND_STRETCHED', 'PRODUCTS.HIGHLIGHTS.TRIBAL_RHYTHM', 'PRODUCTS.HIGHLIGHTS.NATURAL_MATERIALS'],
+  tongue_scraper: {
+    descriptionKey: 'PRODUCTS.DESCRIPTIONS.TONGUE_SCRAPER',
+    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.NATURAL_MATERIALS', 'PRODUCTS.HIGHLIGHTS.HANDMADE'],
     gallery: []
   },
   incense: {
@@ -200,29 +555,29 @@ export const PRODUCT_META_BY_TYPE: Record<string, ProductMeta> = {
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.SMALL_BATCH', 'PRODUCTS.HIGHLIGHTS.NATURAL_SCENTS', 'PRODUCTS.HIGHLIGHTS.LONG_BURN'],
     gallery: []
   },
-  statues: {
-    descriptionKey: 'PRODUCTS.DESCRIPTIONS.STATUES',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HAND_FINISHED', 'PRODUCTS.HIGHLIGHTS.BRASS_ALLOY', 'PRODUCTS.HIGHLIGHTS.SHRINE_READY'],
-    gallery: []
-  },
-  ayurveda: {
-    descriptionKey: 'PRODUCTS.DESCRIPTIONS.AYURVEDA',
+  ayurvedic_oils: {
+    descriptionKey: 'PRODUCTS.DESCRIPTIONS.AYURVEDIC_OILS',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.AYURVEDIC_FORMULA', 'PRODUCTS.HIGHLIGHTS.ORGANIC', 'PRODUCTS.HIGHLIGHTS.SMALL_BATCH'],
     gallery: []
   },
-  reflexology: {
-    descriptionKey: 'PRODUCTS.DESCRIPTIONS.REFLEXOLOGY',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.PRESSURE_MAP', 'PRODUCTS.HIGHLIGHTS.NATURAL_MATERIALS'],
+  wellness_other: {
+    descriptionKey: 'PRODUCTS.DESCRIPTIONS.WELLNESS_OTHER',
+    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.NATURAL_MATERIALS', 'PRODUCTS.HIGHLIGHTS.SMALL_BATCH'],
     gallery: []
   },
-  other: {
+  gongs: {
+    descriptionKey: 'PRODUCTS.DESCRIPTIONS.GONGS',
+    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HARMONICS', 'PRODUCTS.HIGHLIGHTS.SOUND_HEALING', 'PRODUCTS.HIGHLIGHTS.DEEP_RESONANCE'],
+    gallery: []
+  },
+  diapasons: {
+    descriptionKey: 'PRODUCTS.DESCRIPTIONS.TUNING_FORK',
+    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.MEDICAL_GRADE', 'PRODUCTS.HIGHLIGHTS.PURE_TONE', 'PRODUCTS.HIGHLIGHTS.CHAKRA_MATCHED'],
+    gallery: []
+  },
+  instruments_other: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.OTHER',
     highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HANDMADE', 'PRODUCTS.HIGHLIGHTS.SMALL_BATCH'],
-    gallery: []
-  },
-  gifts: {
-    descriptionKey: 'PRODUCTS.DESCRIPTIONS.GIFTS',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.INSTANT_EMAIL', 'PRODUCTS.HIGHLIGHTS.GIFTING_READY'],
     gallery: []
   }
 };

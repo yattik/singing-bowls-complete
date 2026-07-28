@@ -9,6 +9,60 @@
     </ng-container>
   </nav>
 
+  <!-- Category landing: title, editorial copy, then the sub-category tiles. Shown only
+       when browsing a category or sub-category (i.e. a `type` query param is present). -->
+  <header class="category-intro" *ngIf="taxonomyBlock as block">
+    <h1 class="category-intro__title">
+      <i class="fas" [ngClass]="activeCategoryIcon" aria-hidden="true"></i>
+      {{ block.titleKey | translate }}
+    </h1>
+
+    <p class="category-intro__hook" *ngIf="block.hookKey">{{ block.hookKey | translate }}</p>
+
+    <p class="category-intro__lead" *ngFor="let paragraph of block.paragraphKeys">
+      {{ paragraph | translate }}
+    </p>
+
+    <ul class="category-intro__bullets" *ngIf="block.bullets.length > 0">
+      <li *ngFor="let bullet of block.bullets">
+        <strong *ngIf="bullet.labelKey">{{ bullet.labelKey | translate }}</strong>
+        <span *ngIf="bullet.textKey">{{ bullet.textKey | translate }}</span>
+        <a *ngIf="bullet.linkKey" [routerLink]="bullet.link">{{ bullet.linkKey | translate }}</a>
+        <span *ngIf="bullet.tailKey">{{ bullet.tailKey | translate }}</span>
+      </li>
+    </ul>
+
+    <p class="category-intro__note" *ngFor="let note of block.notes">
+      <i class="fas fa-arrow-right" aria-hidden="true"></i>
+      <span>
+        <strong *ngIf="note.labelKey">{{ note.labelKey | translate }}</strong>
+        <span *ngIf="note.textKey">{{ note.textKey | translate }}</span>
+        <a *ngIf="note.linkKey" [routerLink]="note.link">{{ note.linkKey | translate }}</a>
+        <span *ngIf="note.tailKey">{{ note.tailKey | translate }}</span>
+      </span>
+    </p>
+  </header>
+
+  <nav class="subcategory-tiles"
+       *ngIf="subcategoryTiles.length > 0"
+       [attr.aria-label]="'PRODUCTS.SUBCATEGORIES' | translate">
+    <a class="subcategory-tile"
+       routerLink="/products"
+       [queryParams]="{ type: activeCategory }"
+       [class.is-active]="!activeSubcategory">
+      <span class="subcategory-tile__icon" aria-hidden="true"><i class="fas fa-border-all"></i></span>
+      <span class="subcategory-tile__label">{{ 'PRODUCTS.ALL_IN_CATEGORY' | translate }}</span>
+    </a>
+    <a class="subcategory-tile"
+       *ngFor="let tile of subcategoryTiles"
+       routerLink="/products"
+       [queryParams]="{ type: tile.slug }"
+       [class.is-active]="activeSubcategory === tile.slug">
+      <span class="subcategory-tile__icon" aria-hidden="true"><i class="fas" [ngClass]="tile.icon"></i></span>
+      <span class="subcategory-tile__label">{{ tile.labelKey | translate }}</span>
+    </a>
+  </nav>
+
   <header class="search-toolbar">
     <div class="search-field">
       <label class="visually-hidden" for="search">{{ 'PRODUCTS.SEARCH' | translate }}</label>
@@ -37,6 +91,19 @@
           <i class="fa fa-times" aria-hidden="true"></i>
         </button>
       </div>
+      <div class="filter-block" *ngIf="subcategoryTiles.length > 0">
+        <label>{{ 'PRODUCTS.SUBCATEGORIES' | translate }}</label>
+        <div class="subcategory-links">
+          <a routerLink="/products"
+             [queryParams]="{ type: activeCategory }"
+             [class.is-active]="!activeSubcategory">{{ 'PRODUCTS.ALL_IN_CATEGORY' | translate }}</a>
+          <a *ngFor="let tile of subcategoryTiles"
+             routerLink="/products"
+             [queryParams]="{ type: tile.slug }"
+             [class.is-active]="activeSubcategory === tile.slug">{{ tile.labelKey | translate }}</a>
+        </div>
+      </div>
+
       <div class="filter-block">
         <label for="filter-chakra">{{ 'PRODUCTS.CHAKRA' | translate }}</label>
         <select id="filter-chakra" [(ngModel)]="filters.chakra" (change)="onImmediateFilterChange()">

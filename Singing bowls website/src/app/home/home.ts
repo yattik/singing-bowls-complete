@@ -7,7 +7,7 @@ import { Subscription } from 'rxjs';
 import { CartService } from '../cart/cart';
 import { FeaturedProductCardComponent, FeaturedCardView } from '../shared/featured-product-card/featured-product-card';
 import { ProductCardSkeletonComponent } from '../shared/product-card-skeleton/product-card-skeleton';
-import { buildProductPresentation } from '../products/product-catalog';
+import { buildCollectionCards, buildProductPresentation, NavTaxonomyItem } from '../products/product-catalog';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 
@@ -20,6 +20,9 @@ declare const grecaptcha: any;
   styleUrl: './home.css'
 })
 export class Home implements OnInit, OnDestroy {
+  /** "Shop by collection" cards — the four categories, rendered with icons (no artwork). */
+  readonly collectionCards: NavTaxonomyItem[] = buildCollectionCards();
+
   slides = [1, 2, 3, 4];
   currentIndex = 0;
   intervalId: any;

@@ -14,9 +14,14 @@ import {
   buildProductPresentation,
   ProductPresentation,
   TYPE_MAP,
+  TAXONOMY_ICONS,
   CHAKRA_MAP,
   CATEGORY_GROUPS,
-  TYPE_TO_CATEGORY
+  TYPE_TO_CATEGORY,
+  NavTaxonomyItem,
+  TaxonomyBlock,
+  publicSubcategories,
+  taxonomyContent
 } from './product-catalog';
 
 type EnrichedProduct = ProductCardView;
@@ -63,6 +68,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
   selectedProduct: EnrichedProduct | null = null;
   selectedImageIndex = 0;
   breadcrumbs: Array<{ labelKey?: string; label?: string; link?: any[]; queryParams?: Record<string, string>; isCurrent?: boolean }> = [];
+
+  // ── Category landing state (title + editorial copy + sub-category tiles) ──
+  /** Category currently being browsed, derived from the `type` query param. */
+  activeCategory: string | null = null;
+  /** Sub-category currently being browsed, or `null` when the whole category is shown. */
+  activeSubcategory: string | null = null;
+  /** Editorial block for the sub-category when one is selected, otherwise for the category. */
+  taxonomyBlock: TaxonomyBlock | null = null;
+  /** Sub-category tiles for the active category — empty when they are admin-only. */
+  subcategoryTiles: NavTaxonomyItem[] = [];
 
   products: Product[] = [];
   loading = true;
@@ -124,6 +139,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
         const promo = qp.get('promo');
         this.filters.type = type || '';
         this.filters.hasDiscount = promo === 'true';
+        this.updateTaxonomyContext();
         if (!this.loading) {
           this.currentPage = 1;
           this.loadProducts();
@@ -321,7 +337,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
   reset() {
     this.query = '';
     this.filters = {
-      type: '',
+      // Keep the browsed category/sub-category: it comes from the route, not the filter panel.
+      type: this.filters.type || '',
       chakra: '',
       hasDiscount: false,
       minWeight: this.filterRanges.weight.min,
@@ -406,6 +423,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
       });
     }
 
+    // Only add a sub-category crumb when the shopper navigated to one explicitly.
+    if (this.activeSubcategory && this.activeSubcategory !== categoryKey) {
+      crumbs.push({
+        labelKey: this.typeMap[this.activeSubcategory] ?? 'PRODUCTS.TITLE',
+        link: ['/products'],
+        queryParams: { type: this.activeSubcategory }
+      });
+    }
+
     if (this.selectedProduct) {
       crumbs.push({ label: this.selectedProduct.title, isCurrent: true });
     }
@@ -427,5 +453,36 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
 
     return null;
+  }
+
+  /**
+   * Resolve the category landing context from the `type` query param: which category is
+   * being browsed, whether a sub-category is selected, which editorial block to show, and
+   * which sub-category tiles to offer. `type` carries either a category or a sub-category
+   * slug, so both cases are handled here.
+   */
+  private updateTaxonomyContext(): void {
+    const type = (this.filters.type as string) || '';
+    const isCategory = !!this.categoryGroups[type];
+
+    this.activeCategory = type ? (isCategory ? type : (this.typeToCategory[type] ?? null)) : null;
+    this.activeSubcategory = type && !isCategory ? type : null;
+
+    this.subcategoryTiles = this.activeCategory
+      ? publicSubcategories(this.activeCategory).map(slug => ({
+          slug,
+          labelKey: this.typeMap[slug] ?? slug,
+          icon: TAXONOMY_ICONS[slug] ?? 'fa-circle'
+        }))
+      : [];
+
+    // A selected sub-category's copy takes precedence over its parent category's.
+    this.taxonomyBlock = taxonomyContent(this.activeSubcategory ?? this.activeCategory);
+  }
+
+  /** Icon for the active category, used next to the landing title. */
+  get activeCategoryIcon(): string {
+    const slug = this.activeSubcategory ?? this.activeCategory;
+    return (slug && TAXONOMY_ICONS[slug]) || 'fa-store';
   }
 }

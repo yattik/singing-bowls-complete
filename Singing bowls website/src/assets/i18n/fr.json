@@ -8,10 +8,12 @@
     "PRODUCTS": "Produits",
     "ABOUT": "Qui sommes-nous",
     "CONTACT": "Contact",
-    "BOWLS": "Bols chantants",
-    "SOUND_INSTR": "Instruments sonores",
-    "GONGS": "Gongs",
+    "BOWLS": "Bols Tibétains",
+    "SACRED": "Objets Spirituels",
     "WELLNESS": "Bien-être",
+    "SOUND_INSTR": "Instruments Sonores",
+    "BLOG_ADVICE": "Blog & Conseils",
+    "TRAINING": "Formations",
     "GIFT_CARDS": "Cartes cadeaux",
     "PROMOTIONS": "Promotions",
     "MENU": "Menu de navigation",
@@ -40,35 +42,61 @@
     "APPLY": "Appliquer"
   },
   "BOWLS": {
-    "PLAIN": "Bol chantant sans gravure",
-    "ENGRAVED": "Bol chantant gravé",
-    "FULL_MOON": "Bol chantant Full Moon",
-    "ANTIQUE": "Bol chantant ancien",
-    "ACCESSORIES": "Accessoires bol chantant",
-    "LARGE": "Gros volume (4kg +)"
+    "PLAIN": "Bols naturels",
+    "ENGRAVED": "Bols gravés",
+    "FULL_MOON": "Bols Full Moon",
+    "LINGAM": "Bols Lingam",
+    "THERAPEUTIC": "Bols thérapeutiques",
+    "LARGE": "Grands bols (+ de 4 kg)",
+    "OTHER": "Autres",
+    "ACCESSORIES": "Accessoires pour bols"
   },
-  "INSTR": {
-    "TUNING_FORKS": "Diapasons",
-    "CRYSTAL_BOWLS": "Bols en cristal",
-    "CYMBALS": "Cymbales et cloches",
-    "DRUMS": "Tambours",
+  "SACRED": {
+    "STATUES": "Statues",
+    "MALAS": "Malas",
+    "BRACELETS": "Bracelets",
     "OTHER": "Autres"
   },
-  "GONGS": {
-    "SOLAR": "Gongs solaires",
-    "LUNAR": "Gongs lunaires",
-    "ACCESSORIES": "Accessoires gong"
-  },
   "WELLNESS": {
-    "INCENSE": "Encens",
-    "STATUES": "Statues",
-    "AYURVEDA": "Accessoires ayurvédiques",
-    "REFLEXOLOGY": "Accessoires réflexologie",
-    "MALAS": "Malas",
-    "BRACELETS": "Bracelets"
+    "NETI_POT": "Neti Pot",
+    "TONGUE_SCRAPER": "Gratte-langue",
+    "INCENSE": "Encens naturels",
+    "AYURVEDIC_OILS": "Huiles ayurvédiques",
+    "OTHER": "Autres"
+  },
+  "INSTR": {
+    "GONGS": "Gongs",
+    "TUNING_FORKS": "Diapasons",
+    "OTHER": "Autres"
   },
   "ABOUT": {
     "DESCRIPTION": "AUM VIBRATIONS sélectionne et contrôle chaque instrument auprès d'artisans au Népal et en Inde. Notre mission est d'apporter des sons apaisants et authentiques pour la méditation, le soin et la maison."
+  },
+  "BRAND_STORY": {
+    "TITLE": "L'Esprit d'AumVibrations",
+    "IMAGE_ALT": "Catharina et Arpit, fondateurs d'AumVibrations",
+    "INTRO_LEAD": "AumVibrations",
+    "INTRO": "est le fruit de notre parcours, nourri par le yoga, l'Ayurvéda et les traditions ancestrales.",
+    "STORY_LEAD": "Nous sommes Catharina et Arpit.",
+    "STORY": "Issus de deux cultures complémentaires – l'Inde et la France –, nous partageons depuis près de 20 ans une même voie : la quête pour plus d'harmonie et de sagesse. Arpit a grandi en Inde au cœur de la culture yogique, où il s'est formé pour transmettre aujourd'hui son expertise en yoga, sonothérapie et méditation. Catharina insuffle sa passion pour les soins naturels et un mode de vie conscient.",
+    "MISSION_TITLE": "Notre Mission & Nos Engagements",
+    "MISSION_1": "Nous avons créé cet espace pour répondre à un besoin essentiel : trouver des bols tibétains et des accessoires d'une qualité irréprochable à des prix juste. Nous sélectionnons chaque pièce une à une, en lien direct avec nos artisans partenaires en Inde.",
+    "MISSION_2": "Le son AUM symbolisant l'unité, notre souhait est que chaque objet devienne un ancrage puissant pour vous reconnecter à vous-même.",
+    "COMMITMENT_1_LABEL": "Bols tibétains authentiques",
+    "COMMITMENT_1_TEXT": "Choisis un par un, testés, mesurés et vibrés par nos soins.",
+    "COMMITMENT_2_LABEL": "Accessoires dédiés",
+    "COMMITMENT_2_TEXT": "Conçus pour soutenir et enrichir votre pratique au quotidien.",
+    "COMMITMENT_3_LABEL": "Éthique & Proximité",
+    "COMMITMENT_3_TEXT": "Soutien direct des artisans et accompagnement bienveillant.",
+    "PRICING_TITLE": "La Clarté de nos Prix & Notre Garantie Unique",
+    "PRICING_1_LABEL": "Le juste prix",
+    "PRICING_1_TEXT": "Nos tarifs sont étudiés pour rester très compétitifs et accessibles, sans jamais faire de compromis sur la qualité.",
+    "PRICING_2_LABEL": "L'échange illimité",
+    "PRICING_2_TEXT": "Parce que le choix d'un bol est une question de ressenti, nous offrons une sécurité totale et unique : une garantie d'échange illimitée dans le temps sur tous nos bols chantants traditionnels.",
+    "CTA_PRODUCTS": "Découvrir notre collection de bols tibétains",
+    "CTA_APPOINTMENT_PREFIX": "Pour tester leurs vibrations en personne, prenez rendez-vous et",
+    "CTA_APPOINTMENT_LINK": "venez choisir votre bol",
+    "CTA_APPOINTMENT_SUFFIX": "à notre domicile, à Cucq (62780)."
   },
   "HERO": {
     "TITLE": "Découvrez le son de la sérénité",
@@ -77,10 +105,10 @@
   },
   "CATEGORIES": {
     "TITLE": "Acheter par collection",
-    "BOWLS": "Bols chantants",
-    "GONGS": "Gongs",
-    "WELLNESS": "Bien‑être",
-    "JEWELRY": "Malas & Bracelets"
+    "BOWLS": "Bols Chantants Tibétains",
+    "SACRED": "Bijoux Sacrés & Statues",
+    "WELLNESS": "Rituels Ayurveda & Bien‑être",
+    "SOUND_INSTR": "Instruments Sonores"
   },
   "FEATURED": {
     "TITLE": "Produits Vedettes",
@@ -134,8 +162,8 @@
     "PRIVACY": "Politique de confidentialité",
     "TERMS": "Conditions générales de vente",
     "SECURE_PAYMENT": "Paiement 100% sécurisé",
-    "FAQ_ADVICE": "FAQ et Nos conseils",
-    "TRY_BOWLS": "Venez essayer vos bols tibétains sur rendez-vous",
+    "FAQ_ADVICE": "Guide d'achat & Conseils",
+    "TRY_BOWLS": "Essayer nos bols sur rendez-vous",
     "FRIENDLY_LINKS": "Liens amis",
     "TRAINING": "Nos formations",
     "OUR_PRODUCTS": "Nos produits",
@@ -149,6 +177,8 @@
     "FILTERS": "Filtres",
     "ADVANCED_FILTERS": "Filtres avancés",
     "TYPE": "Type",
+    "SUBCATEGORIES": "Sous-catégories",
+    "ALL_IN_CATEGORY": "Tout voir",
     "CHAKRA": "Chakra",
     "WEIGHT": "Poids",
     "PRICE": "Prix",
@@ -197,24 +227,23 @@
       "ENGRAVED": "Chaque bol gravé est minutieusement ciselé de motifs sacrés pour élever votre rituel.",
       "FULL_MOON": "Forgé uniquement sous la pleine lune, il offre une résonance lumineuse et équilibrée.",
       "PLAIN": "Un bol polyvalent au timbre chaud, idéal pour la méditation quotidienne et le soin sonore.",
-      "ANTIQUE": "Bol ancien authentique issu de collections fiables — patine riche, histoire profonde.",
+      "LINGAM": "Bol Lingam à la protubérance centrale, union des polarités et vortex sonore d'une rare puissance.",
+      "THERAPEUTIC": "Bol large, fin et léger au son grave et à la résonance très longue, pensé pour la sonothérapie.",
+      "BOWLS_OTHER": "Pièce d'exception dénichée pour son supplément d'âme et sa qualité vibratoire unique.",
       "ACCESSORIES": "Des accessoires adaptés pour protéger et magnifier vos instruments.",
       "LARGE_VOLUME": "Grands bols conçus pour les bains sonores et les cérémonies d'ancrage.",
       "MALA": "Mala traditionnel confectionné avec intention pour accompagner le mantra et la pleine conscience.",
       "BRACELET": "Mala de poignet ajustable avec perles naturelles pour garder l'énergie ancrée.",
-      "GONG_ACCESSORIES": "Accessoires de qualité scénique pensés pour des sessions de gong expressives.",
-      "SOLAR_GONGS": "Les gongs solaires diffusent des harmoniques lumineuses inspirées de l'énergie du soleil.",
-      "LUNAR_GONGS": "Les gongs lunaires offrent une tenue veloutée et introspective pour les voyages nocturnes.",
+      "GONGS": "Gong artisanal aux harmoniques profondes pour les bains sonores et la relaxation.",
       "TUNING_FORK": "Diapasons de grade thérapeutique réglés pour l'alignement des chakras.",
-      "CRYSTAL": "Bols en cristal de quartz pur diffusant des harmoniques cristallines pour purifier l'énergie.",
-      "CYMBALS": "Cymbales et cloches haut de gamme pour des accents clairs lors des cérémonies.",
-      "DRUMS": "Tambours tendus à  la main inspirés des rythmes ancestraux pour la transe et l'ancrage.",
+      "NETI_POT": "Neti pot traditionnel pour le nettoyage nasal quotidien selon le rituel ayurvédique.",
+      "TONGUE_SCRAPER": "Gratte-langue en cuivre pour purifier la bouche dès le réveil (Dinacharya).",
       "INCENSE": "Encens artisanal produit en petites séries avec résines et bois naturels.",
       "STATUES": "Statues sacrées coulées puis finies à  la main pour structurer votre autel.",
-      "AYURVEDA": "Essentiels ayurvédiques formulés avec des plantes pour rééquilibrer corps et esprit.",
-      "REFLEXOLOGY": "Outils ciblés de réflexologie taillés dans des matières naturelles pour un travail précis.",
-      "OTHER": "Instruments sonores singuliers sélectionnés pour enrichir votre palette.",
-      "GIFTS": "Cartes cadeaux digitales instantanées — offrez le choix de l'instrument qui résonne."
+      "SACRED_OTHER": "Objet spirituel façonné à la main par nos artisans partenaires en Inde.",
+      "AYURVEDIC_OILS": "Huiles ayurvédiques formulées avec des plantes pour rééquilibrer corps et esprit.",
+      "WELLNESS_OTHER": "Essentiel de bien-être ayurvédique importé directement d'Inde.",
+      "OTHER": "Instruments sonores singuliers sélectionnés pour enrichir votre palette."
     },
     "HIGHLIGHTS": {
       "HAND_HAMMERED": "Martelé à  la main par des maîtres artisans",
@@ -277,6 +306,100 @@
       "STAND": "Support de gong réglable",
       "RUBBER_RING": "Anneau protecteur en caoutchouc",
       "DIGITAL_CARD": "Carte cadeau téléchargeable"
+    }
+  },
+  "TAXONOMY": {
+    "BOWLS_COMMON": {
+      "READY_LABEL": "Prêt à l'usage :",
+      "READY_TEXT": "Coussin de support et bâton de frappe offerts avec chaque bol.",
+      "SAFETY_LABEL": "Sécurité totale :",
+      "SAFETY_LINK": "Garantie d'échange illimitée",
+      "SAFETY_TAIL": "dans le temps.",
+      "GUIDED_LABEL": "Achat guidé :",
+      "GUIDED_TEXT": "Un enregistrement sonore et une fiche technique complète (note, fréquence, chakra) pour chaque pièce.",
+      "GUIDE_LINK": "Consulter notre guide d'achat complet pour les bols tibétains",
+      "APPOINTMENT_TEXT": "Pour tester leurs vibrations en personne,",
+      "APPOINTMENT_LINK": "prenez rendez-vous",
+      "APPOINTMENT_TAIL": "et venez choisir votre bol à notre domicile, à Cucq (62780)."
+    },
+    "BOWLS": {
+      "HOOK": "Vous cherchez un authentique bol chantant tibétain 7 métaux ?",
+      "LEAD": "Découvrez nos bols tibétains artisanaux, sélectionnés un par un et martelés à la main en Inde."
+    },
+    "PLAIN": {
+      "LEAD": "Découvrez notre collection de bols chantants naturels (aspect brut et sobre). Conçus à partir de l'alliage traditionnel de 7 métaux, ils offrent la même exigence de qualité vibratoire que le reste de notre site.",
+      "LEAD_2": "Bien que simples, ces bols possèdent de grandes vertus thérapeutiques et conviennent parfaitement pour les massages sonores ou la relaxation."
+    },
+    "ENGRAVED": {
+      "LEAD": "Découvrez notre magnifique collection de bols chantants gravés, sélectionnés un par un et façonnés à la main en Inde ou au Népal. Cette catégorie regroupe des pièces uniques ornées de mantras sacrés (Aum), de symboles auspicieux (Double Dorje, Fleur de vie) ou de gravures de divinités (Bouddha, Tara, Ganesha, Shiva, Kali…), réalisées en relief ou ciselées à la main avec une précision exceptionnelle. Le prix de chaque bol reflète directement la complexité et le temps de ce travail d'orfèvrerie."
+    },
+    "FULL_MOON": {
+      "LEAD": "Découvrez notre collection exclusive de bols Full Moon, martelés à la main lors des nuits de pleine lune pour les imprégner de cette énergie de purification unique. Gravés du mantra de la compassion (Om Mani Padme Hum) et du symbole de longue vie, ces bols épais offrent une vibration particulièrement puissante, idéale pour harmoniser les liquides de notre corps."
+    },
+    "LINGAM": {
+      "LEAD": "Découvrez notre sélection de bols Lingam, façonnés et martelés à la main en Inde. Reconnaissables entre tous grâce à leur protubérance centrale représentant le Lingam (symbole de l'énergie masculine) reposant au sein de la Yoni (la coupelle du bol, symbole de l'énergie féminine), ces pièces rares incarnent l'harmonie et l'union parfaite des polarités. Très techniques à fabriquer, ils offrent une vibration d'une puissance exceptionnelle, créant une sensation unique de vortex sonore. Liés traditionnellement aux rituels, nos modèles récents vous permettent de faire l'expérience de cette énergie profonde à un tarif juste et abordable."
+    },
+    "THERAPEUTIC": {
+      "LEAD": "Découvrez notre sélection de bols thérapeutiques, façonnés et martelés à la main en Inde. Conçus de façon unique, ils sont plus larges, plus fins et plus légers que les modèles traditionnels. Cette spécificité, associée à un martèlement ultra-lisse, leur confère un son plus grave, un chant plus facile et une résonance exceptionnellement longue, particulièrement recherchée par les sonothérapeutes pour envelopper l'espace sonore."
+    },
+    "LARGE_VOLUME": {
+      "LEAD": "Découvrez notre sélection de très grands bols chantants, rigoureusement sélectionnés et martelés à la main en Inde. Ces pièces maîtresses (souvent de 5 kg à plus de 7 kg) offrent des basses fréquences monumentales et sont idéales pour l'ancrage et l'enracinement profond. Bien que massifs, ils conservent une épaisseur de paroi subtile qui exige d'être manipulée avec soin, révélant ainsi toute la délicatesse de leur fabrication artisanale.",
+      "PRO_TIP_LABEL": "Le conseil du pro :",
+      "PRO_TIP_TEXT": "Les modèles de plus de 7 kg permettent de rentrer directement dedans à pieds joints pour vivre un enracinement physique d'une intensité rare (pour les pointures supérieures à 40, visez plus de 7 kg afin d'éviter de toucher les parois). Allongé, positionner le bol au sommet du crâne offre une expérience décuplée, l'onde traversant le corps de haut en bas ; mais le poser au niveau des pieds reste également une approche très intéressante.",
+      "MADE_TO_ORDER_LABEL": "Sur commande :",
+      "MADE_TO_ORDER_TEXT": "Si vous recherchez des volumes encore plus grands ou des bols plus larges que ceux indiqués sur le site, sachez que nous pouvons faire fabriquer votre pièce sur mesure par nos artisans partenaires.",
+      "MADE_TO_ORDER_LINK": "Contactez-nous",
+      "MADE_TO_ORDER_TAIL": "pour donner vie à votre projet !"
+    },
+    "BOWLS_OTHER": {
+      "LEAD": "Découvrez notre sélection de pièces d'exception, dénichées au fil de nos recherches. Cet espace est dédié aux bols tibétains anciens (chargés d'histoire et d'une patine authentique), ainsi qu'à d'autres bols rituels sélectionnés un par un pour leur supplément d'âme et leur qualité vibratoire unique."
+    },
+    "ACCESSORIES": {
+      "LEAD": "Découvrez notre sélection d'accessoires de qualité, conçus pour enrichir votre pratique de la méditation, du yoga ou de la sonothérapie. Que vous ayez besoin de coussins anneaux pour stabiliser et protéger vos bols, ou d'instruments de frappe adaptés, chaque élément est choisi pour garantir une utilisation durable et une résonance optimale.",
+      "STICKS_LABEL": "Bâtons & Maillets :",
+      "STICKS_TEXT": "Disponibles en plusieurs tailles (petit, moyen, grand), ils sont indispensables pour faire chanter le bol par frottement ou obtenir une frappe claire.",
+      "BEATERS_LABEL": "Mailloches :",
+      "BEATERS_TEXT": "Parfaites pour les grands bols de plus de 20 cm de diamètre, elles permettent de produire une vibration physique plus intense et de libérer des basses fréquences profondes.",
+      "CUSHIONS_LABEL": "Coussins Anneaux :",
+      "CUSHIONS_TEXT": "Supports traditionnels qui isolent le bol du sol sans étouffer sa vibration naturelle."
+    },
+    "JEWELRY_STATUES": {
+      "LEAD": "Découvrez notre collection d'objets spirituels, sélectionnés un par un et façonnés à la main par des artisans au savoir-faire ancestral.",
+      "STATUES_LABEL": "Statues en laiton, bronze & cuivre :",
+      "STATUES_TEXT": "Des pièces authentiques aux détails remarquables pour ancrer votre espace de méditation ou votre autel.",
+      "MALAS_LABEL": "Bijoux & Malas traditionnels :",
+      "MALAS_TEXT": "Des malas de 108 grains, bracelets et pendentifs en pierres naturelles et graines sacrées de Rudraksha, et autres.",
+      "ETHICAL_LABEL": "Artisanat 100 % éthique :",
+      "ETHICAL_TEXT": "Des créations uniques achetées dans le respect direct et équitable des fondeurs et artisans indiens.",
+      "CTA": "Explorez notre collection et trouvez la pièce sacrée qui résonne avec votre cheminement."
+    },
+    "MALAS": {
+      "LABEL": "Malas traditionnels :",
+      "TEXT": "Des malas de 108 grains en pierres naturelles et graines sacrées de Rudraksha, et autres…"
+    },
+    "BRACELETS": {
+      "LABEL": "Bijoux traditionnels :",
+      "TEXT": "Des bracelets en pierres naturelles…"
+    },
+    "WELLNESS": {
+      "LEAD": "Découvrez notre sélection exclusive d'objets dédiés à l'hygiène, aux rituels quotidiens (Dinacharya) et au bien-être ayurvédique, importés directement d'Inde.",
+      "RITUALS_LABEL": "Rituels traditionnels :",
+      "RITUALS_TEXT": "Des neti pot, des gratte-langues en cuivre et des accessoires authentiques pour purifier le corps et l'esprit au quotidien.",
+      "CARE_LABEL": "Soin & Harmonie :",
+      "CARE_TEXT": "Des outils conçus pour soutenir votre vitalité, équilibrer vos doshas et intégrer la sagesse de l'Ayurveda dans votre routine.",
+      "QUALITY_LABEL": "Qualité & Éthique :",
+      "QUALITY_TEXT": "Des objets durables en matières nobles, sélectionnés avec soin dans le respect des traditions ancestrales et des artisans indiens.",
+      "CTA": "Explorez notre collection et trouvez les rituels essentiels qui prendront soin de votre équilibre naturel."
+    },
+    "SOUND_INSTRUMENTS": {
+      "LEAD": "Découvrez notre sélection exclusive d'instruments de sonothérapie et d'exploration sonore, choisis avec soin pour leur pureté vibratoire et leur qualité artisanale.",
+      "THERAPY_LABEL": "Sonothérapie & Soins :",
+      "THERAPY_TEXT": "Des gongs, tingshas, carillons et outils vibratoires authentiques pour enrichir vos séances de relaxation, de méditation ou de thérapie par le son.",
+      "EXPLORATION_LABEL": "Exploration Sonore :",
+      "EXPLORATION_TEXT": "Des instruments intuitifs et captivants, parfaits pour harmoniser les énergies d'un espace, accompagner le yoga ou s'initier au voyage sonore.",
+      "SELECTION_LABEL": "Sélection Rigoureuse :",
+      "SELECTION_TEXT": "Des pièces durables et performantes, testées individuellement pour garantir une profondeur acoustique et une résonance d'exception.",
+      "CTA": "Explorez notre collection et découvrez les instruments sonores qui feront vibrer votre pratique."
     }
   },
   "CHAKRAS": {

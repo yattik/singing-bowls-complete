@@ -3,13 +3,19 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { Subject, Subscription, debounceTime } from 'rxjs';
+import { TranslateModule } from '@ngx-translate/core';
 import { AdminService, AdminProduct } from '../services/admin.service';
-import { CATEGORY_GROUPS, TYPE_MAP } from '../../products/product-catalog';
+import {
+  CATEGORY_GROUPS,
+  CATEGORY_ORDER,
+  TYPE_MAP,
+  taxonomyLabelKey
+} from '../../products/product-catalog';
 
 @Component({
   selector: 'app-admin-products',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule],
   templateUrl: './admin-products.html',
   styleUrl: './admin-products.css'
 })
@@ -31,6 +37,11 @@ export class AdminProductsComponent implements OnInit, OnDestroy {
 
   typeMap = TYPE_MAP;
   categoryGroups = CATEGORY_GROUPS;
+
+  // Taxonomy filters
+  readonly categories: string[] = [...CATEGORY_ORDER];
+  categoryFilter = '';
+  typeFilter = '';
 
   private searchChanged$ = new Subject<void>();
   private subscriptions = new Subscription();
@@ -56,18 +67,57 @@ export class AdminProductsComponent implements OnInit, OnDestroy {
   loadProducts(): void {
     this.loading = true;
     this.subscriptions.add(
-      this.adminService.getProducts(this.currentPage, this.pageSize, this.search).subscribe({
-        next: (response) => {
-          this.products = response.data;
-          this.totalProducts = response.pagination.total;
-          this.totalPages = response.pagination.totalPages;
-          this.loading = false;
-        },
-        error: () => {
-          this.loading = false;
-        }
-      })
+      this.adminService
+        .getProducts(
+          this.currentPage,
+          this.pageSize,
+          this.search,
+          this.categoryFilter,
+          this.typeFilter
+        )
+        .subscribe({
+          next: (response) => {
+            this.products = response.data;
+            this.totalProducts = response.pagination.total;
+            this.totalPages = response.pagination.totalPages;
+            this.loading = false;
+          },
+          error: () => {
+            this.loading = false;
+          }
+        })
     );
+  }
+
+  /** Sub-categories offered by the selected category (empty when browsing all categories). */
+  get availableTypeFilters(): string[] {
+    return this.categoryFilter ? (this.categoryGroups[this.categoryFilter] ?? []) : [];
+  }
+
+  onCategoryFilterChange(): void {
+    // A sub-category from the previous category would return nothing.
+    if (!this.availableTypeFilters.includes(this.typeFilter)) {
+      this.typeFilter = '';
+    }
+    this.currentPage = 1;
+    this.loadProducts();
+  }
+
+  onTypeFilterChange(): void {
+    this.currentPage = 1;
+    this.loadProducts();
+  }
+
+  clearFilters(): void {
+    this.search = '';
+    this.categoryFilter = '';
+    this.typeFilter = '';
+    this.currentPage = 1;
+    this.loadProducts();
+  }
+
+  get hasActiveFilters(): boolean {
+    return !!(this.search || this.categoryFilter || this.typeFilter);
   }
 
   onSearchChange(): void {
@@ -137,11 +187,8 @@ export class AdminProductsComponent implements OnInit, OnDestroy {
     return pages;
   }
 
-  formatCategory(slug: string): string {
-    return slug?.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) || '';
-  }
-
-  formatType(slug: string): string {
-    return slug?.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) || '';
+  /** i18n key for a category/type slug (prettified slug for legacy values). */
+  labelKey(slug: string): string {
+    return taxonomyLabelKey(slug);
   }
 }

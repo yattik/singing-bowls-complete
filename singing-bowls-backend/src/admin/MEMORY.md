@@ -30,9 +30,23 @@ configured admin emails on startup.
 - `admin-bootstrap.service.ts` — `OnApplicationBootstrap`: promotes every email in
   `ADMIN_EMAILS` to `isAdmin` (must already be registered users).
 - `dto/create-product.dto.ts`, `dto/update-product.dto.ts` — product payloads with nested
-  translations + media.
+  translations + media. `categorySlug`/`typeSlug` are validated with `@IsIn` against
+  `../products/taxonomy.constants.ts`; `UpdateProductDto` is a `PartialType` of the create DTO,
+  so the same allow-list applies to edits.
 
 **Conventions & gotchas:**
+- **Taxonomy allow-list (two layers):** the DTO's `@IsIn` checks each slug on its own, which
+  would still accept a valid category paired with another category's sub-category
+  (`bowls` + `malas`). So `createProduct`/`updateProduct` additionally call
+  `assertTaxonomyPair()` (→ `isValidTaxonomyPair` in `../products/taxonomy.constants.ts`) and
+  throw `BadRequestException` listing the allowed sub-categories. On update the **merged**
+  values are checked (`dto.x ?? product.x`), because a patch may change only one of the two.
+  Saving a product that still carries a pre-restructure slug fails by design — retag it first.
+  The taxonomy is data, not schema, so a rename needs
+  `migrations/retaxonomy-product-categories.sql` on the live DB.
+- `GET /admin/products` accepts optional `category` + `type` query params. These are
+  **deliberately not** validated against the taxonomy: the admin must be able to list products
+  still holding a legacy slug in order to find and retag them.
 - **Featured sync:** create/update/toggle keep `products.featured` (boolean) and the
   `featured_products` table (ordered, with `displayOrder`) consistent. Always update both.
 - Product update **replaces** translations/media when those arrays are provided (delete +

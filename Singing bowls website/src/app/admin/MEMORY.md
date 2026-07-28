@@ -7,8 +7,11 @@ discount codes, and view dashboard stats.
 **Layout & components:**
 - `admin-layout/` — shell (nav/sidebar) hosting the child routes via `<router-outlet>`.
 - `admin-dashboard/` — stats cards (orders, revenue, products incl. low-stock, users).
-- `admin-products/` — product list (search/paginate; includes inactive); toggle
-  featured/active; delete.
+- `admin-products/` — product list (search/paginate; includes inactive); **category +
+  sub-category filters** (`categoryFilter`/`typeFilter` → the `category`/`type` query params
+  of `GET /admin/products`; the sub-category select is driven by
+  `CATEGORY_GROUPS[categoryFilter]` and disabled until a category is chosen, and it resets
+  when the category changes); toggle featured/active; delete.
 - `product-form/` — create (`/admin/products/new`) and edit (`/admin/products/:id/edit`)
   with translations + media; reused for both. Each translation block also edits a
   per-language **"What's included"** list; on save these are merged into
@@ -28,7 +31,8 @@ discount codes, and view dashboard stats.
 
 **API client:**
 - `services/admin.service.ts` — `AdminService` (base `${apiUrl}/admin`):
-  `getDashboard`, products (`getProducts`/`getProduct`/`createProduct`/`updateProduct`/
+  `getDashboard`, products (`getProducts(page, limit, search?, category?, type?)`/
+  `getProduct`/`createProduct`/`updateProduct`/
   `deleteProduct`/`toggleFeatured`/`toggleActive`), orders (`getOrders`/`getOrder`/
   `updateOrderStatus`), users (`getUsers` → `AdminUsersResponse`, `getMarketingEmails` →
   `{ count, emails }`). Defines admin DTOs (`AdminProduct`, `AdminOrder`, `AdminUser`,
@@ -41,6 +45,14 @@ per-language "What's included" list is stored inside `metadata.includes`, not in
 dedicated column (no schema change).
 
 **Conventions & gotchas:**
+- **Category/type pickers come from the taxonomy**, not from free text: `product-form`
+  populates the category select from `CATEGORY_ORDER` and the type select from
+  `CATEGORY_GROUPS[categorySlug]` (`../products/product-catalog.ts`), and both screens label
+  slugs with `taxonomyLabelKey(slug) | translate`. All four categories are selectable here,
+  including `wellness` / `sound_instruments` sub-categories that the storefront does not show
+  as filters. Loading a product saved under the **previous** taxonomy calls
+  `onCategoryChange(true)`, which appends the stale `typeSlug` to the options instead of
+  silently retagging it — the backend rejects it on save (`@IsIn`), so retag it deliberately.
 - All admin calls require a JWT for an `isAdmin` user; the backend enforces it
   (`JwtAuthGuard + AdminGuard`) — the `adminGuard` only gates the UI.
 - When editing products, send the **complete** translations/media set (replace semantics),

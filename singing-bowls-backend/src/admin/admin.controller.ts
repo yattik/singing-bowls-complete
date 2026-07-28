@@ -160,9 +160,18 @@ export class AdminController {
     @Query('limit') limit: number = 20,
     @Query('search') search?: string,
     @Headers('accept-language') language?: string,
+    @Query('category') category?: string,
+    @Query('type') type?: string,
   ) {
     const lang = resolveLanguage(language);
-    return this.adminService.getAdminProducts(page, limit, search, lang);
+    return this.adminService.getAdminProducts(
+      page,
+      limit,
+      search,
+      lang,
+      category,
+      type,
+    );
   }
 
   @Get('products/:id')

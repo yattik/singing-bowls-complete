@@ -8,9 +8,14 @@ import {
   ValidateNested,
   Min,
   MaxLength,
+  IsIn,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  CATEGORY_SLUGS,
+  TYPE_SLUGS,
+} from '../../products/taxonomy.constants';
 
 export class ProductTranslationDto {
   @ApiProperty()
@@ -72,14 +77,16 @@ export class CreateProductDto {
   @MaxLength(255)
   slug: string;
 
-  @ApiProperty()
+  @ApiProperty({ enum: CATEGORY_SLUGS })
   @IsString()
   @MaxLength(100)
+  @IsIn(CATEGORY_SLUGS as readonly string[])
   categorySlug: string;
 
-  @ApiProperty()
+  @ApiProperty({ enum: TYPE_SLUGS })
   @IsString()
   @MaxLength(100)
+  @IsIn(TYPE_SLUGS)
   typeSlug: string;
 
   @ApiPropertyOptional({

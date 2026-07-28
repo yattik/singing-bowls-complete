@@ -2,8 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { AdminService, AdminProduct, CreateProductPayload } from '../services/admin.service';
-import { CATEGORY_GROUPS } from '../../products/product-catalog';
+import { CATEGORY_GROUPS, CATEGORY_ORDER, taxonomyLabelKey } from '../../products/product-catalog';
 
 interface MediaEntry {
   mediaType: 'image' | 'audio' | 'video';
@@ -25,7 +26,7 @@ interface TranslationEntry {
 @Component({
   selector: 'app-product-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule],
   templateUrl: './product-form.html',
   styleUrl: './product-form.css'
 })
@@ -64,8 +65,8 @@ export class ProductFormComponent implements OnInit {
   // (e.g. seeded sNo/note) survive. "What's included" is merged into metadata.includes on save.
   private metadata: Record<string, any> | null = null;
 
-  // Reference data
-  categories = Object.keys(CATEGORY_GROUPS);
+  // Reference data — the taxonomy comes from products/product-catalog.ts
+  categories: string[] = [...CATEGORY_ORDER];
   categoryGroups = CATEGORY_GROUPS;
   availableTypes: string[] = [];
 
@@ -130,8 +131,9 @@ export class ProductFormComponent implements OnInit {
     this.isActive = p.isActive;
     this.metadata = p.metadata ?? null;
 
-    // Update available types for the selected category
-    this.onCategoryChange();
+    // Update available types for the selected category, keeping the stored type even if it
+    // predates the current taxonomy — so loading a legacy product never silently retags it.
+    this.onCategoryChange(true);
 
     // Per-language "What's included" lines live in metadata.includes = { en: [], fr: [] }.
     const includesByLang: Record<string, string[]> = this.metadata?.['includes'] || {};
@@ -158,8 +160,21 @@ export class ProductFormComponent implements OnInit {
     }
   }
 
-  onCategoryChange(): void {
-    this.availableTypes = this.categoryGroups[this.categorySlug] || [];
+  /**
+   * Refresh the type options for the selected category.
+   * @param preserveExistingType keep the current `typeSlug` even when it is not part of the
+   *   category (used when loading a product saved under the previous taxonomy); the stale
+   *   value is appended to the options so it stays visible and the admin can retag it.
+   */
+  onCategoryChange(preserveExistingType = false): void {
+    const types = this.categoryGroups[this.categorySlug] || [];
+
+    if (preserveExistingType && this.typeSlug && !types.includes(this.typeSlug)) {
+      this.availableTypes = [...types, this.typeSlug];
+      return;
+    }
+
+    this.availableTypes = types;
     if (!this.availableTypes.includes(this.typeSlug)) {
       this.typeSlug = this.availableTypes[0] || '';
     }
@@ -368,11 +383,8 @@ export class ProductFormComponent implements OnInit {
     return true;
   }
 
-  formatCategoryLabel(slug: string): string {
-    return slug.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-  }
-
-  formatTypeLabel(slug: string): string {
-    return slug.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  /** i18n key for a category/type slug (prettified slug for legacy values). */
+  labelKey(slug: string): string {
+    return taxonomyLabelKey(slug);
   }
 }

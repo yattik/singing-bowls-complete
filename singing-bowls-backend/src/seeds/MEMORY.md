@@ -33,7 +33,9 @@ application context and writes directly through TypeORM/`DataSource`).
 
 **How product seeding maps data (seed-products.ts):**
 - Musical note → chakra (`DO→root … SI→crown`); `gamme` → `typeSlug`
-  (`full_moon`/`engraved`/`plain`), category `bowls`.
+  (`full_moon`/`engraved`/`plain`). `typeSlug` → `categorySlug` is **imported** from
+  `../products/taxonomy.constants.ts` (`TYPE_TO_CATEGORY`), so a taxonomy rename doesn't need a
+  seed edit; accessories are still inserted directly as `bowls` / `accessories`.
 - Builds **fr/en** translations from structured fields (`de` falls back to `en`); French
   keeps the authentic Excel copy, English is generated.
 - Media URLs are stored **relative** as `assets/Bowls data/<folder>/<file>` — at read time

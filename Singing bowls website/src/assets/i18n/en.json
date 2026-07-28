@@ -8,10 +8,12 @@
     "PRODUCTS": "Products",
     "ABOUT": "About",
     "CONTACT": "Contact",
-    "BOWLS": "Singing Bowls",
-    "SOUND_INSTR": "Sound Instruments",
-    "GONGS": "Gongs",
+    "BOWLS": "Tibetan Bowls",
+    "SACRED": "Spiritual Objects",
     "WELLNESS": "Wellness",
+    "SOUND_INSTR": "Sound Instruments",
+    "BLOG_ADVICE": "Blog & Advice",
+    "TRAINING": "Training",
     "GIFT_CARDS": "Gift Cards",
     "PROMOTIONS": "Promotions",
     "MENU": "Browse menu",
@@ -45,6 +47,8 @@
     "FILTERS": "Filters",
     "ADVANCED_FILTERS": "Advanced Filters",
     "TYPE": "Type",
+    "SUBCATEGORIES": "Sub-categories",
+    "ALL_IN_CATEGORY": "View all",
     "CHAKRA": "Chakra",
     "WEIGHT": "Weight",
     "PRICE": "Price",
@@ -93,24 +97,23 @@
       "ENGRAVED": "Each engraved bowl is delicately hand-carved with sacred motifs to elevate your ritual.",
       "FULL_MOON": "Forged exclusively under the full moon, these bowls carry a luminous, balanced resonance.",
       "PLAIN": "A versatile singing bowl with a warm fundamental tone, ideal for daily meditation and therapy.",
-      "ANTIQUE": "Authentic antique bowl sourced from trusted collectors—rich patina, deep story.",
+      "LINGAM": "Lingam bowl with its central protrusion — the union of polarities and a rare sound vortex.",
+      "THERAPEUTIC": "Wide, thin and light, with a deeper tone and a very long resonance made for sound therapy.",
+      "BOWLS_OTHER": "An exceptional piece, unearthed for its extra soul and its unique vibrational quality.",
       "ACCESSORIES": "Support your practice with accessories tailored to protect and enhance your instruments.",
       "LARGE_VOLUME": "Large-format bowls designed for grounding sound baths and ceremonial work.",
       "MALA": "Traditional mala crafted with intention to accompany mantra practice and mindful living.",
       "BRACELET": "Adjustable wrist mala featuring natural beads to keep grounding energy close.",
-      "GONG_ACCESSORIES": "Performance-grade accessories engineered for dynamic gong sessions.",
-      "SOLAR_GONGS": "Solar gongs radiate bright overtones inspired by sun energy and morning rituals.",
-      "LUNAR_GONGS": "Lunar gongs deliver velvety, introspective sustain for evening sound journeys.",
+      "GONGS": "Artisanal gong with deep overtones for sound baths and profound relaxation.",
       "TUNING_FORK": "Clinical-grade tuning forks tuned for chakra alignment and therapeutic work.",
-      "CRYSTAL": "Pure quartz crystal bowls emitting crystalline harmonics for deep energetic cleansing.",
-      "CYMBALS": "Premium cymbals and bells forged for crisp, shimmering accents in ceremonies.",
-      "DRUMS": "Hand-stretched drums rooted in ancestral rhythms for trance and grounding.",
+      "NETI_POT": "Traditional neti pot for the daily nasal cleansing of the Ayurvedic ritual.",
+      "TONGUE_SCRAPER": "Copper tongue scraper to purify the mouth on waking (Dinacharya).",
       "INCENSE": "Artisanal incense blends produced in small batches with natural resins and woods.",
+      "AYURVEDIC_OILS": "Ayurvedic oils formulated with botanicals to restore balance to body and mind.",
+      "WELLNESS_OTHER": "An Ayurvedic wellbeing essential imported directly from India.",
       "STATUES": "Sacred statues cast and hand-finished to anchor your altar or meditation space.",
-      "AYURVEDA": "Ayurvedic essentials formulated with botanicals to restore balance to body and mind.",
-      "REFLEXOLOGY": "Targeted tools for reflexology, carved from natural materials for precise pressure work.",
-      "OTHER": "Unique sound instruments curated to broaden your sonic palette.",
-      "GIFTS": "Instant digital gift cards—let them choose the instrument that resonates."
+      "SACRED_OTHER": "A spiritual object shaped by hand by our partner artisans in India.",
+      "OTHER": "Unique sound instruments curated to broaden your sonic palette."
     },
     "HIGHLIGHTS": {
       "HAND_HAMMERED": "Hand-hammered by master artisans",
@@ -176,35 +179,61 @@
     }
   },
   "BOWLS": {
-    "PLAIN": "Plain bowl",
-    "ENGRAVED": "Engraved bowl",
-    "FULL_MOON": "Full Moon bowl",
-    "ANTIQUE": "Antique bowl",
-    "ACCESSORIES": "Bowl accessories",
-    "LARGE": "Large volume (4kg +)"
+    "PLAIN": "Plain bowls",
+    "ENGRAVED": "Engraved bowls",
+    "FULL_MOON": "Full Moon bowls",
+    "LINGAM": "Lingam bowls",
+    "THERAPEUTIC": "Therapeutic bowls",
+    "LARGE": "Large bowls (over 4 kg)",
+    "OTHER": "Other bowls",
+    "ACCESSORIES": "Bowl accessories"
   },
-  "INSTR": {
-    "TUNING_FORKS": "Tuning forks",
-    "CRYSTAL_BOWLS": "Crystal bowls",
-    "CYMBALS": "Cymbals & bells",
-    "DRUMS": "Drums",
+  "SACRED": {
+    "STATUES": "Statues",
+    "MALAS": "Malas",
+    "BRACELETS": "Bracelets",
     "OTHER": "Other"
   },
-  "GONGS": {
-    "SOLAR": "Solar gongs",
-    "LUNAR": "Lunar gongs",
-    "ACCESSORIES": "Gong accessories"
-  },
   "WELLNESS": {
-    "INCENSE": "Incense",
-    "STATUES": "Statues",
-    "AYURVEDA": "Ayurvedic accessories",
-    "REFLEXOLOGY": "Reflexology accessories",
-    "MALAS": "Malas",
-    "BRACELETS": "Bracelets"
+    "NETI_POT": "Neti pot",
+    "TONGUE_SCRAPER": "Tongue scraper",
+    "INCENSE": "Natural incense",
+    "AYURVEDIC_OILS": "Ayurvedic oils",
+    "OTHER": "Other"
+  },
+  "INSTR": {
+    "GONGS": "Gongs",
+    "TUNING_FORKS": "Tuning forks",
+    "OTHER": "Other"
   },
   "ABOUT": {
     "DESCRIPTION": "AUM VIBRATIONS selects and inspects every instrument from artisans in Nepal and India. Our mission is to bring soothing, authentic sounds for meditation, healing and the home."
+  },
+  "BRAND_STORY": {
+    "TITLE": "The Spirit of AumVibrations",
+    "IMAGE_ALT": "Catharina and Arpit, founders of AumVibrations",
+    "INTRO_LEAD": "AumVibrations",
+    "INTRO": "grew out of our own journey, nurtured by yoga, Ayurveda and ancestral traditions.",
+    "STORY_LEAD": "We are Catharina and Arpit.",
+    "STORY": "Coming from two complementary cultures – India and France – we have shared the same path for nearly 20 years: the search for more harmony and wisdom. Arpit grew up in India at the heart of yogic culture, where he trained to pass on his expertise in yoga, sound therapy and meditation. Catharina brings her passion for natural care and a conscious way of living.",
+    "MISSION_TITLE": "Our Mission & Our Commitments",
+    "MISSION_1": "We created this space to answer one essential need: finding Tibetan singing bowls and accessories of impeccable quality at a fair price. We select every piece one by one, in direct contact with our partner artisans in India.",
+    "MISSION_2": "As the sound AUM stands for unity, our wish is that each object becomes a powerful anchor to reconnect you with yourself.",
+    "COMMITMENT_1_LABEL": "Authentic Tibetan bowls",
+    "COMMITMENT_1_TEXT": "Chosen one by one, then tested, measured and sounded by us.",
+    "COMMITMENT_2_LABEL": "Dedicated accessories",
+    "COMMITMENT_2_TEXT": "Designed to support and enrich your daily practice.",
+    "COMMITMENT_3_LABEL": "Ethics & Closeness",
+    "COMMITMENT_3_TEXT": "Direct support for our artisans and caring guidance for you.",
+    "PRICING_TITLE": "Clear Pricing & Our Unique Guarantee",
+    "PRICING_1_LABEL": "The fair price",
+    "PRICING_1_TEXT": "Our prices are set to stay very competitive and accessible, without ever compromising on quality.",
+    "PRICING_2_LABEL": "Unlimited exchange",
+    "PRICING_2_TEXT": "Because choosing a bowl is a matter of feeling, we offer total and unique peace of mind: an unlimited exchange guarantee over time on all our traditional singing bowls.",
+    "CTA_PRODUCTS": "Discover our collection of Tibetan singing bowls",
+    "CTA_APPOINTMENT_PREFIX": "To feel their vibrations in person, book an appointment and",
+    "CTA_APPOINTMENT_LINK": "come and choose your bowl",
+    "CTA_APPOINTMENT_SUFFIX": "at our home in Cucq (62780)."
   },
   "HERO": {
     "TITLE": "Discover the sound of serenity",
@@ -213,10 +242,10 @@
   },
   "CATEGORIES": {
     "TITLE": "Shop by collection",
-    "BOWLS": "Singing Bowls",
-    "GONGS": "Gongs",
-    "WELLNESS": "Wellness",
-    "JEWELRY": "Malas & Bracelets"
+    "BOWLS": "Tibetan Singing Bowls",
+    "SACRED": "Sacred Jewellery & Statues",
+    "WELLNESS": "Ayurveda & Wellness Rituals",
+    "SOUND_INSTR": "Sound Instruments"
   },
   "FEATURED": {
     "TITLE": "Featured Products",
@@ -270,14 +299,108 @@
     "PRIVACY": "Privacy Policy",
     "TERMS": "Terms & Conditions of Sale",
     "SECURE_PAYMENT": "100% secure payment",
-    "FAQ_ADVICE": "FAQ & Our Advice",
-    "TRY_BOWLS": "Try your Tibetan bowls by appointment",
+    "FAQ_ADVICE": "Buying Guide & Advice",
+    "TRY_BOWLS": "Try our bowls by appointment",
     "FRIENDLY_LINKS": "Friendly links",
     "TRAINING": "Our Training",
     "OUR_PRODUCTS": "Our products",
     "PROMOTIONS": "Promotions",
     "NEW_PRODUCTS": "New products",
     "RIGHTS": "All rights reserved"
+  },
+  "TAXONOMY": {
+    "BOWLS_COMMON": {
+      "READY_LABEL": "Ready to play:",
+      "READY_TEXT": "A support cushion and a striker are included free with every bowl.",
+      "SAFETY_LABEL": "Total peace of mind:",
+      "SAFETY_LINK": "Unlimited exchange guarantee",
+      "SAFETY_TAIL": "with no time limit.",
+      "GUIDED_LABEL": "Guided purchase:",
+      "GUIDED_TEXT": "A sound recording and a full spec sheet (note, frequency, chakra) for every piece.",
+      "GUIDE_LINK": "Read our complete buying guide for Tibetan bowls",
+      "APPOINTMENT_TEXT": "To feel their vibrations in person,",
+      "APPOINTMENT_LINK": "book an appointment",
+      "APPOINTMENT_TAIL": "and come and choose your bowl at our home in Cucq (62780), France."
+    },
+    "BOWLS": {
+      "HOOK": "Looking for an authentic 7-metal Tibetan singing bowl?",
+      "LEAD": "Discover our handcrafted Tibetan bowls, selected one by one and hand-hammered in India."
+    },
+    "PLAIN": {
+      "LEAD": "Discover our collection of plain singing bowls, with their raw, understated look. Made from the traditional 7-metal alloy, they meet exactly the same vibrational quality standard as the rest of our range.",
+      "LEAD_2": "Simple as they look, these bowls carry great therapeutic virtues and are perfectly suited to sound massage and relaxation."
+    },
+    "ENGRAVED": {
+      "LEAD": "Discover our beautiful collection of engraved singing bowls, selected one by one and shaped by hand in India and Nepal. This category brings together unique pieces adorned with sacred mantras (Aum), auspicious symbols (Double Dorje, Flower of Life) or deity engravings (Buddha, Tara, Ganesha, Shiva, Kali…), worked in relief or hand-chiselled with exceptional precision. The price of each bowl directly reflects the complexity and the hours behind this goldsmith's work."
+    },
+    "FULL_MOON": {
+      "LEAD": "Discover our exclusive collection of Full Moon bowls, hand-hammered on full-moon nights to imbue them with that unique purifying energy. Engraved with the mantra of compassion (Om Mani Padme Hum) and the symbol of long life, these thick bowls deliver a particularly powerful vibration, ideal for harmonising the fluids of the body."
+    },
+    "LINGAM": {
+      "LEAD": "Discover our selection of Lingam bowls, shaped and hand-hammered in India. Unmistakable thanks to their central protrusion representing the Lingam (the symbol of masculine energy) resting inside the Yoni (the bowl's basin, symbol of feminine energy), these rare pieces embody harmony and the perfect union of polarities. Highly technical to make, they deliver an exceptionally powerful vibration and a unique sound-vortex sensation. Traditionally tied to ritual, our recent models let you experience that deep energy at a fair, affordable price."
+    },
+    "THERAPEUTIC": {
+      "LEAD": "Discover our selection of therapeutic bowls, shaped and hand-hammered in India. Uniquely designed, they are wider, thinner and lighter than traditional models. That specificity, combined with an ultra-smooth hammering, gives them a deeper tone, an easier sing and an exceptionally long resonance — exactly what sound therapists look for to fill a room."
+    },
+    "LARGE_VOLUME": {
+      "LEAD": "Discover our selection of very large singing bowls, rigorously selected and hand-hammered in India. These centrepieces (often 5 kg to more than 7 kg) deliver monumental low frequencies and are ideal for grounding and deep rooting. Massive as they are, they keep a subtle wall thickness that calls for careful handling, revealing just how delicate their artisanal making is.",
+      "PRO_TIP_LABEL": "Pro tip:",
+      "PRO_TIP_TEXT": "Models over 7 kg let you step right inside with both feet for a physical grounding of rare intensity (for shoe sizes above EU 40, aim for more than 7 kg so your feet do not touch the walls). Lying down, placing the bowl at the crown of the head multiplies the experience, the wave travelling through the body from top to bottom; placing it at the feet is also a very interesting approach.",
+      "MADE_TO_ORDER_LABEL": "Made to order:",
+      "MADE_TO_ORDER_TEXT": "If you are looking for even bigger volumes or wider bowls than those listed on the site, we can have your piece custom-made by our partner artisans.",
+      "MADE_TO_ORDER_LINK": "Contact us",
+      "MADE_TO_ORDER_TAIL": "to bring your project to life."
+    },
+    "BOWLS_OTHER": {
+      "LEAD": "Discover our selection of exceptional pieces, unearthed along the way. This space is dedicated to antique Tibetan bowls, rich in history and authentic patina, along with other ritual bowls chosen one by one for their extra soul and their unique vibrational quality."
+    },
+    "ACCESSORIES": {
+      "LEAD": "Discover our selection of quality accessories, made to enrich your meditation, yoga or sound-therapy practice. Whether you need ring cushions to stabilise and protect your bowls or the right striking tools, every item is chosen for lasting use and optimal resonance.",
+      "STICKS_LABEL": "Sticks & Mallets:",
+      "STICKS_TEXT": "Available in several sizes (small, medium, large), they are essential to make the bowl sing by friction or to obtain a clean strike.",
+      "BEATERS_LABEL": "Soft beaters:",
+      "BEATERS_TEXT": "Perfect for large bowls over 20 cm in diameter, they produce a more intense physical vibration and release deep low frequencies.",
+      "CUSHIONS_LABEL": "Ring Cushions:",
+      "CUSHIONS_TEXT": "Traditional supports that isolate the bowl from the floor without dampening its natural vibration."
+    },
+    "JEWELRY_STATUES": {
+      "LEAD": "Discover our collection of spiritual objects, selected one by one and shaped by hand by artisans with ancestral know-how.",
+      "STATUES_LABEL": "Brass, bronze & copper statues:",
+      "STATUES_TEXT": "Authentic pieces with remarkable detail to anchor your meditation space or your altar.",
+      "MALAS_LABEL": "Traditional jewellery & malas:",
+      "MALAS_TEXT": "108-bead malas, bracelets and pendants in natural stones and sacred Rudraksha seeds, and more.",
+      "ETHICAL_LABEL": "100% ethical craft:",
+      "ETHICAL_TEXT": "Unique creations bought with direct, fair respect for Indian founders and artisans.",
+      "CTA": "Explore our collection and find the sacred piece that resonates with your own path."
+    },
+    "MALAS": {
+      "LABEL": "Traditional malas:",
+      "TEXT": "108-bead malas in natural stones and sacred Rudraksha seeds, and more…"
+    },
+    "BRACELETS": {
+      "LABEL": "Traditional jewellery:",
+      "TEXT": "Bracelets in natural stones…"
+    },
+    "WELLNESS": {
+      "LEAD": "Discover our exclusive selection of objects for hygiene, daily rituals (Dinacharya) and Ayurvedic wellbeing, imported directly from India.",
+      "RITUALS_LABEL": "Traditional rituals:",
+      "RITUALS_TEXT": "Neti pots, copper tongue scrapers and authentic accessories to purify body and mind day after day.",
+      "CARE_LABEL": "Care & Harmony:",
+      "CARE_TEXT": "Tools designed to support your vitality, balance your doshas and weave the wisdom of Ayurveda into your routine.",
+      "QUALITY_LABEL": "Quality & Ethics:",
+      "QUALITY_TEXT": "Durable objects in noble materials, carefully selected out of respect for ancestral traditions and Indian artisans.",
+      "CTA": "Explore our collection and find the essential rituals that will care for your natural balance."
+    },
+    "SOUND_INSTRUMENTS": {
+      "LEAD": "Discover our exclusive selection of sound-therapy and sound-exploration instruments, chosen with care for their vibrational purity and artisanal quality.",
+      "THERAPY_LABEL": "Sound therapy & Care:",
+      "THERAPY_TEXT": "Authentic gongs, tingshas, chimes and vibrational tools to enrich your relaxation, meditation or sound-healing sessions.",
+      "EXPLORATION_LABEL": "Sound exploration:",
+      "EXPLORATION_TEXT": "Intuitive, captivating instruments, perfect to harmonise the energy of a space, accompany yoga or begin a sound journey.",
+      "SELECTION_LABEL": "Rigorous selection:",
+      "SELECTION_TEXT": "Durable, high-performing pieces, tested individually to guarantee acoustic depth and exceptional resonance.",
+      "CTA": "Explore our collection and discover the sound instruments that will bring your practice to life."
+    }
   },
   "CHAKRAS": {
     "ROOT": "C – Root",

@@ -7,6 +7,7 @@ import { CartService } from './cart/cart';
 import { AuthService, User } from './services/auth.service';
 import { ToastComponent } from './shared/toast/toast';
 import { VersionCheckService } from './services/version-check.service';
+import { buildNavCategories, NavCategory } from './products/product-catalog';
 import { Subscription } from 'rxjs';
 import { environment } from '../environments/environment';
 
@@ -39,6 +40,9 @@ export class App implements OnInit, OnDestroy {
   isAdminRoute = false;
   showUserMenu = false;
   showMobileMenu = false;
+
+  /** Category menu (4 categories + their public sub-categories) for the header and drawer. */
+  readonly navCategories: NavCategory[] = buildNavCategories();
 
   private cartSubscription: Subscription;
   private authSubscription: Subscription;

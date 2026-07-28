@@ -63,51 +63,23 @@
             <a routerLink="/products" [queryParams]="{ promo: 'true' }" (click)="closeMobileMenu()" class="mobile-promo-link"><i class="fas fa-tag" aria-hidden="true"></i>{{ 'NAV.PROMOTIONS' | translate }}</a>
           </div>
 
-          <div class="mobile-menu-section">
-            <a class="mobile-menu-heading" routerLink="/products" [queryParams]="{ type: 'bowls' }" (click)="closeMobileMenu()">{{ 'NAV.BOWLS' | translate }}</a>
-            <div class="mobile-menu-sublinks">
-              <a routerLink="/products" [queryParams]="{ type: 'plain' }" (click)="closeMobileMenu()">{{ 'BOWLS.PLAIN' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'engraved' }" (click)="closeMobileMenu()">{{ 'BOWLS.ENGRAVED' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'full_moon' }" (click)="closeMobileMenu()">{{ 'BOWLS.FULL_MOON' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'antique' }" (click)="closeMobileMenu()">{{ 'BOWLS.ANTIQUE' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'accessories' }" (click)="closeMobileMenu()">{{ 'BOWLS.ACCESSORIES' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'large_volume' }" (click)="closeMobileMenu()">{{ 'BOWLS.LARGE' | translate }}</a>
-            </div>
-          </div>
-
-          <div class="mobile-menu-section">
-            <a class="mobile-menu-heading" routerLink="/products" [queryParams]="{ type: 'sound_instruments' }" (click)="closeMobileMenu()">{{ 'NAV.SOUND_INSTR' | translate }}</a>
-            <div class="mobile-menu-sublinks">
-              <a routerLink="/products" [queryParams]="{ type: 'diapasons' }" (click)="closeMobileMenu()">{{ 'INSTR.TUNING_FORKS' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'crystal_bowls' }" (click)="closeMobileMenu()">{{ 'INSTR.CRYSTAL_BOWLS' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'cymbals_bells' }" (click)="closeMobileMenu()">{{ 'INSTR.CYMBALS' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'drums' }" (click)="closeMobileMenu()">{{ 'INSTR.DRUMS' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'other' }" (click)="closeMobileMenu()">{{ 'INSTR.OTHER' | translate }}</a>
-            </div>
-          </div>
-
-          <div class="mobile-menu-section">
-            <a class="mobile-menu-heading" routerLink="/products" [queryParams]="{ type: 'gongs' }" (click)="closeMobileMenu()">{{ 'NAV.GONGS' | translate }}</a>
-            <div class="mobile-menu-sublinks">
-              <a routerLink="/products" [queryParams]="{ type: 'solar_gongs' }" (click)="closeMobileMenu()">{{ 'GONGS.SOLAR' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'lunar_gongs' }" (click)="closeMobileMenu()">{{ 'GONGS.LUNAR' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'gong_accessories' }" (click)="closeMobileMenu()">{{ 'GONGS.ACCESSORIES' | translate }}</a>
-            </div>
-          </div>
-
-          <div class="mobile-menu-section">
-            <a class="mobile-menu-heading" routerLink="/products" [queryParams]="{ type: 'wellness' }" (click)="closeMobileMenu()">{{ 'NAV.WELLNESS' | translate }}</a>
-            <div class="mobile-menu-sublinks">
-              <a routerLink="/products" [queryParams]="{ type: 'incense' }" (click)="closeMobileMenu()">{{ 'WELLNESS.INCENSE' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'statues' }" (click)="closeMobileMenu()">{{ 'WELLNESS.STATUES' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'ayurveda' }" (click)="closeMobileMenu()">{{ 'WELLNESS.AYURVEDA' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'reflexology' }" (click)="closeMobileMenu()">{{ 'WELLNESS.REFLEXOLOGY' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'malas' }" (click)="closeMobileMenu()">{{ 'WELLNESS.MALAS' | translate }}</a>
-              <a routerLink="/products" [queryParams]="{ type: 'bracelets' }" (click)="closeMobileMenu()">{{ 'WELLNESS.BRACELETS' | translate }}</a>
+          <!-- Category sections. `wellness` and `sound_instruments` expose no sub-links
+               (see CATEGORIES_WITH_PUBLIC_SUBCATEGORIES in products/product-catalog.ts). -->
+          <div class="mobile-menu-section" *ngFor="let category of navCategories">
+            <a class="mobile-menu-heading" routerLink="/products" [queryParams]="{ type: category.slug }" (click)="closeMobileMenu()">
+              <i class="fas" [ngClass]="category.icon" aria-hidden="true"></i>{{ category.labelKey | translate }}
+            </a>
+            <div class="mobile-menu-sublinks" *ngIf="category.subcategories.length > 0">
+              <a *ngFor="let sub of category.subcategories"
+                 routerLink="/products"
+                 [queryParams]="{ type: sub.slug }"
+                 (click)="closeMobileMenu()">{{ sub.labelKey | translate }}</a>
             </div>
           </div>
 
           <div class="mobile-nav-secondary-links">
+            <a routerLink="/info/nos-conseils" (click)="closeMobileMenu()">{{ 'NAV.BLOG_ADVICE' | translate }}</a>
+            <a routerLink="/info/nos-formations" (click)="closeMobileMenu()">{{ 'NAV.TRAINING' | translate }}</a>
             <a routerLink="/about" (click)="closeMobileMenu()">{{ 'NAV.ABOUT' | translate }}</a>
             <a routerLink="/contact" (click)="closeMobileMenu()">{{ 'NAV.CONTACT' | translate }}</a>
           </div>
@@ -119,52 +91,22 @@
       <a routerLink="/" class="brand"><img src="assets/logo_full-removebg-preview.png" alt="AUMVIBRATIONS Logo" class="brand-icon"></a>
     </div>
     <ul class="nav-menu" role="menubar">
-      <li class="menu-item has-dropdown" role="none">
-        <a role="menuitem" tabindex="0" routerLink="/products" [queryParams]="{ type: 'bowls' }" (click)="onNavClick()">{{ 'NAV.BOWLS' | translate }}</a>
-        <ul class="dropdown" role="menu">
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'plain' }" (click)="onNavClick()">{{ 'BOWLS.PLAIN' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'engraved' }" (click)="onNavClick()">{{ 'BOWLS.ENGRAVED' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'full_moon' }" (click)="onNavClick()">{{ 'BOWLS.FULL_MOON' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'antique' }" (click)="onNavClick()">{{ 'BOWLS.ANTIQUE' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'accessories' }" (click)="onNavClick()">{{ 'BOWLS.ACCESSORIES' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'large_volume' }" (click)="onNavClick()">{{ 'BOWLS.LARGE' | translate }}</a></li>
+      <!-- The four product categories. Only categories listed in
+           CATEGORIES_WITH_PUBLIC_SUBCATEGORIES (products/product-catalog.ts) get a dropdown. -->
+      <li class="menu-item"
+          *ngFor="let category of navCategories"
+          [class.has-dropdown]="category.subcategories.length > 0"
+          role="none">
+        <a role="menuitem" tabindex="0" routerLink="/products" [queryParams]="{ type: category.slug }" (click)="onNavClick()">{{ category.labelKey | translate }}</a>
+        <ul class="dropdown" role="menu" *ngIf="category.subcategories.length > 0">
+          <li role="none" *ngFor="let sub of category.subcategories">
+            <a role="menuitem" routerLink="/products" [queryParams]="{ type: sub.slug }" (click)="onNavClick()">{{ sub.labelKey | translate }}</a>
+          </li>
         </ul>
       </li>
 
-      <li class="menu-item has-dropdown" role="none">
-        <a role="menuitem" tabindex="0" routerLink="/products" [queryParams]="{ type: 'sound_instruments' }" (click)="onNavClick()">{{ 'NAV.SOUND_INSTR' | translate }}</a>
-        <ul class="dropdown" role="menu">
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'diapasons' }" (click)="onNavClick()">{{ 'INSTR.TUNING_FORKS' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'crystal_bowls' }" (click)="onNavClick()">{{ 'INSTR.CRYSTAL_BOWLS' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'cymbals_bells' }" (click)="onNavClick()">{{ 'INSTR.CYMBALS' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'drums' }" (click)="onNavClick()">{{ 'INSTR.DRUMS' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'other' }" (click)="onNavClick()">{{ 'INSTR.OTHER' | translate }}</a></li>
-        </ul>
-      </li>
-
-      <li class="menu-item has-dropdown" role="none">
-        <a role="menuitem" tabindex="0" routerLink="/products" [queryParams]="{ type: 'gongs' }" (click)="onNavClick()">{{ 'NAV.GONGS' | translate }}</a>
-        <ul class="dropdown" role="menu">
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'solar_gongs' }" (click)="onNavClick()">{{ 'GONGS.SOLAR' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'lunar_gongs' }" (click)="onNavClick()">{{ 'GONGS.LUNAR' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'gong_accessories' }" (click)="onNavClick()">{{ 'GONGS.ACCESSORIES' | translate }}</a></li>
-        </ul>
-      </li>
-
-      <li class="menu-item has-dropdown" role="none">
-        <a role="menuitem" tabindex="0" routerLink="/products" [queryParams]="{ type: 'wellness' }" (click)="onNavClick()">{{ 'NAV.WELLNESS' | translate }}</a>
-        <ul class="dropdown" role="menu">
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'incense' }" (click)="onNavClick()">{{ 'WELLNESS.INCENSE' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'statues' }" (click)="onNavClick()">{{ 'WELLNESS.STATUES' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'ayurveda' }" (click)="onNavClick()">{{ 'WELLNESS.AYURVEDA' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'reflexology' }" (click)="onNavClick()">{{ 'WELLNESS.REFLEXOLOGY' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'malas' }" (click)="onNavClick()">{{ 'WELLNESS.MALAS' | translate }}</a></li>
-          <li role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'bracelets' }" (click)="onNavClick()">{{ 'WELLNESS.BRACELETS' | translate }}</a></li>
-        </ul>
-      </li>
-
-      <!-- Gift Cards disabled -->
-      <!-- <li class="menu-item" role="none"><a role="menuitem" routerLink="/products" [queryParams]="{ type: 'gifts' }" (click)="onNavClick()">{{ 'NAV.GIFT_CARDS' | translate }}</a></li> -->
+      <li class="menu-item" role="none"><a role="menuitem" routerLink="/info/nos-conseils" (click)="onNavClick()">{{ 'NAV.BLOG_ADVICE' | translate }}</a></li>
+      <li class="menu-item" role="none"><a role="menuitem" routerLink="/info/nos-formations" (click)="onNavClick()">{{ 'NAV.TRAINING' | translate }}</a></li>
       <li class="menu-item" role="none"><a role="menuitem" routerLink="/about" (click)="onNavClick()">{{ 'NAV.ABOUT' | translate }}</a></li>
       <li class="menu-item" role="none"><a role="menuitem" routerLink="/contact" (click)="onNavClick()">{{ 'NAV.CONTACT' | translate }}</a></li>
     </ul>

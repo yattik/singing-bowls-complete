@@ -24,6 +24,34 @@
     </button>
   </div>
 
+  <!-- Taxonomy filters: category, then its sub-categories -->
+  <div class="taxonomy-filters">
+    <div class="taxonomy-filter">
+      <label for="filter-category">Category</label>
+      <select id="filter-category"
+              [(ngModel)]="categoryFilter"
+              (ngModelChange)="onCategoryFilterChange()">
+        <option value="">All categories</option>
+        <option *ngFor="let cat of categories" [value]="cat">{{ labelKey(cat) | translate }}</option>
+      </select>
+    </div>
+
+    <div class="taxonomy-filter">
+      <label for="filter-type">Sub-category</label>
+      <select id="filter-type"
+              [(ngModel)]="typeFilter"
+              (ngModelChange)="onTypeFilterChange()"
+              [disabled]="!categoryFilter">
+        <option value="">All sub-categories</option>
+        <option *ngFor="let t of availableTypeFilters" [value]="t">{{ labelKey(t) | translate }}</option>
+      </select>
+    </div>
+
+    <button type="button" class="clear-filters" *ngIf="hasActiveFilters" (click)="clearFilters()">
+      <i class="fas fa-times"></i> Clear filters
+    </button>
+  </div>
+
   <!-- Loading -->
   <div class="loading-state" *ngIf="loading">
     <i class="fas fa-spinner fa-spin"></i> Loading products...
@@ -33,8 +61,12 @@
   <div class="empty-state" *ngIf="!loading && products.length === 0">
     <i class="fas fa-box-open"></i>
     <p *ngIf="search">No products found matching "{{ search }}"</p>
-    <p *ngIf="!search">No products yet. Add your first product!</p>
-    <a routerLink="/admin/products/new" class="btn-add" *ngIf="!search">
+    <p *ngIf="!search && hasActiveFilters">No products in this category yet.</p>
+    <p *ngIf="!hasActiveFilters">No products yet. Add your first product!</p>
+    <button type="button" class="btn-add" *ngIf="hasActiveFilters" (click)="clearFilters()">
+      <i class="fas fa-times"></i> Clear filters
+    </button>
+    <a routerLink="/admin/products/new" class="btn-add" *ngIf="!hasActiveFilters">
       <i class="fas fa-plus"></i> Add Product
     </a>
   </div>
@@ -72,8 +104,8 @@
             <code>{{ product.sku }}</code>
           </td>
           <td class="col-category">
-            <span class="badge category">{{ formatCategory(product.categorySlug) }}</span>
-            <span class="badge type">{{ formatType(product.typeSlug) }}</span>
+            <span class="badge category">{{ labelKey(product.categorySlug) | translate }}</span>
+            <span class="badge type">{{ labelKey(product.typeSlug) | translate }}</span>
           </td>
           <td class="col-price">
             <span class="price">{{ product.price | number:'1.2-2' }} €</span>

@@ -4,6 +4,7 @@ import { DataSource } from 'typeorm';
 import * as xlsx from 'xlsx';
 import * as path from 'path';
 import * as fs from 'fs';
+import { TYPE_TO_CATEGORY as CANONICAL_TYPE_TO_CATEGORY } from '../products/taxonomy.constants';
 
 // ─── MAPPINGS ───────────────────────────────────────────────────────────────
 
@@ -149,14 +150,9 @@ const SKU_PREFIX_TO_ENGRAVE: Record<string, string> = {
   'GR': '',
 };
 
-const TYPE_TO_CATEGORY: Record<string, string> = {
-  'full_moon': 'bowls',
-  'engraved': 'bowls',
-  'plain': 'bowls',
-  'antique': 'bowls',
-  'large_volume': 'bowls',
-  'accessories': 'bowls',
-};
+// Sub-category → category. Sourced from the canonical taxonomy so a renamed slug only
+// has to change in one place (src/products/taxonomy.constants.ts).
+const TYPE_TO_CATEGORY: Record<string, string> = CANONICAL_TYPE_TO_CATEGORY;
 
 // ─── INTERFACES ─────────────────────────────────────────────────────────────
 

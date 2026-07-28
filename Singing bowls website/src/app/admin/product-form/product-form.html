@@ -47,7 +47,7 @@
           <label for="category">Category *</label>
           <select id="category" [(ngModel)]="categorySlug" name="categorySlug" (ngModelChange)="onCategoryChange()" required>
             <option value="">Select category</option>
-            <option *ngFor="let cat of categories" [value]="cat">{{ formatCategoryLabel(cat) }}</option>
+            <option *ngFor="let cat of categories" [value]="cat">{{ labelKey(cat) | translate }}</option>
           </select>
         </div>
 
@@ -55,7 +55,7 @@
           <label for="type">Type *</label>
           <select id="type" [(ngModel)]="typeSlug" name="typeSlug" required [disabled]="!categorySlug">
             <option value="">Select type</option>
-            <option *ngFor="let t of availableTypes" [value]="t">{{ formatTypeLabel(t) }}</option>
+            <option *ngFor="let t of availableTypes" [value]="t">{{ labelKey(t) | translate }}</option>
           </select>
         </div>
 

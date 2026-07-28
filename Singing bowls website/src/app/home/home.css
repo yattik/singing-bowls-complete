@@ -25,13 +25,124 @@
   .controls button { width: 34px; height: 34px; }
 }
 
+/* Brand story (founders' introduction, sits directly under the hero) */
+.brand-story {
+  margin: 3rem 0;
+  padding: 2.75rem 1.5rem;
+  background: linear-gradient(135deg, var(--mist) 0%, var(--surface) 100%);
+  border-radius: 16px;
+}
+
+.brand-story-title {
+  text-align: center;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  color: var(--earth);
+  margin: 0 0 2rem;
+}
+
+.brand-story-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* The photo is a square, two-person composition, so it is shown uncropped in a
+   rounded frame. `height: auto` is required: the intrinsic width/height attributes
+   act as presentational hints that would otherwise force a 900px-tall box. */
+/* The copy column is much taller than the photo, so centre the photo beside it. */
+.brand-story-media { align-self: center; }
+
+.brand-story-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 420px;
+  border-radius: 18px;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
+}
+
+.brand-story-copy {
+  color: var(--deep);
+  line-height: 1.65;
+}
+
+.brand-story-copy p {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+}
+
+.brand-story-copy strong { color: var(--earth); }
+
+.brand-story-copy h3 {
+  font-size: 1.15rem;
+  color: var(--earth);
+  margin: 1.75rem 0 0.75rem;
+}
+
+.brand-story-list {
+  margin: 0 0 1rem;
+  padding-left: 1.15rem;
+}
+
+.brand-story-list li { margin-bottom: 0.5rem; }
+
+.brand-story-cta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0.75rem 0 0;
+}
+
+.brand-story-cta i {
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+.brand-story-cta a {
+  color: var(--accent-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.brand-story-cta a:hover,
+.brand-story-cta a:focus-visible { color: var(--earth); }
+
+@media (max-width: 900px) {
+  .brand-story-inner {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .brand-story-media img { max-width: 420px; }
+}
+
+@media (max-width: 560px) {
+  .brand-story {
+    padding: 2rem 1rem;
+  }
+
+  .brand-story-title { margin-bottom: 1.5rem; }
+
+  .brand-story-media img { border-radius: 14px; }
+
+  .brand-story-copy p,
+  .brand-story-list { font-size: 0.95rem; }
+}
+
 /* Collections */
 .section-title { margin: 1.5rem 0 .75rem; font-size: 1.25rem; }
 .collection-grid .grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1rem; }
 .collection-card { display: grid; place-items: center; text-decoration: none; color: var(--deep); background: var(--surface); border-radius: 12px; padding: 1.25rem; box-shadow: 0 6px 20px rgba(0,0,0,.06); transition: transform .2s ease, box-shadow .2s ease; }
 .collection-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,.12); }
-.collection-card .icon { font-size: 2rem; margin-bottom: .5rem; }
-.collection-card .icon img { width: 64px; height: 64px; object-fit: contain; }
+.collection-card .icon { font-size: 2.5rem; line-height: 1; margin-bottom: .5rem; color: var(--sage); }
+.collection-card:hover .icon { color: var(--earth); }
+.collection-card span { text-align: center; font-weight: 600; }
 
 /* Why Choose Us Section */
 .visually-hidden { position: absolute; clip: rect(1px,1px,1px,1px); padding: 0; border: 0; height: 1px; width: 1px; overflow: hidden; }
@@ -418,13 +529,10 @@
 
   .collection-card .icon {
     margin-bottom: 0.35rem;
+    font-size: 2rem;
   }
 
-  .collection-card .icon img {
-    width: 54px;
-    height: 54px;
-  }
-
+  .brand-story,
   .popular-products,
   .why-choose-us,
   .newsletter {

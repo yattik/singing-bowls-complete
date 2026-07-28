@@ -175,13 +175,27 @@ export class AdminService {
     return this.http.get<DashboardStats>(`${this.apiUrl}/dashboard`);
   }
 
-  getProducts(page: number = 1, limit: number = 20, search?: string): Observable<AdminPaginatedResponse> {
+  getProducts(
+    page: number = 1,
+    limit: number = 20,
+    search?: string,
+    category?: string,
+    type?: string
+  ): Observable<AdminPaginatedResponse> {
     let params = new HttpParams()
       .set('page', page.toString())
       .set('limit', limit.toString());
 
     if (search?.trim()) {
       params = params.set('search', search.trim());
+    }
+
+    if (category) {
+      params = params.set('category', category);
+    }
+
+    if (type) {
+      params = params.set('type', type);
     }
 
     return this.http.get<AdminPaginatedResponse>(`${this.apiUrl}/products`, { params }).pipe(

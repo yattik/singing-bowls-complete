@@ -96,6 +96,9 @@ access is ownership-checked to prevent IDOR (`assertOrderAccess`,
 - Steering: `.kiro/steering/backend.md`, `tech.md`, `product.md`.
 - Frontend counterpart: `Singing bowls website/MEMORY.md`.
 - Supporting dirs: `migrations/`, `sql/`, `scripts/`, `data/`, `docs/` (some docs stale).
+  `migrations/retaxonomy-product-categories.sql` re-tags products onto the 4-category
+  taxonomy (`src/products/taxonomy.constants.ts`) — a **data** migration, must be run on the
+  live DB after deploying the taxonomy change.
 
 ## Hosting / uptime
 

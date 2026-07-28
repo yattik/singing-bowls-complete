@@ -24,9 +24,22 @@ Admin children: `''` dashboard, `products`, `products/new`, `products/:id/edit`,
 
 ## Feature components (storefront)
 
-- `home/` — landing page; loads featured products.
+- `home/` — landing page; loads featured products. Section order: hero carousel →
+  **brand story** (`.brand-story`: founders' portrait `/assets/images/about-catharina-arpit.webp`
+  + mission/commitments/pricing copy, CTAs to `/products?type=bowls` and
+  `/info/essayer-bols`; all copy under the `BRAND_STORY.*` i18n keys, split into
+  label/text pairs because translations carry no HTML) → collections → featured →
+  USP → newsletter.
 - `products/` — catalogue list + filters; `products/product-detail/` is the PDP.
-  `products/product-catalog.ts` is the **service + label maps**, not a component.
+  `products/product-catalog.ts` is the **service + taxonomy**, not a component.
+  When the `type` query param names a category or sub-category, the list page renders a
+  **category landing** above the grid: `.category-intro` (title + editorial copy from
+  `TAXONOMY_CONTENT`) then `.subcategory-tiles` (icon tiles, "View all" first, active one
+  highlighted); the same sub-categories also appear as a sidebar filter block. State lives in
+  `activeCategory` / `activeSubcategory` / `taxonomyBlock` / `subcategoryTiles`, all derived by
+  `updateTaxonomyContext()` from the `type` param — a sub-category's copy takes precedence over
+  its parent's. `reset()` deliberately keeps `filters.type` (it comes from the route, not the
+  filter panel).
 - `cart/cart.ts` — `CartComponent` (UI) **and** `CartService` (cart state) in one file.
 - `checkout/` — delivery-method choice (home **delivery** vs in-store **pickup**),
   shipping/billing form, discount + store-credit, Stripe/PayPal payment. **Pickup**
@@ -60,6 +73,12 @@ Admin children: `''` dashboard, `products`, `products/new`, `products/:id/edit`,
 
 ## Cross-cutting
 
+- **Header menu** — both the desktop menubar and the mobile drawer are generated from
+  `App.navCategories` (`buildNavCategories()`), so adding a category/sub-category is a
+  taxonomy edit, not a template edit. Order: the 4 categories, then `Blog & Conseils`
+  (`/info/nos-conseils`), `Formations` (`/info/nos-formations`), About, Contact. A category
+  only gets a dropdown when it has public sub-categories. Eight top-level items need the
+  tighter spacing added at `<=1180px` in `app.css`.
 - **Responsive shell and storefront** — `app.html` keeps the existing desktop dropdown
   navigation and adds a translated off-canvas menu at `<=920px`. The drawer behaves as
   a modal interaction: opening moves focus inside, Tab is trapped, background content and
@@ -94,8 +113,30 @@ Singleton services hold state in `BehaviorSubject`s; components subscribe to `*$
 - **Cart** — `CartService.cartItems$`; dual-mode (guest `localStorage` + `guestSessionId`
   vs. authenticated backend); merges guest→user on login.
 - **Toast** — `ToastService.toasts$` (rendered by `shared/toast`).
-- **Products** — `ProductCatalogService` caches the catalogue; also exposes label maps
-  (`CHAKRA_MAP`, `TYPE_MAP`, `CATEGORY_GROUPS`) and `buildProductPresentation(product, lang)`.
+- **Products** — `ProductCatalogService` caches the catalogue; `products/product-catalog.ts`
+  is also the **single source of truth for the taxonomy** and exposes
+  `buildProductPresentation(product, lang)`.
+  - **Taxonomy (4 categories):** `CATEGORY_ORDER` = `bowls`, `jewelry_statues`, `wellness`,
+    `sound_instruments`; `CATEGORY_GROUPS` maps each to its sub-categories; `TYPE_MAP` gives
+    the i18n label for every category **and** sub-category slug; `TAXONOMY_ICONS` gives a
+    Font Awesome 6 solid class per slug (the catalogue has no category artwork, so nav cards
+    and tiles render icons, not images); `TYPE_TO_CATEGORY` is derived.
+    `CATEGORIES_WITH_PUBLIC_SUBCATEGORIES` = `['bowls', 'jewelry_statues']` — only those two
+    surface sub-categories to shoppers (`publicSubcategories(category)`); `wellness` and
+    `sound_instruments` still tag products by sub-category for the admin but list the whole
+    category in one page. Mirrored server-side in
+    `singing-bowls-backend/src/products/taxonomy.constants.ts` — **keep both in sync**.
+    Renaming a slug is a **data** migration on the live DB, not a schema change
+    (`migrations/retaxonomy-product-categories.sql`).
+  - **Category copy:** `TAXONOMY_CONTENT` (a `TaxonomyBlock` per category/sub-category) drives
+    the listing page's landing header — title, hook line, lead paragraphs, bullets and
+    pointer notes. Copy lives in the i18n files under `TAXONOMY.*`; the structure is in code
+    so inline links stay real `routerLink`s instead of raw HTML. The bowls reassurance block
+    (`BOWL_BULLETS` / `BOWL_NOTES` → `TAXONOMY.BOWLS_COMMON.*`) is **shared by reference**
+    across all bowl sub-categories rather than duplicated per sub-category.
+  - `buildNavCategories()` feeds the header + mobile drawer, `buildCollectionCards()` the
+    homepage collection cards, and `taxonomyLabelKey(slug)` the admin badges/dropdowns
+    (unknown slugs fall back to a prettified slug that the translate pipe passes through).
   - **Note/chakra:** `Product.chakra` is `ChakraKey | null`; there is **no default note**
     (a product with no backend `chakra` shows none). `chakraLabel` is `''` in that case and
     every template guards the note with `*ngIf`. Don't reintroduce a `|| 'heart'` fallback.

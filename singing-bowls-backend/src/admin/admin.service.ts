@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
@@ -12,6 +16,10 @@ import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { resolveMediaUrl as resolveMediaUrlShared } from '../common/media-url.util';
 import { StorageService } from '../storage/storage.service';
+import {
+  CATEGORY_GROUPS,
+  isValidTaxonomyPair,
+} from '../products/taxonomy.constants';
 
 @Injectable()
 export class AdminService {
@@ -278,6 +286,8 @@ export class AdminService {
     limit: number = 20,
     search?: string,
     language: string = 'en',
+    category?: string,
+    type?: string,
   ) {
     const queryBuilder = this.productsRepository
       .createQueryBuilder('product')
@@ -290,6 +300,17 @@ export class AdminService {
         '(translation.title ILIKE :search OR product.sku ILIKE :search)',
         { search: `%${search}%` },
       );
+    }
+
+    // Taxonomy filters are intentionally not restricted to the canonical slugs: the admin
+    // needs to be able to list products still carrying a pre-restructure slug in order to
+    // retag them.
+    if (category) {
+      queryBuilder.andWhere('product.categorySlug = :category', { category });
+    }
+
+    if (type) {
+      queryBuilder.andWhere('product.typeSlug = :type', { type });
     }
 
     queryBuilder.orderBy('product.createdAt', 'DESC');
@@ -335,7 +356,27 @@ export class AdminService {
     return this.transformAdminProduct(product, language, featuredProductIds);
   }
 
+  /**
+   * Reject a category/sub-category combination that doesn't exist in the taxonomy.
+   * The DTO's `@IsIn` checks each slug on its own, so it would still accept a valid
+   * category paired with a sub-category from a different one (e.g. `bowls` + `malas`).
+   */
+  private assertTaxonomyPair(categorySlug: string, typeSlug: string): void {
+    if (isValidTaxonomyPair(categorySlug, typeSlug)) {
+      return;
+    }
+
+    const allowed = CATEGORY_GROUPS[categorySlug as keyof typeof CATEGORY_GROUPS];
+    throw new BadRequestException(
+      `"${typeSlug}" is not a sub-category of "${categorySlug}". Allowed: ${
+        allowed ? allowed.join(', ') : '(unknown category)'
+      }`,
+    );
+  }
+
   async createProduct(dto: CreateProductDto) {
+    this.assertTaxonomyPair(dto.categorySlug, dto.typeSlug);
+
     const product = this.productsRepository.create({
       sku: dto.sku,
       slug: dto.slug,
@@ -409,6 +450,15 @@ export class AdminService {
 
     if (!product) {
       throw new NotFoundException('Product not found');
+    }
+
+    // Validate the taxonomy on the *merged* result: a patch may change only one of the two
+    // slugs, and the pair still has to be valid afterwards.
+    if (dto.categorySlug !== undefined || dto.typeSlug !== undefined) {
+      this.assertTaxonomyPair(
+        dto.categorySlug ?? product.categorySlug,
+        dto.typeSlug ?? product.typeSlug,
+      );
     }
 
     // Update basic fields

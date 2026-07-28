@@ -213,6 +213,12 @@ main { padding: 1.25rem; min-height: 70vh; }
 }
 
 /* Responsive */
+/* 8 top-level items (4 categories + Blog & Conseils, Formations, About, Contact) need a
+   tighter rhythm before the drawer takes over at 920px. */
+@media (max-width: 1180px) {
+  .nav-menu { gap: .25rem; }
+  .nav-menu > .menu-item > a { padding: .35rem .35rem; font-size: .9rem; }
+}
 @media (max-width: 920px) {
   .nav-menu { display: none; }
 }
@@ -591,12 +597,20 @@ main { padding: 1.25rem; min-height: 70vh; }
   }
 
   .mobile-menu-heading {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
     min-height: 40px;
     padding: 0.55rem 0.75rem;
     color: var(--earth);
     font-size: 0.95rem;
     font-weight: 700;
+  }
+
+  .mobile-menu-heading i {
+    width: 20px;
+    color: var(--sage);
+    text-align: center;
   }
 
   .mobile-menu-sublinks {

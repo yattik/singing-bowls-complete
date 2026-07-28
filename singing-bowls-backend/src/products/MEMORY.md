@@ -10,6 +10,13 @@ and `ProductMedia` entities (admin module writes them; this module reads).
   (id **or** slug **or** sku). Language from `Accept-Language` (`en`/`fr`/`de`, default `en`).
 - `products.service.ts` — TypeORM query builders + `transformProduct()` (the API shape)
   and `resolveMediaUrl()`.
+- `taxonomy.constants.ts` — **canonical taxonomy** (server side): `CATEGORY_SLUGS`
+  (`bowls`, `jewelry_statues`, `wellness`, `sound_instruments`), `CATEGORY_GROUPS`
+  (category → allowed `typeSlug`s), the flattened `TYPE_SLUGS`, derived `TYPE_TO_CATEGORY`,
+  and `isValidTaxonomyPair()`. Mirrors
+  `Singing bowls website/src/app/products/product-catalog.ts` (which additionally owns the
+  labels/icons/copy) — **keep both in sync**. Consumed by `../admin/dto/create-product.dto.ts`
+  (`@IsIn`) and `../seeds/seed-products.ts`.
 - `dto/get-products.dto.ts` — `GetProductsDto` (page, limit, category, type, chakra,
   min/maxPrice, min/maxWeight, inStock, featured, hasDiscount, search, sort, order) and
   `SearchProductsDto`.
@@ -29,6 +36,13 @@ from the requested language's translation (**fallback order: requested language 
 Queries always filter `isActive = true AND deletedAt IS NULL`.
 
 **Conventions & gotchas:**
+- **Taxonomy is data, not schema:** `categorySlug`/`typeSlug` stay plain `varchar(100)`, so
+  the allowed values live in `taxonomy.constants.ts` and are enforced only at the admin DTO
+  boundary. Renaming/moving a slug therefore needs a **data** migration on the live DB —
+  `migrations/retaxonomy-product-categories.sql` (idempotent; renames the type slugs, then
+  re-derives `categorySlug` from the new `typeSlug`, then reports any row still outside the
+  taxonomy). Read filters (`GetProductsDto.category` / `.type`) stay unvalidated on purpose so
+  an unknown slug returns an empty list instead of a 400.
 - **Language join — never drop products (invariant):** list queries (`findAll`,
   `findFeatured`, `search`, `findByIds`) must **not** filter the translations join by
   `WHERE translation.language = :lang`. Doing so on a `leftJoinAndSelect` silently turns

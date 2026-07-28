@@ -14,24 +14,80 @@
   </div>
 </section>
 
+<!-- Brand story: portrait + founders' story, mission, commitments and the two CTAs. -->
+<section class="brand-story" aria-labelledby="brand-story-title">
+  <h2 class="brand-story-title" id="brand-story-title">{{ 'BRAND_STORY.TITLE' | translate }}</h2>
+
+  <div class="brand-story-inner">
+    <div class="brand-story-media">
+      <img
+        src="/assets/images/about-catharina-arpit.webp"
+        [alt]="'BRAND_STORY.IMAGE_ALT' | translate"
+        width="900"
+        height="900"
+        loading="lazy"
+        decoding="async">
+    </div>
+
+    <div class="brand-story-copy">
+      <p><strong>{{ 'BRAND_STORY.INTRO_LEAD' | translate }}</strong> {{ 'BRAND_STORY.INTRO' | translate }}</p>
+      <p><strong>{{ 'BRAND_STORY.STORY_LEAD' | translate }}</strong> {{ 'BRAND_STORY.STORY' | translate }}</p>
+
+      <h3>{{ 'BRAND_STORY.MISSION_TITLE' | translate }}</h3>
+      <p>{{ 'BRAND_STORY.MISSION_1' | translate }}</p>
+      <p>{{ 'BRAND_STORY.MISSION_2' | translate }}</p>
+      <ul class="brand-story-list">
+        <li>
+          <strong>{{ 'BRAND_STORY.COMMITMENT_1_LABEL' | translate }}:</strong>
+          {{ 'BRAND_STORY.COMMITMENT_1_TEXT' | translate }}
+        </li>
+        <li>
+          <strong>{{ 'BRAND_STORY.COMMITMENT_2_LABEL' | translate }}:</strong>
+          {{ 'BRAND_STORY.COMMITMENT_2_TEXT' | translate }}
+        </li>
+        <li>
+          <strong>{{ 'BRAND_STORY.COMMITMENT_3_LABEL' | translate }}:</strong>
+          {{ 'BRAND_STORY.COMMITMENT_3_TEXT' | translate }}
+        </li>
+      </ul>
+
+      <h3>{{ 'BRAND_STORY.PRICING_TITLE' | translate }}</h3>
+      <ul class="brand-story-list">
+        <li>
+          <strong>{{ 'BRAND_STORY.PRICING_1_LABEL' | translate }}:</strong>
+          {{ 'BRAND_STORY.PRICING_1_TEXT' | translate }}
+        </li>
+        <li>
+          <strong>{{ 'BRAND_STORY.PRICING_2_LABEL' | translate }}:</strong>
+          {{ 'BRAND_STORY.PRICING_2_TEXT' | translate }}
+        </li>
+      </ul>
+
+      <p class="brand-story-cta">
+        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        <a routerLink="/products" [queryParams]="{ type: 'bowls' }">{{ 'BRAND_STORY.CTA_PRODUCTS' | translate }}</a>
+      </p>
+      <p class="brand-story-cta">
+        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        <span>{{ 'BRAND_STORY.CTA_APPOINTMENT_PREFIX' | translate }}
+          <a routerLink="/info/essayer-bols">{{ 'BRAND_STORY.CTA_APPOINTMENT_LINK' | translate }}</a>
+          {{ 'BRAND_STORY.CTA_APPOINTMENT_SUFFIX' | translate }}
+        </span>
+      </p>
+    </div>
+  </div>
+</section>
+
 <section class="collection-grid">
   <h2 class="section-title">{{ 'CATEGORIES.TITLE' | translate }}</h2>
   <div class="grid">
-    <a class="collection-card bowls" routerLink="/products" [queryParams]="{ type: 'bowls' }">
-      <div class="icon" aria-hidden="true"><img src="Homepage icons/singing bowl icon.png" alt="Singing Bowls"></div>
-      <span>{{ 'CATEGORIES.BOWLS' | translate }}</span>
-    </a>
-    <a class="collection-card gongs" routerLink="/products" [queryParams]="{ type: 'gongs' }">
-      <div class="icon" aria-hidden="true"><img src="Homepage icons/Gong icon.png" alt="Gongs"></div>
-      <span>{{ 'CATEGORIES.GONGS' | translate }}</span>
-    </a>
-    <a class="collection-card wellness" routerLink="/products" [queryParams]="{ type: 'wellness' }">
-      <div class="icon" aria-hidden="true"><img src="Homepage icons/Wellness icon.png" alt="Wellness"></div>
-      <span>{{ 'CATEGORIES.WELLNESS' | translate }}</span>
-    </a>
-    <a class="collection-card jewelry" routerLink="/products" [queryParams]="{ type: 'bracelets' }">
-      <div class="icon" aria-hidden="true"><img src="Homepage icons/Mala and breaslet.png" alt="Jewelry"></div>
-      <span>{{ 'CATEGORIES.JEWELRY' | translate }}</span>
+    <a class="collection-card"
+       *ngFor="let card of collectionCards"
+       [ngClass]="card.slug"
+       routerLink="/products"
+       [queryParams]="{ type: card.slug }">
+      <div class="icon" aria-hidden="true"><i class="fas" [ngClass]="card.icon"></i></div>
+      <span>{{ card.labelKey | translate }}</span>
     </a>
   </div>
 </section>

@@ -16,6 +16,61 @@ export const CHAKRA_MAP = {
 
 export type ChakraKey = keyof typeof CHAKRA_MAP;
 
+// ─── Bowl spec sheet code → label maps ──────────────────────────────────────
+// Raw codes seeded into `product.metadata` (see `seed-products.ts`) for Tibetan bowls:
+// `note` ("DO"/"RE"/...), `gamme` (French free text: "gravé"/"Full Moon"/"naturel"/...),
+// `typeGrave` (engraving motif, e.g. "Ganesha"). `buildSpecLines` resolves these straight
+// to display text for the active language (mirroring the seed script's own bilingual
+// label maps) rather than going through the i18n JSON pipe — the codes are a small, fixed
+// enumeration that isn't admin-editable, so a lightweight lookup here is simpler than
+// adding ~20 new i18n keys just to spell out "Do", "Ganesha", etc. Only the row labels
+// (Gamme, Note/Chakra, Fréquence, ...) use real i18n keys, translated in the template.
+
+type Lang2 = 'en' | 'fr';
+
+/** Musical note code (French solfège, as seeded) → display label, per language. */
+const NOTE_LABEL: Record<Lang2, Record<string, string>> = {
+  fr: { DO: 'Do', RE: 'Ré', MI: 'Mi', FA: 'Fa', SOL: 'Sol', LA: 'La', SI: 'Si' },
+  en: { DO: 'C', RE: 'D', MI: 'E', FA: 'F', SOL: 'G', LA: 'A', SI: 'B' }
+};
+
+/** Bowl "gamme" (range/finish) — normalized `metadata.gamme` text → display label. */
+const GAMME_LABEL: Record<Lang2, Record<string, string>> = {
+  fr: { 'full moon': 'Full Moon', 'gravé': 'Gravé', grave: 'Gravé', naturel: 'Naturel' },
+  en: { 'full moon': 'Full Moon', 'gravé': 'Engraved', grave: 'Engraved', naturel: 'Plain' }
+};
+
+/** Known engraving motifs (`metadata.typeGrave`) → display label; unknown motifs keep the raw text. */
+const TYPE_GRAVE_LABEL: Record<Lang2, Record<string, string>> = {
+  fr: {
+    'fleur de vie': 'Fleur de vie',
+    ganesha: 'Ganesha',
+    chakra: 'Chakra',
+    aum: 'Aum',
+    'double dorjee': 'Double Dorjee',
+    buddha: 'Buddha',
+    'déesse': 'Déesse',
+    shiva: 'Shiva',
+    kali: 'Kali'
+  },
+  en: {
+    'fleur de vie': 'Flower of Life',
+    ganesha: 'Ganesha',
+    chakra: 'Chakra',
+    aum: 'Aum',
+    'double dorjee': 'Double Dorje',
+    buddha: 'Buddha',
+    'déesse': 'Goddess',
+    shiva: 'Shiva',
+    kali: 'Kali'
+  }
+};
+
+/** Resolve a `Lang2` from the app's active language, defaulting non-fr/en to English. */
+function toLang2(lang: string): Lang2 {
+  return lang === 'fr' ? 'fr' : 'en';
+}
+
 export interface Product {
   id: string;
   title: string;
@@ -23,6 +78,8 @@ export interface Product {
   /** Musical note / chakra. `null` when the product has no associated note (e.g. malas, accessories). */
   chakra: ChakraKey | null;
   weight: number;
+  /** Diameter in centimetres, or `null` when not recorded (mirrors backend `diameterCm`). */
+  diameter?: number | null;
   price: number;
   originalPrice?: number;
   bg: string;
@@ -57,11 +114,36 @@ export interface ProductPresentation {
    * has set nothing, in which case the section is not rendered (no per-type defaults).
    */
   includesCustom: string[];
+  /**
+   * Structured spec sheet lines (gamme/motif, note+chakra, frequency, weight, diameter),
+   * shown as a bullet list under the product title on the PDP — mirrors the reference
+   * "Gamme / Note-Chakra / Fréquence / Poids / Diamètre" layout. Built from `product.chakra`,
+   * `product.weight`, `product.diameter` and the raw seeded `metadata` fields
+   * (`gamme`, `typeGrave`, `note`, `frequency`); empty for products with none of this data
+   * (e.g. jewellery, wellness items). See `buildSpecLines`.
+   */
+  specs: SpecLine[];
   gallery: string[];
   audio?: string[];
   sku?: string;
   videos?: string[];
   media: ProductMediaItem[];
+}
+
+/** One line of the structured product spec sheet (label + value, both plain display text). */
+export interface SpecLine {
+  /** i18n key for the label, e.g. `PRODUCTS.SPECS.FREQUENCY`. */
+  labelKey: string;
+  /** Already-resolved display value (not an i18n key — built from product data). */
+  value: string;
+  /**
+   * Router path for the value, when it should link to the matching catalogue listing
+   * (e.g. Gamme → that bowl type, Note/Chakra → that chakra filter). `undefined` renders
+   * the value as plain text.
+   */
+  link?: string[];
+  /** Query params for `link` (e.g. `{ type: 'engraved' }` or `{ chakra: 'root' }`). */
+  queryParams?: Record<string, string>;
 }
 
 export interface ProductMediaItem {
@@ -637,6 +719,70 @@ export function resolveIncludesFromMetadata(
     .map((item: string) => item.trim());
 }
 
+/**
+ * Build the structured spec-sheet lines shown under the product title on the PDP
+ * (Gamme / Note+Chakra / Fréquence / Poids / Diamètre — see the reference screenshot).
+ * Sourced from `product.chakra`, `product.weight`, `product.diameter`, and the raw
+ * `gamme`/`typeGrave`/`note`/`frequency` fields seeded onto `product.metadata` for
+ * Tibetan bowls (see `seed-products.ts`). Returns `[]` when a product has none of this
+ * data (jewellery, wellness items, instruments) — the section is hidden in that case.
+ */
+export function buildSpecLines(product: Product, lang: string = 'en'): SpecLine[] {
+  const l2 = toLang2(lang);
+  const metadata = product.metadata;
+  const lines: SpecLine[] = [];
+
+  const rawGamme = typeof metadata?.['gamme'] === 'string' ? metadata['gamme'].trim() : '';
+  const rawTypeGrave = typeof metadata?.['typeGrave'] === 'string' ? metadata['typeGrave'].trim() : '';
+  if (rawGamme) {
+    const gammeLabel = GAMME_LABEL[l2][rawGamme.toLowerCase()] ?? rawGamme;
+    const motifLabel = rawTypeGrave
+      ? (TYPE_GRAVE_LABEL[l2][rawTypeGrave.toLowerCase()] ?? rawTypeGrave)
+      : '';
+    // `product.type` is the bowl's own sub-category slug (e.g. `engraved`, `full_moon`),
+    // already the taxonomy value used everywhere else to filter/link the catalogue — so
+    // the Gamme value links straight to "more bowls of this range" via the same
+    // `/products?type=<slug>` pattern as the sub-category tiles and breadcrumbs.
+    lines.push({
+      labelKey: 'PRODUCTS.SPECS.GAMME',
+      value: motifLabel ? `${gammeLabel} (${motifLabel})` : gammeLabel,
+      link: ['/products'],
+      queryParams: { type: product.type }
+    });
+  }
+
+  const rawNote = typeof metadata?.['note'] === 'string' ? metadata['note'].trim().toUpperCase() : '';
+  const noteLabel = rawNote ? (NOTE_LABEL[l2][rawNote] ?? rawNote) : '';
+  const chakraLabel = product.chakra ? (CHAKRA_MAP[product.chakra] ?? product.chakra) : '';
+  if (noteLabel || chakraLabel) {
+    const value = [noteLabel, chakraLabel].filter(Boolean).join(' / ');
+    // Links to the catalogue pre-filtered by chakra (`?chakra=<key>`), the same filter the
+    // sidebar dropdown drives — only when the product actually has a chakra key to filter on.
+    lines.push({
+      labelKey: 'PRODUCTS.SPECS.NOTE_CHAKRA',
+      value,
+      ...(product.chakra ? { link: ['/products'], queryParams: { chakra: product.chakra } } : {})
+    });
+  }
+
+  const frequency = Number(metadata?.['frequency']);
+  if (frequency > 0) {
+    lines.push({ labelKey: 'PRODUCTS.SPECS.FREQUENCY', value: `${Math.round(frequency)} Hz` });
+  }
+
+  if (product.weight > 0) {
+    lines.push({ labelKey: 'PRODUCTS.SPECS.WEIGHT', value: `${Math.round(product.weight)} g` });
+  }
+
+  if (product.diameter) {
+    // `Product.diameter` is in centimetres (mirrors backend `diameterCm`); the reference
+    // layout shows millimetres, so convert here for display only.
+    lines.push({ labelKey: 'PRODUCTS.SPECS.DIAMETER', value: `${Math.round(product.diameter * 10)} mm` });
+  }
+
+  return lines;
+}
+
 export function buildProductPresentation(product: Product, lang: string = 'en'): ProductPresentation {
   const meta = PRODUCT_META_BY_TYPE[product.type] ?? DEFAULT_META;
   
@@ -664,6 +810,7 @@ export function buildProductPresentation(product: Product, lang: string = 'en'):
   // When the admin has set nothing, the list stays empty and the section is hidden — there
   // are no per-type defaults (PRODUCT_META_BY_TYPE.includesKeys is no longer used here).
   const includesCustom = resolveIncludesFromMetadata(product.metadata, lang);
+  const specs = buildSpecLines(product, lang);
 
   return {
     typeLabel: TYPE_MAP[product.type] ?? product.type,
@@ -671,6 +818,7 @@ export function buildProductPresentation(product: Product, lang: string = 'en'):
     descriptionKey: product.description || (meta.descriptionKey ?? DEFAULT_META.descriptionKey),
     highlightsKeys: meta.highlightsKeys?.length ? meta.highlightsKeys : DEFAULT_META.highlightsKeys,
     includesCustom,
+    specs,
     gallery,
     audio,
     sku: product.sku || `AUM-${product.id.toUpperCase()}`,
@@ -701,6 +849,7 @@ export class ProductCatalogService {
       // Keep the note absent when the backend has none — no artificial default.
       chakra: (bp.chakra || null) as ChakraKey | null,
       weight: bp.weight ? bp.weight * 1000 : 0, // Convert kg to grams
+      diameter: bp.diameter ?? null,
       price: bp.price,
       originalPrice: bp.originalPrice ?? undefined,
       bg: bp.primaryImage ? `url('${bp.primaryImage}')` : bg,

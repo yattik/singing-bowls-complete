@@ -204,6 +204,37 @@
   color: rgba(43, 35, 51, 0.6);
 }
 
+.detail-specs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.detail-specs li::before {
+  content: '•';
+  color: #9c6f3f;
+  margin-right: 0.5rem;
+}
+
+.detail-specs strong {
+  font-weight: 600;
+}
+
+.detail-specs a {
+  color: #9c6f3f;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.detail-specs a:hover,
+.detail-specs a:focus-visible {
+  color: #7a5630;
+}
+
 .detail-meta {
   display: flex;
   gap: 1.25rem;

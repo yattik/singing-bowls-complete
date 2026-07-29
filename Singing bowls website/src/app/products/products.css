@@ -654,6 +654,32 @@
   white-space: pre-wrap;
 }
 
+.product-hero__specs {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: rgba(27, 20, 17, 0.85);
+}
+
+.product-hero__specs li::before { content: '•'; color: var(--accent); margin-right: 0.5rem; }
+
+.product-hero__specs strong { font-weight: 600; }
+
+.product-hero__specs a {
+  color: var(--earth);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.product-hero__specs a:hover,
+.product-hero__specs a:focus-visible {
+  color: var(--sage);
+}
+
 .product-hero__highlights {
   display: grid;
   gap: 0.45rem;

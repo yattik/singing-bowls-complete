@@ -137,8 +137,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.route.queryParamMap.subscribe(qp => {
         const type = qp.get('type');
         const promo = qp.get('promo');
+        const chakra = qp.get('chakra');
         this.filters.type = type || '';
         this.filters.hasDiscount = promo === 'true';
+        // Lets a spec-sheet "Note / Chakra" link (or any other deep link) land on the
+        // catalogue pre-filtered by chakra, the same way `type` is driven by the URL.
+        this.filters.chakra = chakra || '';
         this.updateTaxonomyContext();
         if (!this.loading) {
           this.currentPage = 1;

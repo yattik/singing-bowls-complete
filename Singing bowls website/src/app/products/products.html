@@ -23,14 +23,9 @@
       {{ paragraph | translate }}
     </p>
 
-    <ul class="category-intro__bullets" *ngIf="block.bullets.length > 0">
-      <li *ngFor="let bullet of block.bullets">
-        <strong *ngIf="bullet.labelKey">{{ bullet.labelKey | translate }}</strong>
-        <span *ngIf="bullet.textKey">{{ bullet.textKey | translate }}</span>
-        <a *ngIf="bullet.linkKey" [routerLink]="bullet.link">{{ bullet.linkKey | translate }}</a>
-        <span *ngIf="bullet.tailKey">{{ bullet.tailKey | translate }}</span>
-      </li>
-    </ul>
+    <!-- The reassurance bullet list (`block.bullets`) is intentionally not rendered — the
+         category header keeps just the hook, lead and the arrow notes. The data still
+         lives in TAXONOMY_CONTENT if it ever needs to come back. -->
 
     <p class="category-intro__note" *ngFor="let note of block.notes">
       <i class="fas fa-arrow-right" aria-hidden="true"></i>
@@ -224,6 +219,15 @@
         <div class="product-hero__details">
           <p class="product-hero__category">{{ product.typeLabel | translate }}</p>
           <h1>{{ product.title }}</h1>
+
+          <ul class="product-hero__specs" *ngIf="product.specs.length > 0">
+            <li *ngFor="let spec of product.specs">
+              <strong>{{ spec.labelKey | translate }} :</strong>
+              <a *ngIf="spec.link" [routerLink]="spec.link" [queryParams]="spec.queryParams">{{ spec.value }}</a>
+              <ng-container *ngIf="!spec.link">{{ spec.value }}</ng-container>
+            </li>
+          </ul>
+
           <div class="product-hero__meta">
             <span>{{ product.weight }} kg</span>
             <span *ngIf="product.chakraLabel">{{ product.chakraLabel | translate }}</span>

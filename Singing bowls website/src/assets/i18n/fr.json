@@ -203,6 +203,13 @@
     "IN_STOCK": "{{count}} en stock",
     "QUANTITY": "Quantité",
     "INCLUDES_TITLE": "Ce qui est inclus",
+    "SPECS": {
+      "GAMME": "Gamme",
+      "NOTE_CHAKRA": "Note / Chakra",
+      "FREQUENCY": "Fréquence",
+      "WEIGHT": "Poids",
+      "DIAMETER": "Diamètre"
+    },
     "AUDIO_PREVIEW": "Écouter le bol",
     "SHIPPING_NOTE": "Livraison internationale offerte dès 200€ et expédition neutre en carbone.",
     "SECTION_BROWSE": "Explorer la collection",

@@ -73,6 +73,13 @@
     "IN_STOCK": "{{count}} in stock",
     "QUANTITY": "Quantity",
     "INCLUDES_TITLE": "What's included",
+    "SPECS": {
+      "GAMME": "Range",
+      "NOTE_CHAKRA": "Note / Chakra",
+      "FREQUENCY": "Frequency",
+      "WEIGHT": "Weight",
+      "DIAMETER": "Diameter"
+    },
     "AUDIO_PREVIEW": "Listen to the bowl",
     "SHIPPING_NOTE": "Free worldwide shipping from €200 and carbon-neutral delivery.",
     "SECTION_BROWSE": "Explore the collection",

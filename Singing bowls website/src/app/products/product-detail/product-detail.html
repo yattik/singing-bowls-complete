@@ -98,6 +98,14 @@
       <p class="detail-category">{{ product.typeLabel | translate }}</p>
       <h1>{{ product.title }}</h1>
 
+      <ul class="detail-specs" *ngIf="product.specs.length > 0">
+        <li *ngFor="let spec of product.specs">
+          <strong>{{ spec.labelKey | translate }} :</strong>
+          <a *ngIf="spec.link" [routerLink]="spec.link" [queryParams]="spec.queryParams">{{ spec.value }}</a>
+          <ng-container *ngIf="!spec.link">{{ spec.value }}</ng-container>
+        </li>
+      </ul>
+
       <div class="detail-price">
         <div class="price-group">
           <span class="price">€{{ product.price }}</span>

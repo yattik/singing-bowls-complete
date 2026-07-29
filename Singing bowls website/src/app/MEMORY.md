@@ -160,6 +160,18 @@ Singleton services hold state in `BehaviorSubject`s; components subscribe to `*$
     `buildProductPresentation`.
   - **PDP layout:** on `product-detail`, the audio player sits directly below the price
     (above add-to-cart); the SKU/"Référence" line is intentionally not rendered.
+  - **Spec sheet bullets:** `ProductPresentation.specs: SpecLine[]` (via `buildSpecLines`)
+    renders a bullet list right under the title on both the PDP (`.detail-specs`) and the
+    list page's inline hero (`.product-hero__specs`) — Gamme (range + engraving motif),
+    Note/Chakra, Fréquence, Poids, Diamètre. Built from `product.chakra`/`weight`/`diameter`
+    plus the raw `metadata.gamme` / `metadata.typeGrave` / `metadata.note` / `metadata.frequency`
+    fields seeded for Tibetan bowls (`seed-products.ts`); non-bowl products (jewellery,
+    wellness, instruments) have none of these `metadata` fields, so `specs` is `[]` and the
+    list is hidden. Code → display-label lookups (`NOTE_LABEL`, `GAMME_LABEL`,
+    `TYPE_GRAVE_LABEL`) resolve directly by `lang` (`en`/`fr`, mirroring the seed script's own
+    bilingual maps) rather than going through i18n JSON — only the row labels themselves
+    (`PRODUCTS.SPECS.*`) are real i18n keys. `Product.diameter` (cm, from backend
+    `diameterCm`) is shown in **mm** in the spec line, converted at render time.
 
 ## Conventions & gotchas
 - Add new routes here and guard them appropriately. New top-level features get their own

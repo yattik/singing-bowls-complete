@@ -27,8 +27,8 @@
 
 /* Brand story (founders' introduction, sits directly under the hero) */
 .brand-story {
-  margin: 3rem 0;
-  padding: 2.75rem 1.5rem;
+  margin: 2.25rem 0;
+  padding: 2rem clamp(1rem, 2vw, 2rem);
   background: linear-gradient(135deg, var(--mist) 0%, var(--surface) 100%);
   border-radius: 16px;
 }
@@ -37,42 +37,42 @@
   text-align: center;
   font-size: clamp(1.75rem, 4vw, 2.25rem);
   color: var(--earth);
-  margin: 0 0 2rem;
+  margin: 0 0 1.5rem;
 }
 
 .brand-story-inner {
   display: grid;
-  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  gap: 2.25rem;
   align-items: start;
-  max-width: 1200px;
+  max-width: var(--page-max);
   margin: 0 auto;
 }
 
 /* The photo is a square, two-person composition, so it is shown uncropped in a
    rounded frame. `height: auto` is required: the intrinsic width/height attributes
    act as presentational hints that would otherwise force a 900px-tall box. */
-/* The copy column is much taller than the photo, so centre the photo beside it. */
-.brand-story-media { align-self: center; }
+/* The photo hugs the top-left of the section (no auto centring) so the copy column
+   can take the full remaining width instead of leaving gutters on both sides. */
+.brand-story-media { align-self: start; }
 
 .brand-story-media img {
   display: block;
   width: 100%;
   height: auto;
-  max-width: 420px;
   border-radius: 18px;
-  margin: 0 auto;
+  margin: 0;
   border: 1px solid var(--border);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
 }
 
 .brand-story-copy {
   color: var(--deep);
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
 .brand-story-copy p {
-  margin: 0 0 1rem;
+  margin: 0 0 0.85rem;
   font-size: 1rem;
 }
 
@@ -81,11 +81,11 @@
 .brand-story-copy h3 {
   font-size: 1.15rem;
   color: var(--earth);
-  margin: 1.75rem 0 0.75rem;
+  margin: 1.25rem 0 0.6rem;
 }
 
 .brand-story-list {
-  margin: 0 0 1rem;
+  margin: 0 0 0.85rem;
   padding-left: 1.15rem;
 }
 
@@ -119,7 +119,11 @@
     gap: 1.75rem;
   }
 
-  .brand-story-media img { max-width: 420px; }
+  /* Stacked layout: the photo is centred again above the copy. */
+  .brand-story-media img {
+    max-width: 420px;
+    margin-inline: auto;
+  }
 }
 
 @media (max-width: 560px) {
@@ -135,7 +139,9 @@
   .brand-story-list { font-size: 0.95rem; }
 }
 
-/* Collections */
+/* Collections — centred in the shared content shell so the four cards keep a sane
+   width (and stay aligned with the featured grid) on very wide / zoomed-out viewports. */
+.collection-grid { max-width: var(--page-max); margin: 0 auto; }
 .section-title { margin: 1.5rem 0 .75rem; font-size: 1.25rem; }
 .collection-grid .grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1rem; }
 .collection-card { display: grid; place-items: center; text-decoration: none; color: var(--deep); background: var(--surface); border-radius: 12px; padding: 1.25rem; box-shadow: 0 6px 20px rgba(0,0,0,.06); transition: transform .2s ease, box-shadow .2s ease; }
@@ -174,7 +180,7 @@
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 1.5rem;
-  max-width: 1200px;
+  max-width: var(--page-max);
   margin: 0 auto;
 }
 
@@ -309,7 +315,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1.25rem;
-  max-width: 1200px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 0 1rem;
 }

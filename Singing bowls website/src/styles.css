@@ -11,6 +11,10 @@
   --surface: #ffffff;
   --border: #e6d9c9;
   --danger: #c94848;
+  /* Widest a centred page section may grow. Ultra-wide monitors and zoomed-out
+     viewports (browser zoom < 100% inflates the CSS viewport) keep this shared
+     content shell instead of stretching grids edge to edge. */
+  --page-max: 1440px;
 }
 
 /* Base */

@@ -45,7 +45,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  max-width: 78ch;
+  /* Measure kept in `ch` so the copy stays readable, but wide enough that the block
+     uses the room beside it instead of leaving a large empty gutter on the right. */
+  max-width: 105ch;
 }
 
 .category-intro__title {

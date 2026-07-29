@@ -32,6 +32,11 @@ Talks to the NestJS API at `environment.apiUrl` (`/api/v1`). Note: this director
 - **Auth tokens** live in `localStorage` (`accessToken`, `refreshToken`, `currentUser`).
 - **i18n**: user-facing strings are translation keys in `src/assets/i18n/{en,fr}.json`;
   use the translate pipe, don't hard-code copy.
+- **Page width**: `styles.css` `:root` exposes **`--page-max: 1440px`** — the shared shell
+  every centred section uses (`max-width: var(--page-max); margin: 0 auto`). Home's brand
+  story, collection grid, featured grid and USP cards all use it, so the sections stay
+  aligned instead of some going edge-to-edge on ultra-wide / zoomed-out viewports (browser
+  zoom below 100% inflates the CSS viewport). Prefer the token over new hard-coded caps.
 - **Responsive storefront**: desktop layout rules remain authoritative above `920px`.
   The root shell adds an off-canvas navigation at `<=920px`, while customer-facing
   components layer compact layouts at `<=720px` / `<=600px` and narrow-phone fixes near

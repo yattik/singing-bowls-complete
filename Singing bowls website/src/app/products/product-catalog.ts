@@ -809,6 +809,7 @@ export function buildProductPresentation(product: Product, lang: string = 'en'):
   // "What's included" is admin-managed only: it comes solely from product.metadata.includes.
   // When the admin has set nothing, the list stays empty and the section is hidden — there
   // are no per-type defaults (PRODUCT_META_BY_TYPE.includesKeys is no longer used here).
+  // Rendered for all product types, including Tibetan bowl sub-types.
   const includesCustom = resolveIncludesFromMetadata(product.metadata, lang);
   const specs = buildSpecLines(product, lang);
 

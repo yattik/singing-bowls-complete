@@ -157,9 +157,15 @@ Singleton services hold state in `BehaviorSubject`s; components subscribe to `*$
     (plain text). There are **no per-type defaults** — when the admin sets nothing the
     list is empty and the section is hidden (`PRODUCT_META_BY_TYPE` no longer carries
     `includesKeys`). Callers must pass the active language (`translate.currentLang`) to
-    `buildProductPresentation`.
-  - **PDP layout:** on `product-detail`, the audio player sits directly below the price
-    (above add-to-cart); the SKU/"Référence" line is intentionally not rendered.
+    `buildProductPresentation`. Rendered for **all** product types, including Tibetan bowl
+    sub-types (`plain`, `engraved`, `full_moon`, `lingam`, `therapeutic`, `large_volume`,
+    `bowls_other`) — the previous `BOWL_TYPES_WITHOUT_INCLUDES` exclusion in
+    `product-catalog.ts` was removed; whatever the admin enters in `metadata.includes` now
+    shows on the PDP/list hero regardless of product type.
+  - **PDP layout:** on `product-detail`, the info column order is category label → title →
+    audio player → price/stock → spec bullets → "What's included" → add-to-cart/qty →
+    trust badges → meta/description/highlights/shipping/back-links. The SKU/"Référence"
+    line is intentionally not rendered.
   - **Spec sheet bullets:** `ProductPresentation.specs: SpecLine[]` (via `buildSpecLines`)
     renders a bullet list right under the title on both the PDP (`.detail-specs`) and the
     list page's inline hero (`.product-hero__specs`) — Gamme (range + engraving motif),

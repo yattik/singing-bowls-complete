@@ -98,13 +98,9 @@
       <p class="detail-category">{{ product.typeLabel | translate }}</p>
       <h1>{{ product.title }}</h1>
 
-      <ul class="detail-specs" *ngIf="product.specs.length > 0">
-        <li *ngFor="let spec of product.specs">
-          <strong>{{ spec.labelKey | translate }} :</strong>
-          <a *ngIf="spec.link" [routerLink]="spec.link" [queryParams]="spec.queryParams">{{ spec.value }}</a>
-          <ng-container *ngIf="!spec.link">{{ spec.value }}</ng-container>
-        </li>
-      </ul>
+      <div class="detail-audio" *ngIf="product.audio && product.audio.length > 0">
+        <audio controls [src]="product.audio[0]"></audio>
+      </div>
 
       <div class="detail-price">
         <div class="price-group">
@@ -117,8 +113,19 @@
         </span>
       </div>
 
-      <div class="detail-audio" *ngIf="product.audio && product.audio.length > 0">
-        <audio controls [src]="product.audio[0]"></audio>
+      <ul class="detail-specs" *ngIf="product.specs.length > 0">
+        <li *ngFor="let spec of product.specs">
+          <strong>{{ spec.labelKey | translate }} :</strong>
+          <a *ngIf="spec.link" [routerLink]="spec.link" [queryParams]="spec.queryParams">{{ spec.value }}</a>
+          <ng-container *ngIf="!spec.link">{{ spec.value }}</ng-container>
+        </li>
+      </ul>
+
+      <div class="detail-includes" *ngIf="product.includesCustom.length > 0">
+        <h3>{{ 'PRODUCTS.INCLUDES_TITLE' | translate }}</h3>
+        <ul>
+          <li *ngFor="let inc of product.includesCustom">{{ inc }}</li>
+        </ul>
       </div>
 
       <div class="detail-actions">
@@ -137,13 +144,6 @@
       </div>
 
       <app-trust-badges></app-trust-badges>
-
-      <div class="detail-includes" *ngIf="product.includesCustom.length > 0">
-        <h3>{{ 'PRODUCTS.INCLUDES_TITLE' | translate }}</h3>
-        <ul>
-          <li *ngFor="let inc of product.includesCustom">{{ inc }}</li>
-        </ul>
-      </div>
 
       <div class="detail-meta">
         <span>{{ product.weight }} g</span>

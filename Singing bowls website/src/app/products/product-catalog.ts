@@ -252,16 +252,9 @@ const BOWL_BULLETS: TaxonomyLine[] = [
   { labelKey: 'TAXONOMY.BOWLS_COMMON.GUIDED_LABEL', textKey: 'TAXONOMY.BOWLS_COMMON.GUIDED_TEXT' }
 ];
 
-/** Buying-guide + appointment call-outs repeated under every Tibetan bowl sub-category. */
-const BOWL_NOTES: TaxonomyLine[] = [
-  { linkKey: 'TAXONOMY.BOWLS_COMMON.GUIDE_LINK', link: GUIDE_PAGE },
-  {
-    textKey: 'TAXONOMY.BOWLS_COMMON.APPOINTMENT_TEXT',
-    linkKey: 'TAXONOMY.BOWLS_COMMON.APPOINTMENT_LINK',
-    link: APPOINTMENT_PAGE,
-    tailKey: 'TAXONOMY.BOWLS_COMMON.APPOINTMENT_TAIL'
-  }
-];
+/** Buying-guide + appointment call-outs — formerly shown under every bowl sub-category
+ *  but removed per design: they added visual noise without clear value. */
+const BOWL_NOTES: TaxonomyLine[] = [];
 
 /** Lead paragraph shared by the sacred jewellery category and each of its sub-categories. */
 const SACRED_LEAD = 'TAXONOMY.JEWELRY_STATUES.LEAD';

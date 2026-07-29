@@ -79,20 +79,6 @@
   color: rgba(27, 20, 17, 0.82);
 }
 
-.category-intro__bullets {
-  margin: 0.2rem 0 0;
-  padding-left: 1.15rem;
-  display: grid;
-  gap: 0.35rem;
-  line-height: 1.55;
-  color: rgba(27, 20, 17, 0.82);
-}
-
-.category-intro__bullets strong {
-  color: var(--deep);
-  margin-right: 0.3rem;
-}
-
 .category-intro__note {
   display: flex;
   align-items: baseline;

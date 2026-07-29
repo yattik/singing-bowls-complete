@@ -60,6 +60,22 @@ export const TYPE_TO_CATEGORY: Record<string, CategorySlug> = Object.entries(
   {} as Record<string, CategorySlug>,
 );
 
+/**
+ * Sub-categories hidden from a category's "all in category" storefront listing.
+ *
+ * Bowl accessories (mallets, cushions, ...) are still browsable through their own
+ * sub-category tile (`?type=accessories`) and stay tagged under `bowls` for the admin —
+ * they are just kept out of the mixed "All" listing so it only shows actual bowls.
+ *
+ * Applied in `ProductsService.findAll` when a `category` filter is used WITHOUT an
+ * explicit `type`, so requesting the sub-category directly is unaffected.
+ */
+export const CATEGORY_LISTING_EXCLUDED_TYPES: Partial<
+  Record<CategorySlug, readonly string[]>
+> = {
+  bowls: ['accessories'],
+};
+
 /** True when `typeSlug` is a valid sub-category of `categorySlug`. */
 export function isValidTaxonomyPair(
   categorySlug: string,

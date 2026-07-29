@@ -6,6 +6,10 @@ import { Product } from './entities/product.entity';
 import { ProductTranslation } from './entities/product-translation.entity';
 import { GetProductsDto, SearchProductsDto } from './dto/get-products.dto';
 import { resolveMediaUrl as resolveMediaUrlShared } from '../common/media-url.util';
+import {
+  CATEGORY_LISTING_EXCLUDED_TYPES,
+  CategorySlug,
+} from './taxonomy.constants';
 
 @Injectable()
 export class ProductsService {
@@ -98,6 +102,17 @@ export class ProductsService {
     // Filters
     if (category) {
       idQuery.andWhere('product.categorySlug = :category', { category });
+
+      // "All in category" listings hide a few sub-categories (e.g. bowl accessories
+      // under `bowls`) so the mixed listing only shows the category's main products.
+      // Asking for the sub-category explicitly (`type=accessories`) still returns them.
+      const excludedTypes =
+        CATEGORY_LISTING_EXCLUDED_TYPES[category as CategorySlug];
+      if (!type && excludedTypes?.length) {
+        idQuery.andWhere('product.typeSlug NOT IN (:...excludedTypes)', {
+          excludedTypes,
+        });
+      }
     }
 
     if (type) {

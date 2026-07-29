@@ -13,7 +13,8 @@ and `ProductMedia` entities (admin module writes them; this module reads).
 - `taxonomy.constants.ts` — **canonical taxonomy** (server side): `CATEGORY_SLUGS`
   (`bowls`, `jewelry_statues`, `wellness`, `sound_instruments`), `CATEGORY_GROUPS`
   (category → allowed `typeSlug`s), the flattened `TYPE_SLUGS`, derived `TYPE_TO_CATEGORY`,
-  and `isValidTaxonomyPair()`. Mirrors
+  `isValidTaxonomyPair()`, and `CATEGORY_LISTING_EXCLUDED_TYPES` (sub-categories hidden
+  from "all in category" listings — currently `bowls` → `accessories`). Mirrors
   `Singing bowls website/src/app/products/product-catalog.ts` (which additionally owns the
   labels/icons/copy) — **keep both in sync**. Consumed by `../admin/dto/create-product.dto.ts`
   (`@IsIn`) and `../seeds/seed-products.ts`.
@@ -43,6 +44,12 @@ Queries always filter `isActive = true AND deletedAt IS NULL`.
   re-derives `categorySlug` from the new `typeSlug`, then reports any row still outside the
   taxonomy). Read filters (`GetProductsDto.category` / `.type`) stay unvalidated on purpose so
   an unknown slug returns an empty list instead of a 400.
+- **Category listings hide some sub-categories:** in `findAll`, when `category` is given
+  **without** `type`, the types listed in `CATEGORY_LISTING_EXCLUDED_TYPES` are excluded
+  (`typeSlug NOT IN (...)`). Today that means the storefront "All" tile on the bowls
+  category page (`/products?type=bowls` → `category=bowls`) omits bowl accessories;
+  `?type=accessories` still lists them, and totals/pagination reflect the exclusion.
+  Admin listings use `../admin/` queries and are unaffected.
 - **Language join — never drop products (invariant):** list queries (`findAll`,
   `findFeatured`, `search`, `findByIds`) must **not** filter the translations join by
   `WHERE translation.language = :lang`. Doing so on a `leftJoinAndSelect` silently turns

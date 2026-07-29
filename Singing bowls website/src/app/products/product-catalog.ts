@@ -162,6 +162,13 @@ export const CATEGORY_ORDER = ['bowls', 'jewelry_statues', 'wellness', 'sound_in
 
 export type CategorySlug = (typeof CATEGORY_ORDER)[number];
 
+/**
+ * Sub-categories per category, in display order.
+ *
+ * Note: the backend keeps `accessories` out of the "All in category" bowls listing
+ * (`CATEGORY_LISTING_EXCLUDED_TYPES` in `products/taxonomy.constants.ts`), so the "All"
+ * tile shows bowls only; the accessories tile (`?type=accessories`) still lists them.
+ */
 export const CATEGORY_GROUPS: Record<string, string[]> = {
   bowls: [
     'plain',

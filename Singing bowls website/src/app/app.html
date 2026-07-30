@@ -10,7 +10,6 @@
       <a class="promo-link" routerLink="/products" [queryParams]="{ promo: 'true' }"><i class="fas fa-tag" aria-hidden="true"></i> {{ 'NAV.PROMOTIONS' | translate }}</a>
       <span class="shipping-note">{{ 'TOP.MIN_SHIPPING' | translate }}</span>
       <a routerLink="/about">{{ 'TOP.REVIEWS' | translate }}</a>
-      <a routerLink="/about">{{ 'TOP.ABOUT' | translate }}</a>
       <!--<a routerLink="/products" [queryParams]="{ gift: true }">{{ 'TOP.GIFTS' | translate }}</a>-->
       <select class="language-select" [(ngModel)]="currentLang" (ngModelChange)="switchLanguage($event)">
         <option value="fr">🇫🇷 Français</option>
@@ -80,7 +79,6 @@
           <div class="mobile-nav-secondary-links">
             <a routerLink="/info/nos-conseils" (click)="closeMobileMenu()">{{ 'NAV.BLOG_ADVICE' | translate }}</a>
             <a routerLink="/info/nos-formations" (click)="closeMobileMenu()">{{ 'NAV.TRAINING' | translate }}</a>
-            <a routerLink="/about" (click)="closeMobileMenu()">{{ 'NAV.ABOUT' | translate }}</a>
             <a routerLink="/contact" (click)="closeMobileMenu()">{{ 'NAV.CONTACT' | translate }}</a>
           </div>
         </div>
@@ -107,8 +105,6 @@
 
       <li class="menu-item" role="none"><a role="menuitem" routerLink="/info/nos-conseils" (click)="onNavClick()">{{ 'NAV.BLOG_ADVICE' | translate }}</a></li>
       <li class="menu-item" role="none"><a role="menuitem" routerLink="/info/nos-formations" (click)="onNavClick()">{{ 'NAV.TRAINING' | translate }}</a></li>
-      <li class="menu-item" role="none"><a role="menuitem" routerLink="/about" (click)="onNavClick()">{{ 'NAV.ABOUT' | translate }}</a></li>
-      <li class="menu-item" role="none"><a role="menuitem" routerLink="/contact" (click)="onNavClick()">{{ 'NAV.CONTACT' | translate }}</a></li>
     </ul>
 
     <div class="nav-right">

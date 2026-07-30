@@ -32,7 +32,6 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     shipping: {
       title: 'Shipping & Returns',
       content: `
-        <h2>Shipping & Returns</h2>
         <h3>Shipping your parcel</h3>
         <p>Shipping costs are calculated automatically based on your delivery address and the weight of the selected items. <strong>Free shipping on orders over €200</strong> (mainland France only) – deducted automatically.</p>
         <p>Parcels are generally dispatched within 24–48 hours after payment confirmation.</p>
@@ -75,7 +74,6 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     terms: {
       title: 'Terms & Conditions of Sale',
       content: `
-        <h2>Terms & Conditions of Sale</h2>
         <h3>General provisions</h3>
         <p>The website www.aumvibrations.com was created by Mrs Catharina PAWELA MITTAL, sole proprietor (SIRET: 949674329). All rights are reserved. No copying or downloading of the site or its content is permitted without prior authorisation.</p>
         <h3>Article 1 – General terms of sale</h3>
@@ -97,7 +95,6 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     privacy: {
       title: 'Privacy Policy',
       content: `
-        <h2>Privacy Policy</h2>
         <p><em>Last updated: June 2026</em></p>
 
         <h3>1. Who we are (Data Controller)</h3>
@@ -158,32 +155,43 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     guarantee: {
       title: 'Unlimited Exchange Guarantee',
       content: `
-        <h2>Unlimited Exchange Guarantee</h2>
-        <p>Want to upgrade, change note, or simply made the wrong choice? AumVibrations offers you the possibility to exchange your bowl at any time. We take back your bowl at the price you paid.</p>
-        <p>This is the commitment AumVibrations makes to you for a relationship of trust and loyalty.</p>
+        <p class="lead">Want to upgrade, change your note, or simply have a doubt about your first choice? <strong>AumVibrations</strong> offers you the total security of exchanging your 7-metal singing bowl at any time. We take back your bowl at the exact price you paid.</p>
+        <p>This is the strong commitment we make to you in order to build a lasting relationship of trust and loyalty.</p>
+
         <h3>How does it work?</h3>
-        <ol>
-          <li>Contact us via the contact form to let us know you'd like to exchange your Tibetan singing bowl.</li>
-          <li>Prepare your parcel: protect the bowl well (bubble wrap recommended). The bowl must be accompanied by its cushion and mallet. <strong>Remember to include your invoice.</strong></li>
-          <li>Go to the La Poste website to print your return label. Choose hand delivery with signature. Ship to: <strong>Catharina PAWELA, AUM SHOP, 800 avenue de la libération, 62780 CUCQ, FRANCE</strong>.</li>
+        <ol class="steps">
+          <li><strong>Contact us</strong><br>Send us a message via the site's <a href="/contact">contact form</a> to let us know you'd like to make an exchange.</li>
+          <li><strong>Prepare your parcel</strong><br>The bowl must be perfectly protected (ideally in bubble wrap) to avoid any damage during transport. The singing bowl must be accompanied by its cushion, its original stick/mallet, and its <strong>purchase invoice</strong>. <em>(We reserve the right to refuse the exchange if the bowl arrives damaged.)</em></li>
+          <li><strong>Secure shipping</strong><br>Go to the La Poste website to print your shipping label. <strong>The parcel must be sent by recorded delivery with the "hand delivery with signature" option</strong> to the following address:
+            <address class="address-card">
+              <span class="address-name">Catharina PAWELA</span>
+              AUM VIBRATIONS<br>
+              800 avenue de la Libération<br>
+              62780 CUCQ — FRANCE<br>
+              <a href="tel:+330755626684">07 55 62 66 84</a>
+            </address>
+          </li>
         </ol>
-        <h3>After reception</h3>
-        <p>If the bowl is in good condition, we will issue a store credit for the purchase value, usable immediately for any product on our site.</p>
-        <p>If the bowl is not in good condition (chip, scratch or cracking*), we will return it to you (shipping at your expense).</p>
-        <h3>Conditions summary</h3>
-        <ul>
-          <li>Valid on all ranges of Tibetan singing bowls.</li>
-          <li>The bowl must have been purchased from us and be in good condition.</li>
-          <li>Return with invoice, mallet and cushion.</li>
-          <li>Exchange credit valid for 6 months, usable on any product.</li>
+
+        <h3>Validation of your exchange</h3>
+        <p>Upon reception and verification of your parcel, we will contact you:</p>
+        <ul class="outcomes">
+          <li class="outcome-ok"><strong>If the bowl is in perfect condition:</strong> We will immediately send you an electronic store credit for the original value of your bowl. You can use it across the entire site to choose your new sound companion or any other product.</li>
+          <li class="outcome-no"><strong>If the bowl is damaged:</strong> In case of chipping, significant scratching, or <em>crackling</em> (altered sound revealing a micro-fracture), the bowl will be returned to you at your expense and the exchange cannot be validated.</li>
         </ul>
-        <p><em>*Cracking: a sound revealing a micro-fracture, resembling grains of sand vibrating at the bottom of the bowl after striking.</em></p>
+
+        <h3>Conditions reminder</h3>
+        <ul class="checks">
+          <li>The guarantee is valid <strong>for life</strong> on all our ranges of 7-metal Tibetan singing bowls.</li>
+          <li>The bowl must have been purchased on our site and returned in its original condition.</li>
+          <li>The return must include: the bowl, the invoice, the cushion, and the stick/mallet.</li>
+          <li>Your store credit is <strong>valid for 6 months</strong> on the entire shop.</li>
+        </ul>
       `
     },
     'nos-conseils': {
-      title: 'Our Advice, FAQ & Blog',
+      title: 'Our Buying Guide — Advice, FAQ & Blog',
       content: `
-        <h2>Our Advice, FAQ & Blog</h2>
         <p>Welcome to our knowledge base. Here you'll find answers to guide you in using, choosing and understanding your Tibetan singing bowls.</p>
         <h3>1. Are the bowls made of 7 metals and what are they?</h3>
         <p>Yes, our premium bowls are traditionally hammered respecting the ancestral alloy of 7 planetary metals: gold (Sun), silver (Moon), mercury (Mercury), copper (Venus), iron (Mars), tin (Jupiter) and lead (Saturn).</p>
@@ -213,7 +221,6 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     'nos-formations': {
       title: 'Training & Workshops',
       content: `
-        <h2>Training & Workshops</h2>
         <p><em>Transmitting the ancestral art of sound and vibration</em></p>
         <p>Beyond our shop, we are passionate about sharing the keys to sound therapy and traditional wellness practices. We offer certified training programs and introductory workshops dedicated to Tibetan singing bowls, sacred sound instruments and the power of mantras.</p>
         <p>Whether you are a wellness professional seeking new skills or simply looking to enrich your personal practice, our programs are designed to transmit authentic, theoretical and practical knowledge.</p>
@@ -255,20 +262,26 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       `
     },
     'essayer-bols': {
-      title: 'Try Your Bowls – By Appointment',
+      title: 'Try Our Tibetan Bowls – By Appointment',
       content: `
-        <h2>Try your Tibetan bowls by appointment</h2>
-        <p>Prefer to hear the song of a bowl and feel its resonance in your hands before deciding? We welcome you with joy at our AumVibrations studio for a personalised trial session.</p>
-        <p>To offer you a premium shopping experience, we receive you exclusively by appointment at our Cucq address (62780). Our space is a private and serene reception area (not a traditional shop) – these meetings are entirely dedicated to discovery, listening and selection.</p>
+        <p class="lead">Prefer to hear the song of a bowl and feel its resonance in your hands before making your decision?</p>
+        <p>We welcome you with joy at our <strong>AumVibrations</strong> studio for a personalised trial session. To offer you a premium experience, we receive you exclusively by appointment at our Cucq address (62780). Our space is a private and serene reception area (not a traditional shop) — these meetings are entirely dedicated to discovery, listening and selection of your future sacred instruments.</p>
+
         <h3>A privileged moment, without rush</h3>
-        <p>Finding the instrument that vibrates in unison with you takes time. When we set a date together, that moment is entirely reserved for you. You enjoy a calm atmosphere, conducive to feeling, while benefiting from our guidance and advice.</p>
-        <h3>How to book?</h3>
-        <p>Contact us by phone or message:</p>
-        <p><strong>Phone:</strong> 07 55 62 68 64<br><strong>Email:</strong> info@aumvibrations.com</p>
-        <p>If we are in the middle of a workshop or sound session, simply leave us a message and we will get back to you promptly.</p>
-        <h3>Getting here</h3>
-        <p><strong>Studio address:</strong> 800 Avenue de la Libération, 62780 Cucq.</p>
-        <p><strong>Parking:</strong> Spaces available in our private driveway or just opposite at the library car park.</p>
+        <p>Finding the instrument or object that vibrates in unison with you takes time. When we set a date together, that moment is entirely reserved for you. You enjoy a calm atmosphere, conducive to feeling, while benefiting from our guidance and practitioner advice.</p>
+
+        <h3>How to book your moment?</h3>
+        <p>To plan your visit and come choose your pieces, simply contact us by phone or email:</p>
+        <div class="contact-cards">
+          <a class="contact-card" href="tel:+330755626684">
+            <span class="contact-card-label">Phone</span>
+            <span class="contact-card-value">07 55 62 66 84</span>
+          </a>
+          <a class="contact-card" href="mailto:info@aumvibrations.com">
+            <span class="contact-card-label">Email</span>
+            <span class="contact-card-value">info&#64;aumvibrations.com</span>
+          </a>
+        </div>
       `
     }
   },
@@ -292,7 +305,6 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     shipping: {
       title: 'Livraisons et retours',
       content: `
-        <h2>Livraisons et retours</h2>
         <h3>Le transport de votre colis</h3>
         <p>Les frais de port sont calculés automatiquement en fonction de votre adresse de livraison et du poids des articles sélectionnés. <strong>Les frais de port sont offerts pour les commandes à plus de 200€ d'achats</strong> (France Métropolitaine uniquement).</p>
         <p>Les colis sont généralement expédiés en 24-48h après réception de votre paiement.</p>
@@ -334,7 +346,6 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     terms: {
       title: 'Conditions générales de vente',
       content: `
-        <h2>Conditions générales de vente</h2>
         <h3>Dispositions générales</h3>
         <p>Le site web www.aumvibrations.com a été conçu par Mme Catharina PAWELA MITTAL, auto-entrepreneur (SIRET : 949674329). Sauf autorisation préalable, il est interdit de copier ou de télécharger tout ou partie du site.</p>
         <h3>Article 1 : Les conditions générales de vente</h3>
@@ -356,7 +367,6 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     privacy: {
       title: 'Politique de confidentialité',
       content: `
-        <h2>Politique de confidentialité</h2>
         <p><em>Dernière mise à jour : juin 2026</em></p>
 
         <h3>1. Qui sommes-nous (Responsable de traitement)</h3>
@@ -417,32 +427,43 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     guarantee: {
       title: 'Garantie échange illimité',
       content: `
-        <h2>Garantie échange illimité</h2>
-        <p>Vous souhaitez monter en gamme, changer de note ou vous vous êtes tout simplement trompé dans le choix de votre bol ? AumVibrations vous offre la possibilité d'échanger votre bol à n'importe quel moment. On reprend votre bol au prix que vous l'avez payé.</p>
-        <p>C'est l'engagement que AumVibrations prend auprès de vous pour une relation de confiance et de fidélité.</p>
+        <p class="lead">Vous souhaitez monter en gamme, changer de note ou vous avez simplement un doute sur votre premier choix ? <strong>AumVibrations</strong> vous offre la sécurité totale d'échanger votre bol chantant 7 métaux à n'importe quel moment. Nous reprenons votre bol au prix exact où vous l'avez payé.</p>
+        <p>C'est l'engagement fort que nous prenons auprès de vous pour bâtir une relation de confiance et de fidélité durable.</p>
+
         <h3>Comment ça fonctionne ?</h3>
-        <ol>
-          <li>Contactez-nous via le formulaire de contact du site pour nous informer de votre souhait d'échanger votre bol tibétain.</li>
-          <li>Préparez votre colis : le bol doit être protégé au mieux (papier bulle recommandé). Le bol doit être accompagné de son coussin et de son bâton. <strong>IMPORTANT : Pensez à joindre la facture.</strong></li>
-          <li>Rendez-vous sur le site de La Poste pour imprimer votre étiquette retour. Choisissez la livraison en main propre avec signature. Adresse : <strong>Catharina PAWELA, AUM SHOP, 800 avenue de la libération, 62780 CUCQ, FRANCE, 07 55 62 68 64</strong>.</li>
+        <ol class="steps">
+          <li><strong>Contactez-moi</strong><br>Envoyez-moi un message via le <a href="/contact">formulaire de contact</a> du site pour m'informer de votre souhait d'échange.</li>
+          <li><strong>Préparez votre colis</strong><br>Le bol doit être parfaitement protégé (idéalement dans du papier bulle) pour éviter toute avarie durant le transport. Le bol chantant doit obligatoirement être accompagné de son coussin, de son bâton/maillet d'origine, ainsi que de sa <strong>facture d'achat</strong>. <em>(Je me réserve le droit de refuser l'échange si le bol arrive endommagé.)</em></li>
+          <li><strong>Expédition sécurisée</strong><br>Rendez-vous sur le site de La Poste pour imprimer votre étiquette de transport. <strong>Le colis doit impérativement être envoyé en recommandé avec option « remis contre signature »</strong> à l'adresse suivante :
+            <address class="address-card">
+              <span class="address-name">Catharina PAWELA</span>
+              AUM VIBRATIONS<br>
+              800 avenue de la Libération<br>
+              62780 CUCQ — FRANCE<br>
+              <a href="tel:+330755626684">07 55 62 66 84</a>
+            </address>
+          </li>
         </ol>
-        <h3>Après réception</h3>
-        <p>Si le bol est en bon état, nous vous communiquerons un bon de réduction à la valeur d'achat, utilisable immédiatement pour tout produit sur notre site.</p>
-        <p>Si le bol n'est pas en bon état (éclat, rayure ou silement*), nous vous le réexpédierons (frais de port à votre charge).</p>
-        <h3>Rappel des conditions</h3>
-        <ul>
-          <li>Valable sur toutes les gammes de bols tibétains.</li>
-          <li>Le bol doit avoir été acheté chez nous et être en bon état.</li>
-          <li>Retour avec facture, maillet et coussin support.</li>
-          <li>Bon de réduction valable 6 mois, utilisable sur n'importe quel produit.</li>
+
+        <h3>La validation de votre échange</h3>
+        <p>Dès réception et vérification de votre colis, je vous contacte :</p>
+        <ul class="outcomes">
+          <li class="outcome-ok"><strong>Si le bol est en parfait état :</strong> Je vous transmets immédiatement un bon d'achat électronique de la valeur d'origine de votre bol. Vous pourrez l'utiliser sur l'ensemble du site pour choisir votre nouveau compagnon sonore ou tout autre produit.</li>
+          <li class="outcome-no"><strong>Si le bol est endommagé :</strong> En cas d'éclat, de rayure importante ou de <em>grésillement</em> (sonorité altérée révélant une micro-fêlure), le bol vous sera réexpédié à votre charge et l'échange ne pourra pas être validé.</li>
         </ul>
-        <p><em>*Silement : sonorité révélant une micro-fêlure. Son qui ressemble à des grains de sable qui vibrent au fond du bol après la frappe.</em></p>
+
+        <h3>Rappel des conditions d'application</h3>
+        <ul class="checks">
+          <li>La garantie est valable <strong>à vie</strong> sur toutes nos gammes de bols tibétains 7 métaux.</li>
+          <li>Le bol doit obligatoirement avoir été acheté sur notre site et être restitué dans son état d'origine.</li>
+          <li>Le retour doit inclure : le bol, la facture, le coussin et le bâton/maillet.</li>
+          <li>Votre bon de réduction est <strong>valable pendant 6 mois</strong> sur l'ensemble de la boutique.</li>
+        </ul>
       `
     },
     'nos-conseils': {
-      title: 'Nos Conseils, FAQ & Blog',
+      title: 'Notre Guide d\'Achat — Conseils, FAQ & Blog',
       content: `
-        <h2>Nos Conseils, FAQ & Blog</h2>
         <p>Bienvenue dans notre espace de partage. Vous trouverez ici toutes les réponses pour vous guider dans l'utilisation, le choix et la compréhension de vos bols tibétains.</p>
         <h3>1. Les bols sont-ils en 7 métaux et quels sont ces métaux ?</h3>
         <p>Oui, nos bols de qualité supérieure sont martelés de façon traditionnelle en respectant l'alliage ancestral des 7 métaux planétaires : l'or (Soleil), l'argent (Lune), le mercure (Mercure), le cuivre (Vénus), le fer (Mars), l'étain (Jupiter) et le plomb (Saturne).</p>
@@ -472,7 +493,6 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     'nos-formations': {
       title: 'Nos Formations & Ateliers',
       content: `
-        <h2>Nos Formations & Ateliers</h2>
         <p><em>Transmettre l'art ancestral du son et de la vibration</em></p>
         <p>Au-delà de notre boutique, nous avons à cœur de partager avec vous les clés de la sonothérapie et des pratiques traditionnelles de bien-être. Nous proposons des formations certifiantes ainsi que des ateliers d'initiation dédiés aux bols tibétains, aux instruments sonores sacrés et à la puissance des mantras.</p>
         <p>Que vous soyez professionnel du bien-être en quête de reconversion ou simplement désireux d'enrichir votre pratique personnelle, nos programmes sont conçus pour vous transmettre un savoir-faire authentique.</p>
@@ -492,7 +512,6 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     'qui-nous-sommes': {
       title: 'Qui sommes-nous ?',
       content: `
-        <h2>Qui sommes-nous ?</h2>
         <h3>Bienvenue chez AumVibrations</h3>
         <p>AumVibrations est le fruit de notre propre parcours de vie, profondément nourri par le yoga, l'Ayurveda et les traditions ancestrales.</p>
         <p>Nous sommes Catharina et Arpit, deux passionnés de yoga, de méditation et de bien-être naturel. Issus de deux cultures riches et complémentaires – l'Inde et la France –, nous partageons depuis près de 20 ans la même voie : celle de l'harmonie, de la sagesse et du soin à travers des pratiques authentiques.</p>
@@ -514,20 +533,26 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       `
     },
     'essayer-bols': {
-      title: 'Venez essayer vos bols tibétains sur rendez-vous',
+      title: 'Venez essayer nos Bols Tibétains sur Rendez-vous',
       content: `
-        <h2>Venez essayer vos bols tibétains sur rendez-vous</h2>
-        <p>Vous préférez écouter le chant d'un bol et ressentir sa résonance dans vos mains avant de vous décider ? Nous vous accueillons avec joie au sein de notre studio AumVibrations pour une séance d'essai personnalisée.</p>
-        <p>Afin de vous offrir une expérience d'achat privilégiée, nous vous recevons exclusivement sur rendez-vous à notre adresse de Cucq (62780). Notre espace étant un lieu d'accueil privé et serein (et non un magasin traditionnel), ces rencontres sont entièrement dédiées à la découverte, à l'écoute et à la sélection.</p>
+        <p class="lead">Vous préférez écouter le chant d'un bol et ressentir sa résonance dans vos mains avant de vous décider ?</p>
+        <p>Nous vous accueillons avec joie au sein de notre studio <strong>AumVibrations</strong> pour une séance d'essai personnalisée. Afin de vous offrir une expérience privilégiée, nous vous recevons exclusivement sur rendez-vous à notre adresse de Cucq (62780). Notre espace étant un lieu d'accueil privé et serein (et non un magasin traditionnel), ces rencontres sont entièrement dédiées à la découverte, à l'écoute et à la sélection de vos futurs instruments sacrés.</p>
+
         <h3>Un moment privilégié, sans précipitation</h3>
-        <p>Trouver l'instrument qui vibre à l'unisson avec vous demande du temps. Lorsque nous fixons une date ensemble, ce moment vous est entièrement réservé. Vous profitez d'une atmosphère calme, propice au ressenti, tout en bénéficiant de notre accompagnement et de nos conseils.</p>
+        <p>Trouver l'instrument ou l'objet qui vibre à l'unisson avec vous demande du temps. Lorsque nous fixons une date ensemble, ce moment vous est entièrement réservé. Vous profitez ainsi d'une atmosphère calme, propice au ressenti, tout en bénéficiant de notre accompagnement et de nos conseils de praticiens.</p>
+
         <h3>Comment réserver votre moment ?</h3>
-        <p>Contactez-nous simplement par téléphone ou par message :</p>
-        <p><strong>Téléphone :</strong> 07 55 62 68 64<br><strong>E-mail :</strong> info@aumvibrations.com</p>
-        <p>Si nous sommes en cours d'atelier ou de soin sonore, laissez-nous simplement un message ; nous reprenons contact avec vous très rapidement.</p>
-        <h3>Venir jusqu'à nous</h3>
-        <p><strong>Adresse du studio :</strong> 800 Avenue de la Libération, 62780 Cucq.</p>
-        <p><strong>Où se garer ?</strong> Vous disposez de places de stationnement directement dans notre allée privative ou juste en face, sur le parking de la bibliothèque.</p>
+        <p>Pour planifier votre visite et venir choisir vos pièces, contactez-nous simplement par téléphone ou par e-mail :</p>
+        <div class="contact-cards">
+          <a class="contact-card" href="tel:+330755626684">
+            <span class="contact-card-label">Téléphone</span>
+            <span class="contact-card-value">07 55 62 66 84</span>
+          </a>
+          <a class="contact-card" href="mailto:info@aumvibrations.com">
+            <span class="contact-card-label">E-mail</span>
+            <span class="contact-card-value">info&#64;aumvibrations.com</span>
+          </a>
+        </div>
       `
     }
   }
@@ -538,92 +563,338 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
   standalone: true,
   imports: [CommonModule, TranslateModule],
   template: `
-    <section class="info-wrapper">
-      <h1>{{ pageContent?.title }}</h1>
-      <div class="info-content" [innerHTML]="pageContent?.content"></div>
-    </section>
+    <div class="info-page">
+      <header class="info-hero">
+        <div class="info-hero-inner">
+          <span class="info-hero-eyebrow">AumVibrations</span>
+          <h1>{{ pageContent?.title }}</h1>
+        </div>
+      </header>
+      <section class="info-wrapper">
+        <div class="info-content" [innerHTML]="pageContent?.content"></div>
+      </section>
+    </div>
   `,
   styles: [`
-    .info-wrapper {
-      max-width: 800px;
-      margin: 2rem auto;
-      padding: 2rem;
-      background: var(--surface);
-      border-radius: 12px;
-      box-shadow: 0 6px 20px rgba(0,0,0,.06);
+    .info-page {
+      padding-bottom: 3rem;
     }
-    .info-wrapper h1 {
-      margin-bottom: 1.5rem;
-      color: var(--sage);
+
+    /* ---------- Hero ---------- */
+    .info-hero {
+      background: linear-gradient(135deg, var(--sage) 0%, #3d5949 100%);
+      padding: 3.25rem 1.5rem 4.75rem;
+      text-align: center;
+    }
+    .info-hero-inner {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .info-hero-eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--sand);
+      margin-bottom: 0.75rem;
+    }
+    .info-hero h1 {
+      margin: 0;
+      color: #fff;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      line-height: 1.2;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    /* ---------- Card ---------- */
+    .info-wrapper {
+      max-width: 820px;
+      margin: -3rem auto 0;
+      padding: 2.75rem 3rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(27, 20, 17, 0.08);
     }
     .info-content {
-      line-height: 1.7;
+      line-height: 1.75;
+      color: var(--deep);
+      font-size: 1rem;
+    }
+    .info-content > *:first-child { margin-top: 0; }
+    .info-content > *:last-child { margin-bottom: 0; }
+    .info-content p { margin: 0 0 1.15rem; }
+
+    /* ---------- Typography ---------- */
+    .info-content .lead {
+      font-size: 1.12rem;
+      line-height: 1.65;
+      color: var(--earth);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
     }
     .info-content h2 {
-      margin-top: 1.5rem;
-      margin-bottom: 1rem;
+      margin: 2.25rem 0 1rem;
       color: var(--sage);
+      font-size: 1.45rem;
+      line-height: 1.3;
+      font-weight: 600;
     }
     .info-content h3 {
-      margin-top: 1.25rem;
-      margin-bottom: 0.75rem;
-      color: var(--obsidian);
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+      margin: 2rem 0 0.9rem;
+      color: var(--earth);
+      font-size: 1.18rem;
+      line-height: 1.35;
+      font-weight: 600;
     }
-    .info-content ul, .info-content ol {
-      margin: 1rem 0;
-      padding-left: 1.5rem;
+    .info-content h3::before {
+      content: '';
+      flex: 0 0 auto;
+      width: 3px;
+      height: 1em;
+      border-radius: 2px;
+      background: var(--sand);
+      transform: translateY(0.1em);
     }
-    .info-content li {
-      margin-bottom: 0.5rem;
+    .info-content em { color: var(--earth); }
+
+    /* ---------- Links ---------- */
+    .info-content a {
+      color: var(--sage);
+      font-weight: 500;
+      text-decoration: none;
+      border-bottom: 1.5px solid rgba(78, 110, 93, 0.35);
+      transition: color 0.18s ease, border-color 0.18s ease;
     }
+    .info-content a:hover,
+    .info-content a:focus-visible {
+      color: var(--accent-dark);
+      border-bottom-color: var(--accent);
+    }
+    .info-content a:focus-visible {
+      outline: 2px solid var(--sage);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    /* ---------- Generic lists ---------- */
+    .info-content ul,
+    .info-content ol {
+      margin: 1.15rem 0;
+      padding-left: 1.35rem;
+    }
+    .info-content li { margin-bottom: 0.6rem; }
+    .info-content li::marker { color: var(--sage); }
+
+    /* ---------- Numbered steps ---------- */
+    .info-content ol.steps {
+      list-style: none;
+      counter-reset: step;
+      margin: 1.5rem 0;
+      padding: 0;
+      display: grid;
+      gap: 0.85rem;
+    }
+    .info-content ol.steps > li {
+      counter-increment: step;
+      position: relative;
+      margin: 0;
+      padding: 1.15rem 1.25rem 1.15rem 3.9rem;
+      background: var(--mist);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .info-content ol.steps > li::before {
+      content: counter(step);
+      position: absolute;
+      top: 1.1rem;
+      left: 1.15rem;
+      width: 2rem;
+      height: 2rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--sage);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .info-content ol.steps > li > strong:first-child {
+      color: var(--earth);
+      font-size: 1.02rem;
+    }
+
+    /* ---------- Checklist ---------- */
+    .info-content ul.checks {
+      list-style: none;
+      padding: 0;
+      margin: 1.25rem 0;
+      display: grid;
+      gap: 0.7rem;
+    }
+    .info-content ul.checks > li {
+      position: relative;
+      margin: 0;
+      padding-left: 1.9rem;
+    }
+    .info-content ul.checks > li::before {
+      content: '\\2713';
+      position: absolute;
+      left: 0;
+      top: 0.08em;
+      width: 1.25rem;
+      height: 1.25rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(78, 110, 93, 0.12);
+      color: var(--sage);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    /* ---------- Outcome callouts ---------- */
+    .info-content ul.outcomes {
+      list-style: none;
+      padding: 0;
+      margin: 1.25rem 0;
+      display: grid;
+      gap: 0.85rem;
+    }
+    .info-content ul.outcomes > li {
+      margin: 0;
+      padding: 1.05rem 1.25rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      background: var(--mist);
+    }
+    .info-content ul.outcomes > li.outcome-ok {
+      border-left-color: var(--sage);
+    }
+    .info-content ul.outcomes > li.outcome-no {
+      border-left-color: var(--danger);
+    }
+
+    /* ---------- Address block ---------- */
+    .info-content .address-card {
+      display: block;
+      margin: 1rem 0 0.25rem;
+      padding: 1rem 1.15rem;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      font-style: normal;
+      line-height: 1.6;
+    }
+    .info-content .address-card .address-name {
+      display: block;
+      font-weight: 700;
+      color: var(--earth);
+      letter-spacing: 0.01em;
+    }
+
+    /* ---------- Contact cards ---------- */
+    .info-content .contact-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+      margin: 1.5rem 0 0.5rem;
+    }
+    .info-content .contact-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding: 1.15rem 1.25rem;
+      background: var(--mist);
+      border: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 12px;
+      text-decoration: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .info-content .contact-card:hover,
+    .info-content .contact-card:focus-visible {
+      transform: translateY(-2px);
+      border-color: var(--sage);
+      box-shadow: 0 8px 22px rgba(27, 20, 17, 0.09);
+    }
+    .info-content .contact-card-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sage);
+      font-weight: 600;
+    }
+    .info-content .contact-card-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--earth);
+      overflow-wrap: anywhere;
+    }
+
+    /* ---------- Tables ---------- */
     .info-content table {
       width: 100%;
       border-collapse: collapse;
-      margin: 1rem 0;
+      margin: 1.25rem 0;
+      font-size: 0.95rem;
     }
-    .info-content th, .info-content td {
+    .info-content th,
+    .info-content td {
       border: 1px solid var(--border);
-      padding: 0.75rem;
+      padding: 0.7rem 0.85rem;
       text-align: left;
     }
     .info-content th {
       background: var(--mist);
+      color: var(--earth);
+      font-weight: 600;
     }
-    .info-content p {
-      margin-bottom: 1rem;
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 720px) {
+      .info-wrapper {
+        padding: 2rem 1.5rem;
+        margin-left: 1rem;
+        margin-right: 1rem;
+      }
     }
     @media (max-width: 600px) {
-      .info-wrapper {
-        margin: 0.5rem auto 1.5rem;
-        padding: 1rem;
+      .info-hero {
+        padding: 2.25rem 1.25rem 3.75rem;
       }
-      .info-wrapper h1 {
-        margin-top: 0;
-        margin-bottom: 1rem;
-        font-size: 1.6rem;
-        line-height: 1.25;
+      .info-wrapper {
+        margin: -2.5rem 0.75rem 0;
+        padding: 1.6rem 1.15rem;
+        border-radius: 14px;
       }
       .info-content {
-        line-height: 1.6;
+        line-height: 1.7;
         overflow-wrap: anywhere;
       }
-      .info-content h2 {
-        font-size: 1.3rem;
-        line-height: 1.3;
+      .info-content .lead { font-size: 1.05rem; }
+      .info-content h2 { font-size: 1.25rem; }
+      .info-content h3 { font-size: 1.08rem; }
+      .info-content ol.steps > li {
+        padding: 1rem 1rem 1rem 1rem;
       }
-      .info-content h3 {
-        font-size: 1.1rem;
-        line-height: 1.35;
+      .info-content ol.steps > li::before {
+        position: static;
+        margin-bottom: 0.6rem;
       }
       .info-content ul,
-      .info-content ol {
-        padding-left: 1.2rem;
-      }
+      .info-content ol { padding-left: 1.2rem; }
       .info-content table {
         display: block;
         max-width: 100%;
         overflow-x: auto;
-        white-space: nowrap;
         -webkit-overflow-scrolling: touch;
       }
     }

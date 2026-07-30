@@ -35,7 +35,9 @@
 
       <h3>{{ 'BRAND_STORY.MISSION_TITLE' | translate }}</h3>
       <p>{{ 'BRAND_STORY.MISSION_1' | translate }}</p>
-      <p>{{ 'BRAND_STORY.MISSION_2' | translate }}</p>
+      @if (('BRAND_STORY.MISSION_2' | translate) !== '') {
+        <p>{{ 'BRAND_STORY.MISSION_2' | translate }}</p>
+      }
       <ul class="brand-story-list">
         <li>
           <strong>{{ 'BRAND_STORY.COMMITMENT_1_LABEL' | translate }}:</strong>

@@ -249,20 +249,6 @@
   white-space: pre-wrap;
 }
 
-.detail-highlights {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.5rem;
-}
-
-.detail-highlights li::before {
-  content: '•';
-  color: #9c6f3f;
-  margin-right: 0.5rem;
-}
-
 .detail-price {
   display: flex;
   align-items: center;
@@ -322,6 +308,78 @@
   align-items: center;
 }
 
+.restock {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.75rem;
+  background: rgba(43, 35, 51, 0.04);
+}
+
+.restock__prompt {
+  margin: 0;
+  font-size: 0.9rem;
+  color: rgba(43, 35, 51, 0.75);
+}
+
+.restock__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.restock__email {
+  flex: 1;
+  min-width: 180px;
+  padding: 0.6rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(43, 35, 51, 0.2);
+  font-size: 0.9375rem;
+}
+
+.restock__submit {
+  border: none;
+  border-radius: 999px;
+  padding: 0.6rem 1.4rem;
+  background: #2b2333;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  white-space: nowrap;
+}
+
+.restock__submit:not(:disabled):hover {
+  background: #443552;
+}
+
+.restock__submit:disabled {
+  cursor: not-allowed;
+  background: rgba(43, 35, 51, 0.25);
+}
+
+.restock__done {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  color: #166534;
+}
+
+@media (max-width: 600px) {
+  .restock__form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .restock__email,
+  .restock__submit {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
 .quantity-controls {
   display: inline-flex;
   align-items: center;
@@ -343,6 +401,16 @@
   width: 3rem;
   border: none;
   text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Hide the native number-input spinner arrows so quantity is only changed
+   via the guarded −/+ buttons (which respect the stock limit). */
+.qty-input::-webkit-outer-spin-button,
+.qty-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .add {

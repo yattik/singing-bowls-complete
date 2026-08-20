@@ -51,6 +51,10 @@
           <strong>{{ 'BRAND_STORY.COMMITMENT_3_LABEL' | translate }}:</strong>
           {{ 'BRAND_STORY.COMMITMENT_3_TEXT' | translate }}
         </li>
+        <li>
+          <strong>{{ 'BRAND_STORY.COMMITMENT_4_LABEL' | translate }}:</strong>
+          {{ 'BRAND_STORY.COMMITMENT_4_TEXT' | translate }}
+        </li>
       </ul>
 
       <h3>{{ 'BRAND_STORY.PRICING_TITLE' | translate }}</h3>
@@ -64,6 +68,9 @@
           {{ 'BRAND_STORY.PRICING_2_TEXT' | translate }}
         </li>
       </ul>
+
+      <h3>{{ 'BRAND_STORY.INVITATION_TITLE' | translate }}</h3>
+      <p>{{ 'BRAND_STORY.INVITATION_TEXT' | translate }}</p>
 
       <p class="brand-story-cta">
         <i class="fas fa-arrow-right" aria-hidden="true"></i>
@@ -148,16 +155,16 @@
       <h3 class="usp-card-title">{{ 'USP.SHIPPING' | translate }}</h3>
       <p class="usp-card-desc">{{ 'USP.SHIPPING_DESC' | translate }}</p>
     </div>
-    <div class="usp-card">
+    <a class="usp-card usp-card-link" routerLink="/info/payments">
       <div class="usp-card-icon"><img src="Homepage icons/Secure payement.png" alt="Secure Payment"></div>
       <h3 class="usp-card-title">{{ 'USP.PAYMENT' | translate }}</h3>
       <p class="usp-card-desc">{{ 'USP.PAYMENT_DESC' | translate }}</p>
-    </div>
-    <div class="usp-card">
+    </a>
+    <a class="usp-card usp-card-link" routerLink="/info/guarantee">
       <div class="usp-card-icon"><i class="fas fa-arrows-rotate" aria-hidden="true"></i></div>
       <h3 class="usp-card-title">{{ 'USP.GUARANTEE' | translate }}</h3>
       <p class="usp-card-desc">{{ 'USP.GUARANTEE_DESC' | translate }}</p>
-    </div>
+    </a>
   </div>
 </section>
 

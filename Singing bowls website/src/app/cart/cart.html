@@ -74,7 +74,8 @@
             <img src="assets/colissimoLogo.jpg" alt="Colissimo" class="carrier-icon" />
           </div>
         </div>
-        <span>{{ cartService.getShippingCost() === 0 ? 'Free' : ('€' + (cartService.getShippingCost() | number:'1.2-2')) }}</span>
+        <span *ngIf="!cartService.requiresShippingQuote()">{{ cartService.getShippingCost() === 0 ? 'Free' : ('€' + (cartService.getShippingCost() | number:'1.2-2')) }}</span>
+        <span *ngIf="cartService.requiresShippingQuote()">{{ 'CART.SHIPPING_ON_QUOTE' | translate }}</span>
       </div>
 
       <div class="summary-row total">
@@ -92,8 +93,15 @@
         <ng-container *ngIf="isValidatingStock">…</ng-container>
       </button>
 
-      <div class="shipping-note" *ngIf="cartService.getTotal() < 200">
+      <div class="shipping-note" *ngIf="!cartService.requiresShippingQuote() && cartService.getTotal() < 200">
         {{ 'CART.FREE_SHIPPING_THRESHOLD' | translate: { amount: 200 - cartService.getTotal() } }}
+      </div>
+
+      <!-- Over the 30 kg carrier limit: standard shipping isn't available — the customer
+           needs a custom quote (or in-store pickup, chosen at checkout). -->
+      <div class="shipping-note cart-overweight-note" *ngIf="cartService.requiresShippingQuote()">
+        <i class="fas fa-triangle-exclamation"></i>
+        {{ 'CART.OVERWEIGHT_QUOTE' | translate }}
       </div>
     </div>
   </div>

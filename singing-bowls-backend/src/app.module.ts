@@ -20,6 +20,7 @@ import { DiscountCodesModule } from './discount-codes/discount-codes.module';
 import { StoreCreditModule } from './store-credit/store-credit.module';
 import { NewsletterModule } from './newsletter/newsletter.module';
 import { HealthModule } from './health/health.module';
+import { RestockModule } from './restock/restock.module';
 
 @Module({
   imports: [
@@ -90,6 +91,7 @@ import { HealthModule } from './health/health.module';
     StoreCreditModule,
     NewsletterModule,
     HealthModule,
+    RestockModule,
   ],
   providers: [
     {

@@ -296,6 +296,20 @@
   text-align: center;
 }
 
+/* Over-30kg custom-quote notice */
+.shipping-note.cart-overweight-note {
+  color: #92400e;
+  padding: 0.65rem 0.75rem;
+  background: rgba(217, 119, 6, 0.1);
+  border: 1px solid rgba(217, 119, 6, 0.3);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-align: left;
+  line-height: 1.4;
+}
+
 
 /* Out-of-stock cart item warning */
 .cart-item-out-of-stock {

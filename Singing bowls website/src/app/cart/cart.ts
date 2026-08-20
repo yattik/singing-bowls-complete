@@ -1,14 +1,15 @@
 import { Component, Injectable, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Router, RouterLink } from '@angular/router';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 import { environment } from '../../environments/environment';
+import { calculateShipping, SHIPPING_MAX_WEIGHT_KG } from '../shared/shipping';
 
 // Global PayPal declaration
 declare global {
@@ -40,13 +41,13 @@ export class CartService {
   public cartItems$ = this.cartItemsSubject.asObservable();
   
   private readonly FREE_SHIPPING_THRESHOLD = 200;
-  private readonly SHIPPING_COST = 8.50;
   private previousAuthState = false;
   
   constructor(
     private http: HttpClient,
     private authService: AuthService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private translate: TranslateService
   ) {
     // Load cart when service initializes
     this.loadCart();
@@ -176,8 +177,9 @@ export class CartService {
       }
       this.cartItemsSubject.next([...this._items]);
       
-      // Sync with backend
-      this.http.post<{success: boolean, data: {item: any}}>(`${this.apiUrl}/cart`, {
+      // Sync with backend. The API returns the CartItem entity directly
+      // (no {success, data} envelope) — read the id straight off the response.
+      this.http.post<{ id: string }>(`${this.apiUrl}/cart`, {
         productId: product.id,
         quantity: 1,
         sessionId: this.getSessionId()
@@ -185,13 +187,13 @@ export class CartService {
         next: (response) => {
           // Update the item ID with the real one from backend
           const item = this._items.find(i => i.productId === product.id);
-          if (item && response?.data?.item?.id) {
-            item.id = response.data.item.id;
+          if (item && response?.id) {
+            item.id = response.id;
             this.cartItemsSubject.next([...this._items]);
-          } else if (!item && response?.data?.item?.id) {
+          } else if (!item && response?.id) {
             // Item was removed locally while the POST was in-flight (user clicked − quickly).
             // Now that we have the real backend ID, fire the DELETE.
-            this.http.delete(`${this.apiUrl}/cart/${response.data.item.id}`, {
+            this.http.delete(`${this.apiUrl}/cart/${response.id}`, {
               params: { sessionId: this.getSessionId() }
             }).subscribe({
               error: () => this.loadCart()
@@ -200,7 +202,7 @@ export class CartService {
         },
         error: (error) => {
           console.error('Error adding to cart', error);
-          this.toastService.error('Failed to add item to cart. Please try again.');
+          this.toastService.error(this.translateOrFallback('CART.ADD_ERROR', 'Failed to add item to cart. Please try again.'));
           // Revert optimistic update on error
           this.loadCart();
         }
@@ -276,6 +278,13 @@ export class CartService {
         }
         cartItem.quantity = quantity;
         this.cartItemsSubject.next([...this._items]);
+
+        // The item's real backend id hasn't arrived yet (addToCart POST still
+        // in-flight) — skip the network call. loadCart() will reconcile once
+        // the pending POST/DELETE settle, same guard as removeItem().
+        if (cartItem.id.startsWith('pending_')) {
+          return;
+        }
         
         // Sync with backend
         this.http.patch<any>(`${this.apiUrl}/cart/${cartItem.id}`, {
@@ -283,9 +292,9 @@ export class CartService {
         }, {
           params: { sessionId: this.getSessionId() }
         }).subscribe({
-          error: (error) => {
+          error: (error: HttpErrorResponse) => {
             console.error('Error updating cart', error);
-            this.toastService.error('Failed to update quantity. Please try again.');
+            this.toastService.error(this.resolveQuantityErrorMessage(error));
             // Revert optimistic update on error
             cartItem.quantity = previousQuantity;
             this.cartItemsSubject.next([...this._items]);
@@ -395,20 +404,43 @@ export class CartService {
     return this._items.reduce((count, item) => count + item.quantity, 0);
   }
   
-  getShippingCost(): number {
-    const total = this.getTotal();
-    if (total >= this.FREE_SHIPPING_THRESHOLD) {
-      return 0;
-    }
-    
-    // Calculate total weight in kg
-    const totalWeightKg = this._items.reduce((sum, item) => sum + ((item.weightKg || 0.5) * item.quantity), 0);
-    
-    // Apply Colissimo slabs
-    if (totalWeightKg < 1) return 7;
-    if (totalWeightKg >= 1 && totalWeightKg < 3) return 12;
-    if (totalWeightKg >= 3 && totalWeightKg <= 5) return 15;
-    return 25; // more than 5kg
+  /** Total order weight in kg (defaults a missing product weight to 0.5 kg, as the backend does). */
+  getTotalWeightKg(): number {
+    return this._items.reduce((sum, item) => sum + ((item.weightKg || 0.5) * item.quantity), 0);
+  }
+
+  /**
+   * Estimate shipping, mirroring the backend authority (`orders.service.ts` →
+   * `shipping.util.ts`): weight tiers × destination zone. Free shipping (above
+   * `FREE_SHIPPING_THRESHOLD`) applies to mainland France ONLY. `countryCode` is
+   * optional because the cart page is shown before a delivery address exists — in that
+   * case we assume France (most customers) so the teaser matches what they'll usually
+   * see. Once a real address is known (checkout), the selected country is passed so
+   * international zones price correctly. Returns the full result (cost + zone +
+   * requiresQuote + free); the backend recomputes and is authoritative at order time.
+   */
+  getShippingEstimate(countryCode?: string, isPickup = false) {
+    return calculateShipping({
+      subtotal: this.getTotal(),
+      totalWeightKg: this.getTotalWeightKg(),
+      countryCode,
+      isPickup,
+      freeShippingThreshold: this.FREE_SHIPPING_THRESHOLD,
+    });
+  }
+
+  /** Shipping cost only (EUR). See `getShippingEstimate` for zone/quote details. */
+  getShippingCost(countryCode?: string, isPickup = false): number {
+    return this.getShippingEstimate(countryCode, isPickup).cost;
+  }
+
+  /**
+   * True when the cart exceeds the carrier's max weight (30 kg) and can't be shipped via
+   * the standard matrix — the customer must request a custom quote. Independent of
+   * destination; pickup is exempt (handled by the caller).
+   */
+  requiresShippingQuote(): boolean {
+    return this.getTotalWeightKg() > SHIPPING_MAX_WEIGHT_KG;
   }
   
   getFinalTotal(): number {
@@ -497,6 +529,26 @@ export class CartService {
         }
       });
     });
+  }
+
+  /**
+   * Turn a failed quantity-update PATCH into a user-facing message. The backend
+   * throws a plain 400 with message 'Insufficient stock' when the requested
+   * quantity exceeds what's in stock — surface that as a friendly, translated
+   * "that's all we have" notice instead of a generic technical error.
+   */
+  private resolveQuantityErrorMessage(error: HttpErrorResponse): string {
+    const backendMessage = error?.error?.message;
+    if (error.status === 400 && typeof backendMessage === 'string' && backendMessage.includes('Insufficient stock')) {
+      return this.translateOrFallback('CART.INSUFFICIENT_STOCK', "That's all we have in stock.");
+    }
+    return this.translateOrFallback('CART.UPDATE_ERROR', 'Failed to update quantity. Please try again.');
+  }
+
+  /** ngx-translate returns the key itself when it's missing — fall back to an English default in that case. */
+  private translateOrFallback(key: string, fallback: string): string {
+    const translated = this.translate.instant(key);
+    return translated && translated !== key ? translated : fallback;
   }
 }
 

@@ -180,6 +180,51 @@ export class EmailService {
     }
   }
 
+  /**
+   * Notify the admin that a shopper wants a specific bowl restocked. Reuses
+   * the same delivery path (hourly cap + dev-mode console fallback) as every
+   * other transactional email. Cooldown/spam guarding lives in
+   * RestockService — by the time this is called we've already decided the
+   * email should go out.
+   */
+  async sendRestockRequestEmail(
+    productTitle: string,
+    productSku: string,
+    requesterEmail: string,
+  ): Promise<void> {
+    const adminEmail = this.configService.get('ADMIN_EMAIL') || 'contact@aumvibrations.com';
+
+    if (!this.emailEnabled) {
+      console.log('📧 [DEV MODE] Restock request email would be sent');
+      console.log('   Product:', productTitle, `(${productSku})`);
+      console.log('   Requested by:', requesterEmail);
+      console.log('   To:', adminEmail);
+      return;
+    }
+
+    try {
+      if (!this.mailerService) {
+        throw new Error('Mailer service not initialized');
+      }
+      await this.deliver({
+        to: adminEmail,
+        replyTo: requesterEmail,
+        subject: `[Restock Request] ${productTitle}`,
+        html: `
+          <h2>Restock Request</h2>
+          <p><strong>Product:</strong> ${productTitle}</p>
+          <p><strong>SKU:</strong> ${productSku}</p>
+          <p><strong>Requested by:</strong> ${requesterEmail}</p>
+          <p>A customer would like to be notified when this product is back in stock.</p>
+        `,
+      });
+      console.log('✅ Restock request email sent successfully for:', productTitle);
+    } catch (error) {
+      console.error('❌ Failed to send restock request email:', error.message);
+      throw new Error(`Email service error: ${error.message}`);
+    }
+  }
+
   async sendContactEmail(name: string, email: string, message: string): Promise<void> {
     const adminEmail = this.configService.get('ADMIN_EMAIL') || 'contact@aumvibrations.com';
     

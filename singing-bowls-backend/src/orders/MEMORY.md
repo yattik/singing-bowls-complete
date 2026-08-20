@@ -11,6 +11,12 @@ applies discount **or** store credit, persists an immutable item snapshot, and o
 - `orders.service.ts` — `create`, `findOneForRequester`, `updateStatus`, `cancelOrder`,
   `deductStockForOrder`, `restoreStockForOrder`, `completeFreeOrder`,
   `expireStalePendingOrders` (+ private `releaseOrderReservations` shared by cancel paths).
+- `shipping.util.ts` — **authoritative** shipping calc (pure, unit-tested in
+  `shipping.util.spec.ts`): `getShippingZone(country)` → `FR|ZONE1|ZONE2|ZONE3`, France + 3
+  international weight-tier matrices, `calculateShipping({subtotal, totalWeightKg,
+  countryCode, isPickup, freeShippingThreshold})` → `{cost, zone, requiresQuote, free}`,
+  and `SHIPPING_MAX_WEIGHT_KG` (30) / `SHIPPING_QUOTE_EMAIL`. Mirrored on the frontend in
+  `Singing bowls website/src/app/shared/shipping.ts` — **keep both in sync.**
 - `dto/order.dto.ts` — `CreateOrderDto` (items + optional `deliveryMethod`
   (`delivery`|`pickup`, default `delivery`) + shipping/billing + `discountCode`,
   `storeCreditAmount`, `customerNotes`) and `UpdateOrderStatusDto`. The shipping
@@ -30,11 +36,22 @@ applies discount **or** store credit, persists an immutable item snapshot, and o
 **Create flow (single DB transaction):**
 1. Validate each product exists and has enough stock (aggregates duplicate productIds).
 2. Recompute `subtotal` and total weight from **live product prices** (not cart prices).
-3. Shipping: **`deliveryMethod==='pickup'` forces `shippingCost=0`** and snapshots the
-   store pickup address (`STORE_PICKUP_ADDRESS` const: 800 Avenue de la Libération, Cucq,
-   62780, FR) onto the shipping fields while keeping the customer's name/email/phone.
-   Otherwise (delivery): free if `subtotal ≥ FREE_SHIPPING_THRESHOLD` (default 200), else
-   weight bands — `<1kg=7`, `1–3kg=12`, `3–5kg=15`, `>5kg=25` €.
+3. Shipping (via `calculateShipping` in `shipping.util.ts`): **`deliveryMethod==='pickup'`
+   forces `shippingCost=0`** (no weight limit) and snapshots the store pickup address
+   (`STORE_PICKUP_ADDRESS`: 800 Avenue de la Libération, Cucq, 62780, FR) onto the shipping
+   fields while keeping the customer's name/email/phone. Otherwise (delivery), postage is a
+   **weight tier × destination zone**:
+   - **Zone by country:** `FR` (mainland France) / `ZONE1` (EU + Switzerland) / `ZONE2`
+     (UK + non-EU Europe) / `ZONE3` (Rest of World).
+   - **Free shipping applies to `FR` ONLY**, at `subtotal ≥ FREE_SHIPPING_THRESHOLD`
+     (default 200). International zones never get free shipping.
+   - **France tiers (VAT incl, €):** ≤0.25kg 4.99 / ≤0.5 6.99 / ≤0.75 7.99 / ≤1 8.99 /
+     ≤2 10.15 / ≤5 15.60 / ≤10 22.70 / ≤15 28.70 / ≤30 35.50.
+   - **International tiers** (Zone1 / Zone2 / Zone3, €): see `INTERNATIONAL_TIERS` in
+     `shipping.util.ts` (14 bands from ≤1kg up to ≤30kg).
+   - **Over 30 kg (`SHIPPING_MAX_WEIGHT_KG`)** for delivery → `requiresQuote`, and `create`
+     throws `BadRequestException` telling the customer to email `SHIPPING_QUOTE_EMAIL` for a
+     custom quote (frontend blocks this too).
 4. Discount applies to **subtotal only** (not shipping); re-validated here — invalid code
    throws (no silent full-price charge). **Discount + store credit are mutually exclusive.**
 5. Save order (`pending`) + items. If `storeCreditAmount`, call

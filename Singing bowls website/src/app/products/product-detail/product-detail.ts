@@ -1,10 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { switchMap, of } from 'rxjs';
 import { CartService } from '../../cart/cart';
+import { AuthService } from '../../services/auth.service';
+import { ToastService } from '../../services/toast.service';
 import { ImageLightboxComponent } from '../../shared/image-lightbox/image-lightbox';
 import { TrustBadgesComponent } from '../../shared/trust-badges/trust-badges';
 import { SkeletonComponent } from '../../shared/skeleton/skeleton';
@@ -24,7 +27,7 @@ interface DetailProduct extends Product, ProductPresentation {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule, ImageLightboxComponent, TrustBadgesComponent, SkeletonComponent],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, ImageLightboxComponent, TrustBadgesComponent, SkeletonComponent],
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.css'
 })
@@ -38,13 +41,21 @@ export class ProductDetailComponent implements OnInit {
   readonly typeToCategory = TYPE_TO_CATEGORY;
   readonly typeMap = TYPE_MAP;
 
+  // ── Restock request ("notify me when back in stock") ──────────────────────
+  restockEmail = '';
+  restockSubmitting = false;
+  /** Set once a request has been recorded for the current product this visit. */
+  restockRequested = false;
+
   private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private readonly route: ActivatedRoute,
     private readonly catalog: ProductCatalogService,
     private readonly cart: CartService,
-    private readonly translate: TranslateService
+    private readonly translate: TranslateService,
+    private readonly auth: AuthService,
+    private readonly toast: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -69,6 +80,7 @@ export class ProductDetailComponent implements OnInit {
       this.product = this.hydrateProduct(baseProduct);
       this.selectedImageIndex = 0;
       this.updateBreadcrumbs();
+      this.resetRestockState(baseProduct.id);
     });
 
     this.cart.cartItems$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
@@ -156,6 +168,71 @@ export class ProductDetailComponent implements OnInit {
       return;
     }
     this.cart.addToCart(this.product);
+  }
+
+  get isLoggedIn(): boolean {
+    return this.auth.isAuthenticated();
+  }
+
+  /**
+   * Submit a "notify me when back in stock" request. Signed-in shoppers only
+   * need to click — their account email is resolved server-side. Guests must
+   * type an email first (template keeps the submit button disabled until
+   * `restockEmail` looks like one). The server owns the actual anti-spam
+   * cooldown; the `restockRequested_<id>` localStorage flag here is only a
+   * same-browser UX nicety so the button doesn't invite an instant re-click.
+   */
+  requestRestock(): void {
+    if (!this.product || this.restockSubmitting) {
+      return;
+    }
+    const email = this.isLoggedIn ? undefined : this.restockEmail.trim();
+    if (!this.isLoggedIn && !email) {
+      return;
+    }
+
+    this.restockSubmitting = true;
+    this.catalog.requestRestock(this.product.id, email).subscribe(result => {
+      this.restockSubmitting = false;
+      if (!result.success) {
+        this.toast.error(this.translate.instant('PRODUCTS.RESTOCK.ERROR'));
+        return;
+      }
+
+      if (result.alreadyInStock) {
+        this.toast.info(this.translate.instant('PRODUCTS.RESTOCK.ALREADY_IN_STOCK'));
+        return;
+      }
+
+      this.restockRequested = true;
+      this.markRestockRequested(this.product!.id);
+      const key = result.alreadyRequested
+        ? 'PRODUCTS.RESTOCK.ALREADY_REQUESTED'
+        : 'PRODUCTS.RESTOCK.SUCCESS';
+      this.toast.success(this.translate.instant(key));
+    });
+  }
+
+  private resetRestockState(productId: string): void {
+    this.restockEmail = '';
+    this.restockSubmitting = false;
+    this.restockRequested = this.hasRequestedRestock(productId);
+  }
+
+  private hasRequestedRestock(productId: string): boolean {
+    try {
+      return localStorage.getItem(`restockRequested_${productId}`) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  private markRestockRequested(productId: string): void {
+    try {
+      localStorage.setItem(`restockRequested_${productId}`, '1');
+    } catch {
+      // localStorage unavailable (e.g. private browsing) — non-critical, skip.
+    }
   }
 
   incrementQuantity(): void {

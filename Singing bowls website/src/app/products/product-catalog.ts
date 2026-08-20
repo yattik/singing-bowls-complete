@@ -96,7 +96,6 @@ export interface Product {
 
 export interface ProductMeta {
   descriptionKey: string;
-  highlightsKeys: string[];
   gallery: string[];
   audio?: string;
   videos?: string[];
@@ -107,7 +106,6 @@ export interface ProductPresentation {
   /** i18n key for the note/chakra label, or '' when the product has no note. */
   chakraLabel: string;
   descriptionKey: string;
-  highlightsKeys: string[];
   /**
    * "What's included" lines (plain text, already resolved for the active language).
    * Sourced ONLY from admin-entered `product.metadata.includes`; empty when the admin
@@ -115,12 +113,11 @@ export interface ProductPresentation {
    */
   includesCustom: string[];
   /**
-   * Structured spec sheet lines (gamme/motif, note+chakra, frequency, weight, diameter),
-   * shown as a bullet list under the product title on the PDP — mirrors the reference
-   * "Gamme / Note-Chakra / Fréquence / Poids / Diamètre" layout. Built from `product.chakra`,
-   * `product.weight`, `product.diameter` and the raw seeded `metadata` fields
-   * (`gamme`, `typeGrave`, `note`, `frequency`); empty for products with none of this data
-   * (e.g. jewellery, wellness items). See `buildSpecLines`.
+   * Structured spec sheet lines (gamme/motif, note+chakra, frequency), shown as a bullet
+   * list under the product title on the PDP. Built from `product.chakra` and the raw
+   * seeded `metadata` fields (`gamme`, `typeGrave`, `note`, `frequency`); empty for
+   * products with none of this data (e.g. jewellery, wellness items). Weight and
+   * diameter are intentionally NOT included — see `buildSpecLines`.
    */
   specs: SpecLine[];
   gallery: string[];
@@ -544,115 +541,99 @@ export function buildCollectionCards(): NavTaxonomyItem[] {
   }));
 }
 
-// Per-type presentation defaults for description + highlights + media.
+// Per-type presentation defaults for description + media.
 // NOTE: "What's included" is intentionally NOT defined here — that list is
 // admin-managed per product via `product.metadata.includes` (see buildProductPresentation).
+// NOTE: there used to be a per-type `highlightsKeys` list (canned marketing bullets,
+// e.g. "Supports mantra meditation" / "Natural Bodhi seed beads" / "Hand-strung with
+// intention" for malas) rendered under the description on EVERY product of that type,
+// with no admin control. Removed per request — the admin now writes any such detail
+// directly into the product's own description instead.
 export const PRODUCT_META_BY_TYPE: Record<string, ProductMeta> = {
   engraved: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.ENGRAVED',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HAND_HAMMERED', 'PRODUCTS.HIGHLIGHTS.PURE_TONE', 'PRODUCTS.HIGHLIGHTS.FAIR_TRADE'],
     gallery: []
   },
   full_moon: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.FULL_MOON',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.FULL_MOON', 'PRODUCTS.HIGHLIGHTS.HARMONICS', 'PRODUCTS.HIGHLIGHTS.ENERGY_BALANCE'],
     gallery: []
   },
   plain: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.PLAIN',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.STARTER_FRIENDLY', 'PRODUCTS.HIGHLIGHTS.WARM_TONE', 'PRODUCTS.HIGHLIGHTS.CRAFTED_NEPAL'],
     gallery: []
   },
   lingam: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.LINGAM',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HAND_HAMMERED', 'PRODUCTS.HIGHLIGHTS.ENERGY_BALANCE', 'PRODUCTS.HIGHLIGHTS.RARE_FIND'],
     gallery: []
   },
   therapeutic: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.THERAPEUTIC',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.DEEP_RESONANCE', 'PRODUCTS.HIGHLIGHTS.SOUND_HEALING', 'PRODUCTS.HIGHLIGHTS.HAND_HAMMERED'],
     gallery: []
   },
   bowls_other: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.BOWLS_OTHER',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.COLLECTOR', 'PRODUCTS.HIGHLIGHTS.AUTHENTIC_PATINA', 'PRODUCTS.HIGHLIGHTS.RARE_FIND'],
     gallery: []
   },
   accessories: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.ACCESSORIES',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.SIZED_FOR_BOWLS', 'PRODUCTS.HIGHLIGHTS.SOFT_FABRIC', 'PRODUCTS.HIGHLIGHTS.HANDMADE'],
     gallery: []
   },
   large_volume: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.LARGE_VOLUME',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.GROUNDING', 'PRODUCTS.HIGHLIGHTS.DEEP_RESONANCE', 'PRODUCTS.HIGHLIGHTS.SOUND_BATH'],
     gallery: []
   },
   malas: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.MALA',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.MEDITATION', 'PRODUCTS.HIGHLIGHTS.NATURAL_BEADS', 'PRODUCTS.HIGHLIGHTS.HAND_STRUNG'],
     gallery: []
   },
   bracelets: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.BRACELET',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.NATURAL_BEADS', 'PRODUCTS.HIGHLIGHTS.RESIZABLE', 'PRODUCTS.HIGHLIGHTS.FAIR_TRADE'],
     gallery: []
   },
   statues: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.STATUES',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HAND_FINISHED', 'PRODUCTS.HIGHLIGHTS.BRASS_ALLOY', 'PRODUCTS.HIGHLIGHTS.SHRINE_READY'],
     gallery: []
   },
   sacred_other: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.SACRED_OTHER',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HANDMADE', 'PRODUCTS.HIGHLIGHTS.FAIR_TRADE'],
     gallery: []
   },
   neti_pot: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.NETI_POT',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.NATURAL_MATERIALS', 'PRODUCTS.HIGHLIGHTS.HANDMADE'],
     gallery: []
   },
   tongue_scraper: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.TONGUE_SCRAPER',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.NATURAL_MATERIALS', 'PRODUCTS.HIGHLIGHTS.HANDMADE'],
     gallery: []
   },
   incense: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.INCENSE',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.SMALL_BATCH', 'PRODUCTS.HIGHLIGHTS.NATURAL_SCENTS', 'PRODUCTS.HIGHLIGHTS.LONG_BURN'],
     gallery: []
   },
   ayurvedic_oils: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.AYURVEDIC_OILS',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.AYURVEDIC_FORMULA', 'PRODUCTS.HIGHLIGHTS.ORGANIC', 'PRODUCTS.HIGHLIGHTS.SMALL_BATCH'],
     gallery: []
   },
   wellness_other: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.WELLNESS_OTHER',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.NATURAL_MATERIALS', 'PRODUCTS.HIGHLIGHTS.SMALL_BATCH'],
     gallery: []
   },
   gongs: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.GONGS',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HARMONICS', 'PRODUCTS.HIGHLIGHTS.SOUND_HEALING', 'PRODUCTS.HIGHLIGHTS.DEEP_RESONANCE'],
     gallery: []
   },
   diapasons: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.TUNING_FORK',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.MEDICAL_GRADE', 'PRODUCTS.HIGHLIGHTS.PURE_TONE', 'PRODUCTS.HIGHLIGHTS.CHAKRA_MATCHED'],
     gallery: []
   },
   instruments_other: {
     descriptionKey: 'PRODUCTS.DESCRIPTIONS.OTHER',
-    highlightsKeys: ['PRODUCTS.HIGHLIGHTS.HANDMADE', 'PRODUCTS.HIGHLIGHTS.SMALL_BATCH'],
     gallery: []
   }
 };
 
 const DEFAULT_META: ProductMeta = {
   descriptionKey: 'PRODUCTS.DESCRIPTIONS.DEFAULT',
-  highlightsKeys: ['PRODUCTS.HIGHLIGHTS.CRAFTED_NEPAL'],
   gallery: [],
   videos: []
 };
@@ -700,6 +681,14 @@ export interface FilterRanges {
   weight: { min: number; max: number };
 }
 
+export interface RestockRequestResult {
+  success: boolean;
+  /** The product already has stock — nothing was recorded. */
+  alreadyInStock?: boolean;
+  /** Same product + email asked again within the cooldown window (no new email sent). */
+  alreadyRequested?: boolean;
+}
+
 /**
  * Resolve the admin-entered "What's included" list from a product's metadata for
  * the given language. Metadata shape: `metadata.includes = { en: string[], fr: string[] }`.
@@ -728,11 +717,13 @@ export function resolveIncludesFromMetadata(
 
 /**
  * Build the structured spec-sheet lines shown under the product title on the PDP
- * (Gamme / Note+Chakra / Fréquence / Poids / Diamètre — see the reference screenshot).
- * Sourced from `product.chakra`, `product.weight`, `product.diameter`, and the raw
- * `gamme`/`typeGrave`/`note`/`frequency` fields seeded onto `product.metadata` for
- * Tibetan bowls (see `seed-products.ts`). Returns `[]` when a product has none of this
- * data (jewellery, wellness items, instruments) — the section is hidden in that case.
+ * (Gamme / Note+Chakra / Fréquence — see the reference screenshot).
+ * Sourced from `product.chakra` and the raw `gamme`/`typeGrave`/`note`/`frequency`
+ * fields seeded onto `product.metadata` for Tibetan bowls (see `seed-products.ts`).
+ * Returns `[]` when a product has none of this data (jewellery, wellness items,
+ * instruments) — the section is hidden in that case. Weight and diameter are
+ * intentionally NOT auto-displayed (per request — the admin states these manually
+ * in the description/"What's included" when relevant).
  */
 export function buildSpecLines(product: Product, lang: string = 'en'): SpecLine[] {
   const l2 = toLang2(lang);
@@ -777,15 +768,9 @@ export function buildSpecLines(product: Product, lang: string = 'en'): SpecLine[
     lines.push({ labelKey: 'PRODUCTS.SPECS.FREQUENCY', value: `${Math.round(frequency)} Hz` });
   }
 
-  if (product.weight > 0) {
-    lines.push({ labelKey: 'PRODUCTS.SPECS.WEIGHT', value: `${Math.round(product.weight)} g` });
-  }
-
-  if (product.diameter) {
-    // `Product.diameter` is in centimetres (mirrors backend `diameterCm`); the reference
-    // layout shows millimetres, so convert here for display only.
-    lines.push({ labelKey: 'PRODUCTS.SPECS.DIAMETER', value: `${Math.round(product.diameter * 10)} mm` });
-  }
+  // Weight and diameter are intentionally NOT auto-displayed (per-request: the admin
+  // states these manually in the description/"What's included" when relevant, instead
+  // of every product automatically showing a weight/diameter line).
 
   return lines;
 }
@@ -824,7 +809,6 @@ export function buildProductPresentation(product: Product, lang: string = 'en'):
     typeLabel: TYPE_MAP[product.type] ?? product.type,
     chakraLabel: product.chakra ? (CHAKRA_MAP[product.chakra] ?? product.chakra) : '',
     descriptionKey: product.description || (meta.descriptionKey ?? DEFAULT_META.descriptionKey),
-    highlightsKeys: meta.highlightsKeys?.length ? meta.highlightsKeys : DEFAULT_META.highlightsKeys,
     includesCustom,
     specs,
     gallery,
@@ -1076,5 +1060,25 @@ export class ProductCatalogService {
   refreshCache(): Observable<Product[]> {
     this.cacheLoaded = false;
     return this.loadProducts();
+  }
+
+  /**
+   * Ask to be notified when an out-of-stock product is back in stock.
+   * `email` is only needed for guests — a signed-in requester's account email
+   * is resolved server-side, so omit it when the caller is authenticated.
+   * The backend applies a per-(product, email) cooldown (spam guardrail): a
+   * repeat request for the SAME product within the window comes back with
+   * `alreadyRequested: true` instead of sending another email, but requesting
+   * a DIFFERENT product is always a fresh request.
+   */
+  requestRestock(productId: string, email?: string): Observable<RestockRequestResult> {
+    return this.http
+      .post<RestockRequestResult>(`${this.apiUrl}/restock/request`, { productId, email })
+      .pipe(
+        catchError(error => {
+          console.error('Error requesting restock notification:', error);
+          return of({ success: false });
+        })
+      );
   }
 }

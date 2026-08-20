@@ -741,6 +741,26 @@
   gap: 0.3rem;
 }
 
+/* Warning variant for the over-30kg quote notice (sidebar + step 3). */
+.free-shipping-note.overweight-note,
+.overweight-checkout-note {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: #92400e;
+  padding: 0.65rem 0.75rem;
+  background: rgba(217, 119, 6, 0.1);
+  border: 1px solid rgba(217, 119, 6, 0.3);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  line-height: 1.4;
+}
+
+.overweight-checkout-note {
+  text-align: left;
+}
+
 /* ── Sidebar Coupon ────────────────────────────────── */
 
 .sidebar-coupon {

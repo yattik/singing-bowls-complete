@@ -16,6 +16,11 @@ import { EmailService } from '../email/email.service';
 import { DiscountCodesService } from '../discount-codes/discount-codes.service';
 import { StoreCreditService } from '../store-credit/store-credit.service';
 import { resolveMediaUrl } from '../common/media-url.util';
+import {
+  calculateShipping,
+  SHIPPING_MAX_WEIGHT_KG,
+  SHIPPING_QUOTE_EMAIL,
+} from './shipping.util';
 
 // In-store pickup location (by appointment / RDV only). For pickup orders we
 // snapshot this onto the order's shipping-address fields (which are NOT NULL)
@@ -147,20 +152,31 @@ export class OrdersService {
           });
         }
 
-        // Calculate shipping
+        // Calculate shipping — weight tiers × destination zone (see shipping.util.ts).
+        // Free shipping (≥ threshold) is mainland-France only; each international zone
+        // (EU+CH / UK+non-EU Europe / Rest of World) pays its own weight-tiered rate;
+        // in-store pickup is always free; a cart over 30 kg needs a custom quote.
         const freeShippingThreshold = parseFloat(
           this.configService.get('FREE_SHIPPING_THRESHOLD') || '200',
         );
 
-        // In-store pickup is always free of postage. Otherwise apply the
-        // free-shipping threshold and weight-based Colissimo bands.
-        let shippingCost = 0;
-        if (!isPickup && subtotal < freeShippingThreshold) {
-          if (totalWeightKg < 1) shippingCost = 7;
-          else if (totalWeightKg >= 1 && totalWeightKg < 3) shippingCost = 12;
-          else if (totalWeightKg >= 3 && totalWeightKg <= 5) shippingCost = 15;
-          else shippingCost = 25; // more than 5kg
+        const shippingResult = calculateShipping({
+          subtotal,
+          totalWeightKg,
+          countryCode: shippingInfo.shippingCountry,
+          isPickup,
+          freeShippingThreshold,
+        });
+
+        // Carts over the carrier limit can't be checked out via the standard matrix —
+        // the customer must request a custom quote (mirrors the frontend guard).
+        if (shippingResult.requiresQuote) {
+          throw new BadRequestException(
+            `For orders exceeding ${SHIPPING_MAX_WEIGHT_KG} kg, please contact us at ${SHIPPING_QUOTE_EMAIL} for a custom shipping quote.`,
+          );
         }
+
+        const shippingCost = shippingResult.cost;
 
         // Apply discount code (discount applies to product subtotal only, NOT shipping)
         // We don't call recordUsage here — that's deferred until payment success

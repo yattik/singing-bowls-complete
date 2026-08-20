@@ -1,0 +1,60 @@
+# restock — Memory
+
+**Responsibility:** "Notify me when back in stock" requests for out-of-stock products.
+Records the request and emails the admin — with a per-(product, email) cooldown so
+repeat clicks on the same bowl don't spam the inbox, while requests for *different*
+bowls are never throttled.
+
+**Key files:**
+- `restock.controller.ts` — `POST /restock/request` (`@HttpCode(200)`), guarded by
+  `OptionalJwtAuthGuard`. Body is `RequestRestockDto` (`productId` UUID, optional
+  `email`). If the caller is signed in, `req.user.email` is used automatically
+  (true one-click restock request); guests must send `email` in the body. 400 if
+  neither is available.
+- `restock.service.ts` — `RestockService.requestRestock(productId, email, userId?)`:
+  1. Loads the product; if `stockQuantity > 0` returns `{ success: true,
+     alreadyInStock: true }` (nothing to notify about) without touching the DB.
+  2. Looks up the existing `RestockRequest` row for `(productId, email)`. If one
+     exists and `updatedAt` is within `RESTOCK_REQUEST_COOLDOWN_HOURS` (default 24),
+     bumps `requestCount`/`lastNotificationSent = false` and returns `{ success: true,
+     alreadyRequested: true }` — **no email is sent** (the spam guardrail).
+  3. Otherwise creates/updates the row (`requestCount`, `updatedAt` bumped either way)
+     and calls `EmailService.sendRestockRequestEmail(title, sku, email)`, best-effort
+     (failure is logged, not thrown — the request is already recorded).
+- `restock.module.ts` — imports `TypeOrmModule.forFeature([RestockRequest, Product])`
+  + `EmailModule`.
+- `entities/restock-request.entity.ts` — `RestockRequest` (table `restock_requests`):
+  `productId` (FK → `products`, cascade delete), `email`, `userId` (FK → `users`,
+  nullable, `SET NULL` on delete), `requestCount`, `lastNotificationSent`,
+  `createdAt`/`updatedAt`. **Unique index on `(productId, email)`** — one row per pair;
+  `updatedAt` doubles as the cooldown clock.
+- `dto/request-restock.dto.ts` — `RequestRestockDto`.
+
+**Contracts / data:** `POST /restock/request` → `{ success: boolean, alreadyInStock?:
+boolean, alreadyRequested?: boolean }`. The frontend maps these flags to localized
+copy — it does **not** display any raw message string from this endpoint.
+
+**Conventions & gotchas:**
+- **The cooldown is scoped to `(productId, email)`, not just `email`.** This is the
+  guardrail the feature was built for: it stops a shopper from spamming the admin by
+  repeatedly clicking restock on the *same* bowl, but a request for a *different* bowl
+  is always a different row and always sends — never blocked by unrelated requests.
+- No CAPTCHA on this endpoint (unlike `contact`/`newsletter`) — the per-pair cooldown
+  plus the global `ThrottlerGuard` (IP-based) were judged sufficient for a low-value,
+  low-abuse-incentive action; add `CaptchaModule` here too if abuse is observed.
+- Email is best-effort/non-blocking, matching every other transactional send in this
+  app — a failed send never surfaces as an API error since the request is already
+  durably recorded.
+- **Schema change:** `restock_requests` is a new table — see
+  `migrations/create-restock-requests-table.sql` (idempotent `CREATE TABLE IF NOT
+  EXISTS`). Must be applied to the production DB manually (schema `synchronize` is off
+  in prod) — see steering `tech.md` → "The site is LIVE".
+- Config: `RESTOCK_REQUEST_COOLDOWN_HOURS` (default 24), reuses `ADMIN_EMAIL` (already
+  used by `contact`).
+
+**Depends on:** `EmailService` (`../email/`), `Product` entity (`../products/`),
+`OptionalJwtAuthGuard` (`../auth/guards/`).
+**Used by:** storefront product detail page (out-of-stock CTA).
+
+**Related:** `../email/MEMORY.md`, `../contact/MEMORY.md` (closest sibling pattern),
+`../products/MEMORY.md`.

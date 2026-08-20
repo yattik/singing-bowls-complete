@@ -680,16 +680,6 @@
   color: var(--sage);
 }
 
-.product-hero__highlights {
-  display: grid;
-  gap: 0.45rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.product-hero__highlights li::before { content: '•'; color: var(--accent); margin-right: 0.5rem; }
-
 .product-hero__price {
   display: flex;
   gap: 1rem;
@@ -961,6 +951,16 @@
   background: transparent;
   font-weight: 600;
   color: var(--earth);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Hide the native number-input spinner arrows so quantity is only changed
+   via the guarded −/+ buttons (which respect the stock limit). */
+.qty-input::-webkit-outer-spin-button,
+.qty-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .qty-input:focus {

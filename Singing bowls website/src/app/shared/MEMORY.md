@@ -1,11 +1,25 @@
-# shared — Memory (reusable components)
+# shared — Memory (reusable components + shared utils)
 
-**Responsibility:** Presentational, reusable standalone components used across features.
-No business logic / API calls — they take inputs and emit outputs.
+**Responsibility:** Presentational, reusable standalone components used across features
+(no business logic / API calls — inputs in, outputs out), plus a small number of pure
+shared utilities.
+
+**Utilities:**
+- `shipping.ts` — pure shipping-cost estimator (`calculateShipping`, `getShippingZone`,
+  `SHIPPING_MAX_WEIGHT_KG`, `SHIPPING_QUOTE_EMAIL`). Weight tier × destination zone
+  (`FR` / `ZONE1` EU+CH / `ZONE2` UK+non-EU Europe / `ZONE3` Rest of World); free shipping
+  is mainland-France-only above the threshold; pickup is €0; > 30 kg → `requiresQuote`.
+  **This is a mirror of the backend authority** `singing-bowls-backend/src/orders/shipping.util.ts`
+  — keep the zones/tiers/rules identical. Used by `CartService` (cart + checkout estimates);
+  the backend recomputes and is authoritative at order creation.
 
 **Components:**
 - `product-card/` — catalogue product tile (image/title/price/CTA); used on listing pages.
   Shows a discount badge + struck-through `originalPrice` when `discountPercent > 0`.
+  When out of stock, the out-of-stock badge is paired with a "notify me" link
+  (`PRODUCTS.RESTOCK.NOTIFY_ME`) that just routes to the product detail page (reuses the
+  existing `link` getter) — the card stays presentational; the actual restock request
+  form/API call lives on `products/product-detail`.
 - `featured-product-card/` — homepage featured-product tile variant. Mirrors
   `product-card`'s discount display (badge + struck-through `originalPrice`), so the
   data passed to it **must include `originalPrice`** (see `home.ts` `transformFeatured`).

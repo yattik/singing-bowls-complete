@@ -32,6 +32,15 @@ Admin children: `''` dashboard, `products`, `products/new`, `products/:id/edit`,
   USP → newsletter.
 - `products/` — catalogue list + filters; `products/product-detail/` is the PDP.
   `products/product-catalog.ts` is the **service + taxonomy**, not a component.
+  When a product is out of stock, the PDP shows a "notify me when back in stock" form
+  (`ProductCatalogService.requestRestock`): a signed-in shopper just clicks (their
+  account email is used automatically); a guest must type an email first. Success/
+  already-requested/already-in-stock/error states are separate i18n keys under
+  `PRODUCTS.RESTOCK.*` — the raw backend response carries no message to display, only
+  boolean flags. A `restockRequested_<productId>` localStorage flag remembers the
+  request for this browser (UX only, so the form doesn't reappear on revisit) — the
+  backend's own per-(product, email) cooldown is the actual anti-spam guard, and it's
+  scoped per product so requesting a different bowl is never blocked by it.
   When the `type` query param names a category or sub-category, the list page renders a
   **category landing** above the grid: `.category-intro` (title + editorial copy from
   `TAXONOMY_CONTENT`) then `.subcategory-tiles` (icon tiles, "View all" first, active one
@@ -41,6 +50,17 @@ Admin children: `''` dashboard, `products`, `products/new`, `products/:id/edit`,
   its parent's. `reset()` deliberately keeps `filters.type` (it comes from the route, not the
   filter panel).
 - `cart/cart.ts` — `CartComponent` (UI) **and** `CartService` (cart state) in one file.
+  For signed-in users, `addToCart` optimistically inserts a placeholder item with
+  `id: pending_<timestamp>` and swaps it for the real backend id from the `POST /cart`
+  response (`response.id` — the API returns the `CartItem` **directly**, no `{data}`
+  envelope). `updateQuantity`/`removeItem` both skip the network call while an item's id
+  is still `pending_*` (the add is still in flight) to avoid PATCHing/DELETEing a
+  non-UUID path param, which the backend can't parse. `updateQuantity`'s PATCH error
+  handler inspects the backend message: a stock-limit rejection (`BadRequestException`
+  `'Insufficient stock'`) shows `CART.INSUFFICIENT_STOCK` ("that's all we have in
+  stock"); anything else falls back to `CART.UPDATE_ERROR`. Both, plus `CART.ADD_ERROR`,
+  are real i18n keys (`en.json`/`fr.json`) with an English hardcoded fallback via
+  `translateOrFallback()` in case a key is ever missing.
 - `checkout/` — delivery-method choice (home **delivery** vs in-store **pickup**),
   shipping/billing form, discount + store-credit, Stripe/PayPal payment. **Pickup**
   (`deliveryMethod='pickup'`) collects only contact details (name/email/phone), hides the
@@ -112,6 +132,16 @@ Singleton services hold state in `BehaviorSubject`s; components subscribe to `*$
   `localStorage`; restored on startup via `APP_INITIALIZER`.
 - **Cart** — `CartService.cartItems$`; dual-mode (guest `localStorage` + `guestSessionId`
   vs. authenticated backend); merges guest→user on login.
+  Shipping is estimated client-side via `shared/shipping.ts` (`calculateShipping`), the
+  **mirror** of the backend authority `singing-bowls-backend/src/orders/shipping.util.ts`
+  — keep both in sync. `getShippingCost(country?, isPickup?)` / `getShippingEstimate(...)`
+  return a **weight tier × destination zone** rate: zones are `FR` / `ZONE1` (EU+CH) /
+  `ZONE2` (UK+non-EU Europe) / `ZONE3` (Rest of World); free shipping (≥ `FREE_SHIPPING_THRESHOLD`,
+  200) is **mainland-France only**; pickup is always €0. The cart page has no address yet
+  so it assumes France; `checkout.ts` passes the selected `shipping.country`. Carts over
+  30 kg (`SHIPPING_MAX_WEIGHT_KG`) → `requiresShippingQuote()` true: home-delivery checkout
+  is blocked (both cart and checkout show a "contact us for a quote" note; pickup is exempt),
+  and the backend re-enforces it. The backend order-create call is always authoritative.
 - **Toast** — `ToastService.toasts$` (rendered by `shared/toast`).
 - **Products** — `ProductCatalogService` caches the catalogue; `products/product-catalog.ts`
   is also the **single source of truth for the taxonomy** and exposes
@@ -164,20 +194,35 @@ Singleton services hold state in `BehaviorSubject`s; components subscribe to `*$
     shows on the PDP/list hero regardless of product type.
   - **PDP layout:** on `product-detail`, the info column order is category label → title →
     audio player → price/stock → spec bullets → "What's included" → add-to-cart/qty →
-    trust badges → meta/description/highlights/shipping/back-links. The SKU/"Référence"
-    line is intentionally not rendered.
+    trust badges → chakra label (if any) → description → shipping note → back-links. The
+    SKU/"Référence" line is intentionally not rendered.
+  - **Weight/diameter are NOT auto-displayed** (removed per request): `Product.weight` and
+    `Product.diameter` are still fetched/stored but no longer rendered anywhere on the PDP
+    or listing hero — not in `.detail-meta`/`.product-hero__meta` (chakra-only now) and not
+    as spec-sheet lines. If the admin wants a product's weight/diameter shown to shoppers,
+    they write it into that product's own description or "What's included" list; there is
+    no automatic fallback/default substituted when the admin leaves these fields blank in
+    the admin form (they stay `null` in the DB — see `admin/product-form` + `admin.service.ts`).
+  - **No canned "highlights" bullets** (removed per request): there used to be a
+    `ProductMeta.highlightsKeys` per product **type** (e.g. malas always showed "Supports
+    mantra meditation" / "Natural Bodhi seed beads" / "Hand-strung with intention",
+    identical on every mala regardless of admin input) rendered as a bullet list right
+    under the description on the PDP and listing hero. This whole mechanism (interface
+    field, `PRODUCT_META_BY_TYPE`/`DEFAULT_META` entries, the i18n `PRODUCTS.HIGHLIGHTS.*`
+    block, and the `.detail-highlights`/`.product-hero__highlights` template blocks +
+    CSS) was deleted. The admin's own `product.description` (or `metadata.includes`) is
+    now the only source of that kind of detail — nothing generic is auto-appended.
   - **Spec sheet bullets:** `ProductPresentation.specs: SpecLine[]` (via `buildSpecLines`)
     renders a bullet list right under the title on both the PDP (`.detail-specs`) and the
     list page's inline hero (`.product-hero__specs`) — Gamme (range + engraving motif),
-    Note/Chakra, Fréquence, Poids, Diamètre. Built from `product.chakra`/`weight`/`diameter`
-    plus the raw `metadata.gamme` / `metadata.typeGrave` / `metadata.note` / `metadata.frequency`
-    fields seeded for Tibetan bowls (`seed-products.ts`); non-bowl products (jewellery,
-    wellness, instruments) have none of these `metadata` fields, so `specs` is `[]` and the
-    list is hidden. Code → display-label lookups (`NOTE_LABEL`, `GAMME_LABEL`,
-    `TYPE_GRAVE_LABEL`) resolve directly by `lang` (`en`/`fr`, mirroring the seed script's own
-    bilingual maps) rather than going through i18n JSON — only the row labels themselves
-    (`PRODUCTS.SPECS.*`) are real i18n keys. `Product.diameter` (cm, from backend
-    `diameterCm`) is shown in **mm** in the spec line, converted at render time.
+    Note/Chakra, Fréquence **only** (weight/diameter lines were removed — see above). Built
+    from `product.chakra` plus the raw `metadata.gamme` / `metadata.typeGrave` /
+    `metadata.note` / `metadata.frequency` fields seeded for Tibetan bowls
+    (`seed-products.ts`); non-bowl products (jewellery, wellness, instruments) have none of
+    these `metadata` fields, so `specs` is `[]` and the list is hidden. Code → display-label
+    lookups (`NOTE_LABEL`, `GAMME_LABEL`, `TYPE_GRAVE_LABEL`) resolve directly by `lang`
+    (`en`/`fr`, mirroring the seed script's own bilingual maps) rather than going through
+    i18n JSON — only the row labels themselves (`PRODUCTS.SPECS.*`) are real i18n keys.
 
 ## Conventions & gotchas
 - Add new routes here and guard them appropriately. New top-level features get their own

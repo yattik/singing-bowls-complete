@@ -71,6 +71,9 @@
   </div>
 
   <ng-template #outOfStock>
-    <span class="out-of-stock">{{ 'PRODUCTS.OUT_OF_STOCK' | translate }}</span>
+    <span class="out-of-stock-group">
+      <span class="out-of-stock">{{ 'PRODUCTS.OUT_OF_STOCK' | translate }}</span>
+      <a class="restock-link" [routerLink]="link">{{ 'PRODUCTS.RESTOCK.NOTIFY_ME' | translate }}</a>
+    </span>
   </ng-template>
 </article>

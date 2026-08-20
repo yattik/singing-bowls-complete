@@ -228,15 +228,10 @@
             </li>
           </ul>
 
-          <div class="product-hero__meta">
-            <span>{{ product.weight }} kg</span>
-            <span *ngIf="product.chakraLabel">{{ product.chakraLabel | translate }}</span>
+          <div class="product-hero__meta" *ngIf="product.chakraLabel">
+            <span>{{ product.chakraLabel | translate }}</span>
           </div>
           <p class="product-hero__description">{{ product.descriptionKey | translate }}</p>
-
-          <ul class="product-hero__highlights">
-            <li *ngFor="let highlight of product.highlightsKeys">{{ highlight | translate }}</li>
-          </ul>
 
           <div class="product-hero__price">
             <div class="price-group">

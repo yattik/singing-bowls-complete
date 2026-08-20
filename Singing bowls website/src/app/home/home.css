@@ -199,6 +199,24 @@
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
 }
 
+/* Some USP cards (Secure Payment, Guarantee) are links through to their info page. */
+.usp-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.usp-card-link:hover .usp-card-title,
+.usp-card-link:focus-visible .usp-card-title {
+  text-decoration: underline;
+}
+
+.usp-card-link:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 3px;
+}
+
 .usp-card-icon {
   width: 80px;
   height: 80px;
@@ -437,6 +455,16 @@
   color: #8B4513;
   background: white;
   box-shadow: 0 2px 4px rgba(139, 69, 19, 0.1);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Hide the native number-input spinner arrows so quantity is only changed
+   via the guarded −/+ buttons (which respect the stock limit). */
+.qty-input::-webkit-outer-spin-button,
+.qty-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .qty-input:focus {

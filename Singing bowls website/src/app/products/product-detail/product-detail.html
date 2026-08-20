@@ -132,8 +132,8 @@
         <ng-container *ngIf="product.quantity > 0; else detailPrimaryCta">
           <div class="quantity-controls">
             <button class="qty-btn" type="button" (click)="decrementQuantity()">−</button>
-            <input class="qty-input" type="number" min="0" [value]="product.quantity" (input)="updateQuantityFromInput(+$any($event.target).value)" aria-label="{{ 'PRODUCTS.QUANTITY' | translate }}" />
-            <button class="qty-btn" type="button" (click)="incrementQuantity()">+</button>
+            <input class="qty-input" type="number" min="0" [max]="product.stockQuantity" [value]="product.quantity" (input)="updateQuantityFromInput(+$any($event.target).value)" aria-label="{{ 'PRODUCTS.QUANTITY' | translate }}" />
+            <button class="qty-btn" type="button" (click)="incrementQuantity()" [disabled]="product.quantity >= product.stockQuantity">+</button>
           </div>
         </ng-container>
         <ng-template #detailPrimaryCta>
@@ -143,18 +143,46 @@
         </ng-template>
       </div>
 
+      <!-- Restock request: shown only while the product is out of stock. -->
+      <div class="restock" *ngIf="product.stockQuantity === 0">
+        <ng-container *ngIf="!restockRequested; else restockDone">
+          <p class="restock__prompt">{{ 'PRODUCTS.RESTOCK.PROMPT' | translate }}</p>
+          <form class="restock__form" (ngSubmit)="requestRestock()">
+            <input
+              *ngIf="!isLoggedIn"
+              type="email"
+              name="restockEmail"
+              class="restock__email"
+              [(ngModel)]="restockEmail"
+              required
+              email
+              [attr.aria-label]="'PRODUCTS.RESTOCK.EMAIL_LABEL' | translate"
+              [placeholder]="'PRODUCTS.RESTOCK.EMAIL_PLACEHOLDER' | translate"
+            />
+            <button
+              type="submit"
+              class="restock__submit"
+              [disabled]="restockSubmitting || (!isLoggedIn && !restockEmail.trim())"
+            >
+              {{ (restockSubmitting ? 'PRODUCTS.RESTOCK.SENDING' : 'PRODUCTS.RESTOCK.NOTIFY_ME') | translate }}
+            </button>
+          </form>
+        </ng-container>
+        <ng-template #restockDone>
+          <p class="restock__done">
+            <i class="fas fa-check-circle" aria-hidden="true"></i>
+            {{ 'PRODUCTS.RESTOCK.SUCCESS' | translate }}
+          </p>
+        </ng-template>
+      </div>
+
       <app-trust-badges></app-trust-badges>
 
-      <div class="detail-meta">
-        <span>{{ product.weight }} g</span>
-        <span *ngIf="product.chakraLabel">{{ product.chakraLabel | translate }}</span>
+      <div class="detail-meta" *ngIf="product.chakraLabel">
+        <span>{{ product.chakraLabel | translate }}</span>
       </div>
 
       <p class="detail-description">{{ product.descriptionKey | translate }}</p>
-
-      <ul class="detail-highlights">
-        <li *ngFor="let highlight of product.highlightsKeys">{{ highlight | translate }}</li>
-      </ul>
 
       <p class="detail-shipping">{{ 'PRODUCTS.SHIPPING_NOTE' | translate }}</p>
 

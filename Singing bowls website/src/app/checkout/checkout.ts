@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, ElementRef, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
@@ -171,7 +171,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     private orderService: OrderService,
     private router: Router,
     private http: HttpClient,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private translate: TranslateService
   ) {}
 
   async ngOnInit() {
@@ -490,9 +491,27 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     return this.deliveryMethod === 'pickup';
   }
 
-  /** Effective postage: always 0 for in-store pickup, else the weight estimate. */
+  /**
+   * Effective postage: always 0 for in-store pickup, else the weight/zone estimate for
+   * the currently selected shipping country (free shipping only applies to mainland
+   * France — see `CartService.getShippingEstimate` / `shared/shipping.ts`).
+   */
   get shippingCost(): number {
-    return this.isPickup ? 0 : this.cartService.getShippingCost();
+    return this.cartService.getShippingCost(this.shipping.country, this.isPickup);
+  }
+
+  /** True when the delivery destination qualifies for the free-shipping threshold (mainland France). */
+  get isFranceShipping(): boolean {
+    return !this.isPickup && this.shipping.country === 'FR';
+  }
+
+  /**
+   * True when the cart is too heavy for the standard carrier matrix (> 30 kg) and the
+   * customer must request a custom quote. Only blocks home delivery — pickup is exempt
+   * (collected in person). Mirrors the backend guard in `orders.service.ts`.
+   */
+  get requiresShippingQuote(): boolean {
+    return !this.isPickup && this.cartService.requiresShippingQuote();
   }
 
   /** Switch fulfilment method and clear now-irrelevant address validation. */
@@ -552,6 +571,16 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     if (!this.validateShipping()) { this.currentStep = 1; return; }
     if (!this.sameAsShipping && !this.validateBilling()) { this.currentStep = 2; return; }
     if (this.isProcessing) return;
+
+    // Carts over the carrier weight limit can't be shipped via the standard matrix —
+    // the customer must request a custom quote (the backend enforces this too). Pickup
+    // is exempt, so switching to store pickup clears this block.
+    if (this.requiresShippingQuote) {
+      const message = this.translate.instant('CHECKOUT.OVERWEIGHT_QUOTE');
+      this.paymentError = message;
+      this.toastService.error(message);
+      return;
+    }
 
     // Defensive stock check immediately before submitting the order.
     // The backend will also enforce this, but a client-side block gives

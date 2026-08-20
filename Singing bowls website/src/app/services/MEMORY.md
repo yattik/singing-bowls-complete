@@ -41,6 +41,13 @@ and hold shared client state in RxJS `BehaviorSubject`s. All HTTP uses
 - Multiple product abstractions exist (`product-api.service`, `product-transform.service`,
   `products/product-catalog.ts`). Prefer `ProductCatalogService` for catalogue/PDP needs;
   check which one a component already uses before adding a new path.
+- `ProductCatalogService.requestRestock(productId, email?)` — "notify me when back in
+  stock" (`POST /restock/request`). `email` is only needed for guests; omit it for a
+  signed-in caller (the backend resolves the account email from the JWT). Returns
+  `RestockRequestResult` (`{ success, alreadyInStock?, alreadyRequested? }`) — callers
+  map these flags to i18n copy themselves, there's no server-provided message to display.
+  The backend applies a per-(product, email) cooldown, not a per-email one, so asking
+  about a different product is never throttled by an unrelated request.
 - Don't duplicate auth/lang header logic — the interceptor owns it.
 
 **Depends on:** `@angular/common/http`, `environment`, `@stripe/stripe-js`, RxJS.

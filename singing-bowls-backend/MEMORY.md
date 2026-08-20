@@ -31,6 +31,7 @@ media, and the admin API. All routes are under the global prefix **`/api/v1`**.
 | `featured-products` | `/featured-products` | public featured list (separate table) |
 | `admin` | `/admin` | dashboard stats, product CRUD, order admin (JWT + Admin guard) |
 | `contact` | `/contact` | contact form → email |
+| `restock` | `/restock` | "notify me when back in stock" requests → email, with a per-product/email cooldown |
 | `health` | `/health` | lightweight liveness check (no DB); `@SkipThrottle`; used by uptime pingers |
 | `email` | (no controller) | Brevo SMTP + Handlebars templates; injected by others |
 | `media` | (service only) | AWS S3 upload/delete |
@@ -42,7 +43,8 @@ media, and the admin API. All routes are under the global prefix **`/api/v1`**.
 Core tables: `users`, `user_addresses`, `pending_registrations`, `products`,
 `product_translations` (unique `productId+language`), `product_media`, `cart_items`,
 `orders`, `order_items`, `payments` (1-1 with order), `discount_codes`,
-`discount_code_usages`, `store_credit_transactions`, `featured_products`.
+`discount_code_usages`, `store_credit_transactions`, `featured_products`,
+`restock_requests` (unique `productId+email`).
 Money is `decimal(10,2)` in **EUR**. `users`/`products`/`orders` use soft delete /
 status flags. See each module's `entities/` + MEMORY.md for fields.
 
@@ -55,8 +57,10 @@ is OTP-based. OTP brute force is capped at `MAX_OTP_ATTEMPTS = 5`. Tokens: short
 access (`JWT_SECRET`/`JWT_EXPIRATION`) + refresh (`JWT_REFRESH_SECRET`).
 
 **Checkout → payment → fulfilment** (the critical path):
-1. `POST /orders` validates stock, computes shipping by weight (free ≥
-   `FREE_SHIPPING_THRESHOLD`, else bands 7/12/15/25 €), applies a discount **or** store
+1. `POST /orders` validates stock, computes shipping via `orders/shipping.util.ts`
+   (weight tier × destination zone: FR / EU+CH / UK+non-EU Europe / Rest of World; free
+   only for mainland France ≥ `FREE_SHIPPING_THRESHOLD`; pickup free; > 30 kg → 400 asking
+   for a custom quote), applies a discount **or** store
    credit (mutually exclusive), and — in **one transaction** — creates the order +
    reserves (debits) store credit. Order starts `pending`. Stock is **not** deducted yet.
 2. Payment: Stripe `create-intent` / PayPal `create-order`, then the client pays.

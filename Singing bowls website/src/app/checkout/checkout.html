@@ -474,9 +474,16 @@
           </div>
         </div>
 
+        <!-- Over the 30 kg carrier limit: block home-delivery checkout and point the
+             customer to a custom quote (they can still switch to in-store pickup). -->
+        <div class="overweight-checkout-note" *ngIf="requiresShippingQuote && !showPaymentForm && !showPayPalButtons">
+          <i class="fas fa-triangle-exclamation"></i>
+          {{ 'CHECKOUT.OVERWEIGHT_QUOTE' | translate }}
+        </div>
+
         <!-- Place Order Button -->
         <button class="place-order-btn" (click)="placeOrder()"
-                [disabled]="isProcessing"
+                [disabled]="isProcessing || requiresShippingQuote"
                 *ngIf="!showPaymentForm && !showPayPalButtons">
           <i class="fas fa-lock"></i>
           {{ isProcessing
@@ -565,7 +572,8 @@
             <img *ngIf="!isPickup" src="assets/colissimoLogo.jpg" alt="Colissimo" class="carrier-logo" />
             <i *ngIf="isPickup" class="fas fa-store shipping-pickup-icon"></i>
           </div>
-          <span>{{ shippingCost === 0 ? ('CHECKOUT.FREE' | translate) : ('€' + (shippingCost | number:'1.2-2')) }}</span>
+          <span *ngIf="requiresShippingQuote">{{ 'CART.SHIPPING_ON_QUOTE' | translate }}</span>
+          <span *ngIf="!requiresShippingQuote">{{ shippingCost === 0 ? ('CHECKOUT.FREE' | translate) : ('€' + (shippingCost | number:'1.2-2')) }}</span>
         </div>
 
         <div class="summary-divider"></div>
@@ -588,15 +596,29 @@
           <span>€{{ amountDueAfterCredit | number:'1.2-2' }}</span>
         </div>
 
-        <div class="free-shipping-note" *ngIf="!isPickup && cartService.getTotal() < 200">
-          <i class="fas fa-info-circle"></i>
-          {{ 'CHECKOUT.FREE_SHIPPING_NOTE' | translate:{ amount: (200 - cartService.getTotal() | number:'1.0-0') } }}
+        <!-- Over the 30 kg carrier limit: home delivery is unavailable — the customer
+             must request a custom quote (or switch to in-store pickup). -->
+        <div class="free-shipping-note overweight-note" *ngIf="requiresShippingQuote">
+          <i class="fas fa-triangle-exclamation"></i>
+          {{ 'CHECKOUT.OVERWEIGHT_QUOTE' | translate }}
         </div>
 
-        <div class="free-shipping-note pickup-summary-note" *ngIf="isPickup">
-          <i class="fas fa-store"></i>
-          {{ 'CHECKOUT.PICKUP_SUMMARY_NOTE' | translate }}
-        </div>
+        <ng-container *ngIf="!requiresShippingQuote">
+          <div class="free-shipping-note" *ngIf="isFranceShipping && cartService.getTotal() < 200">
+            <i class="fas fa-info-circle"></i>
+            {{ 'CHECKOUT.FREE_SHIPPING_NOTE' | translate:{ amount: (200 - cartService.getTotal() | number:'1.0-0') } }}
+          </div>
+
+          <div class="free-shipping-note pickup-summary-note" *ngIf="isPickup">
+            <i class="fas fa-store"></i>
+            {{ 'CHECKOUT.PICKUP_SUMMARY_NOTE' | translate }}
+          </div>
+
+          <div class="free-shipping-note" *ngIf="!isPickup && !isFranceShipping">
+            <i class="fas fa-globe"></i>
+            {{ 'CHECKOUT.INTERNATIONAL_SHIPPING_NOTE' | translate }}
+          </div>
+        </ng-container>
 
         <!-- Compact coupon in sidebar (visible on all steps) -->
         <div class="sidebar-coupon" *ngIf="currentStep !== 3">

@@ -263,7 +263,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
           <li><strong>Registered office / address:</strong> 800 Avenue de la Libération, 62780 Cucq – France</li>
           <li><strong>SIRET number:</strong> 949 674 329 00012</li>
           <li><strong>Email:</strong> info@aumvibrations.com</li>
-          <li><strong>Phone:</strong> 07 55 62 66 84</li>
+          <li><strong>Phone:</strong> 07 55 62 68 64</li>
         </ul>
         <p><strong>Copyright & intellectual property:</strong> all content on this site (texts, logos, visuals, photographs, sound samples, site structure, graphic design and code) is protected by the French Intellectual Property Code. Any reproduction, representation, modification or adaptation, in whole or in part, without the prior written consent of Mrs Catharina PAWELA MITTAL is strictly prohibited.</p>
 
@@ -305,7 +305,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
               AUM VIBRATIONS<br>
               800 avenue de la Libération<br>
               62780 CUCQ — FRANCE<br>
-              <a href="tel:+330755626684">07 55 62 66 84</a>
+              <a href="tel:+33755626864">07 55 62 68 64</a>
             </address>
           </li>
         </ol>
@@ -458,9 +458,9 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         <h3>📞 How to book your visit?</h3>
         <p>To plan your visit and choose your instruments in the best conditions, contact us directly:</p>
         <div class="contact-cards">
-          <a class="contact-card" href="tel:+33755626684">
+          <a class="contact-card" href="tel:+33755626864">
             <span class="contact-card-label">📱 Phone (call or SMS)</span>
-            <span class="contact-card-value">07 55 62 66 84</span>
+            <span class="contact-card-value">07 55 62 68 64</span>
           </a>
           <a class="contact-card" href="mailto:info@aumvibrations.com">
             <span class="contact-card-label">✉️ Email</span>
@@ -702,7 +702,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
           <li><strong>Siège social / Adresse :</strong> 800 Avenue de la Libération, 62780 Cucq – France</li>
           <li><strong>Numéro SIRET :</strong> 949 674 329 00012</li>
           <li><strong>Contact e-mail :</strong> info@aumvibrations.com</li>
-          <li><strong>Contact téléphone :</strong> 07 55 62 66 84</li>
+          <li><strong>Contact téléphone :</strong> 07 55 62 68 64</li>
         </ul>
         <p><strong>Droits d'auteur & Propriété intellectuelle :</strong> l'ensemble des contenus présents sur ce site (textes, logos, visuels, photographies, extraits sonores, arborescence, chartes graphiques et codes) est protégé par le Code de la propriété intellectuelle. Toute reproduction, représentation, modification ou adaptation, totale ou partielle, sans l'accord écrit préalable de Mme Catharina PAWELA MITTAL est strictement interdite.</p>
 
@@ -744,7 +744,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
               AUM VIBRATIONS<br>
               800 avenue de la Libération<br>
               62780 CUCQ — FRANCE<br>
-              <a href="tel:+330755626684">07 55 62 66 84</a>
+              <a href="tel:+33755626864">07 55 62 68 64</a>
             </address>
           </li>
         </ol>
@@ -897,9 +897,9 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         <h3>📞 Comment réserver votre visite ?</h3>
         <p>Pour planifier votre venue et choisir vos instruments dans les meilleures conditions, contactez-nous directement :</p>
         <div class="contact-cards">
-          <a class="contact-card" href="tel:+33755626684">
+          <a class="contact-card" href="tel:+33755626864">
             <span class="contact-card-label">📱 Téléphone (appel ou SMS)</span>
-            <span class="contact-card-value">07 55 62 66 84</span>
+            <span class="contact-card-value">07 55 62 68 64</span>
           </a>
           <a class="contact-card" href="mailto:info@aumvibrations.com">
             <span class="contact-card-label">✉️ E-mail</span>

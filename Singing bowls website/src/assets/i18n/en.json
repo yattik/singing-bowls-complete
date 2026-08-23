@@ -212,8 +212,53 @@
   },
   "HERO": {
     "TITLE": "Buddhist Shop for Sacred Objects and Indian Craftsmanship",
-    "SUBTITLE": "Authentic selection for your spiritual journey and well-being.",
-    "BUTTON": "Discover our Tibetan Bowls"
+    "CAROUSEL_LABEL": "AumVibrations highlights",
+    "PREVIOUS": "Previous slide",
+    "NEXT": "Next slide",
+    "GO_TO_SLIDE": "Go to slide",
+    "UNIVERSE": {
+      "TITLE": "Your shop for authentic spiritual objects",
+      "SUBTITLE": "Tibetan bowls • Malas • Statues • Ayurveda accessories",
+      "CTA": "Discover our world",
+      "ALT": "Tibetan singing bowl, mala and Buddha statue arranged on natural linen"
+    },
+    "TRAINING": {
+      "TITLE": "Deepen your practice",
+      "SUBTITLE": "Professional training in sound therapy and mantra therapy.",
+      "CTA": "Discover our trainings",
+      "ALT": "Outdoor sound therapy workshop with participants seated around singing bowls"
+    },
+    "VOICE": {
+      "TITLE": "Every bowl has its own voice",
+      "SUBTITLE": "Note, frequency, vibration… Listen before you choose.",
+      "CTA": "Listen to our Tibetan bowls",
+      "ALT": "Wooden mallet making the water inside a singing bowl ripple"
+    },
+    "CRAFT": {
+      "TITLE": "Bowls shaped by hand",
+      "SUBTITLE": "Traditional craftsmanship, authentic materials and one-of-a-kind pieces.",
+      "CTA": "Listen to our Tibetan bowls",
+      "ALT": "Craftsman hammering a singing bowl in his workshop"
+    },
+    "COLLECTION": {
+      "TITLE": "Find the bowl that suits you",
+      "SUBTITLE": "To support meditation, yoga, relaxation and sound therapy.",
+      "CTA": "Find your instrument",
+      "ALT": "Several singing bowls in different sizes resting on a wooden table"
+    },
+    "VALUES": {
+      "TITLE": "AumVibrations",
+      "TAGLINE": "Authenticity • Quality • Vibration",
+      "CTA": "Discover the AumVibrations world",
+      "LISTEN": "Listen before you buy",
+      "LISTEN_DESC": "Every bowl recorded in high quality",
+      "SELECTED": "Carefully selected",
+      "SELECTED_DESC": "Unique, handmade bowls",
+      "NATURAL": "Natural materials",
+      "NATURAL_DESC": "Traditional 7-metal alloy",
+      "WELLBEING": "For your well-being",
+      "WELLBEING_DESC": "Vibration, harmony and balance"
+    }
   },
   "CATEGORIES": {
     "TITLE": "Shop by collection",

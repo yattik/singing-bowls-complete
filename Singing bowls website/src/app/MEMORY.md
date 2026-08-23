@@ -30,6 +30,22 @@ Admin children: `''` dashboard, `products`, `products/new`, `products/:id/edit`,
   `/info/essayer-bols`; all copy under the `BRAND_STORY.*` i18n keys, split into
   label/text pairs because translations carry no HTML) → collections → featured →
   USP → newsletter.
+  - **Hero carousel** — six slides declared in `heroSlides` (`home.ts`), all copy under
+    the `HERO.*` i18n keys. Five are `photo` slides: artwork lives in
+    `src/assets/images/hero/<name>-{1200,1920}.webp` and is rendered as an `<img>` with
+    `srcset` (first slide eager + `fetchpriority=high`, the rest `loading="lazy"`); the
+    panoramas are 2.74:1, so each slide sets `align` (which side the copy sits on) and
+    `focus` (`object-position` for the mobile crop). The sixth is a `values` slide built
+    from **HTML** (four `heroValues` icon columns on `hero-paper.webp`) rather than
+    flattened artwork, so it stays translatable and legible on phones. Slide titles are
+    `<h2>`; the page's single `<h1>` is visually hidden (`HERO.TITLE`) because six
+    rotating titles cannot all be the document heading. A CTA either navigates
+    (`routerLink`: `/info/nos-formations`, `/products?type=bowls`) or smooth-scrolls to
+    the collections section via `scrollToSection` + `collectionsAnchor` (`id="collections"`)
+    — the router has **no** `anchorScrolling`, so fragment links alone would not scroll.
+    Autoplay is 6s, browser-only, pauses on hover/focus and is skipped under
+    `prefers-reduced-motion`; navigation is dots + arrows (arrows hidden ≤640px, where
+    touch swipe takes over).
 - `products/` — catalogue list + filters; `products/product-detail/` is the PDP.
   `products/product-catalog.ts` is the **service + taxonomy**, not a component.
   When a product is out of stock, the PDP shows a "notify me when back in stock" form

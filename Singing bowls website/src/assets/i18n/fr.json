@@ -109,8 +109,53 @@
   },
   "HERO": {
     "TITLE": "Boutique Bouddhiste d'Objets Sacrés et Artisanat Indien",
-    "SUBTITLE": "Sélection authentique pour votre cheminement spirituel et bien-être.",
-    "BUTTON": "Découvrir nos Bols Tibétains"
+    "CAROUSEL_LABEL": "Mise en avant AumVibrations",
+    "PREVIOUS": "Diapositive précédente",
+    "NEXT": "Diapositive suivante",
+    "GO_TO_SLIDE": "Aller à la diapositive",
+    "UNIVERSE": {
+      "TITLE": "Votre boutique d'objets spirituels authentiques",
+      "SUBTITLE": "Bols tibétains • Malas • Statues • Accessoires d'Ayurveda",
+      "CTA": "Découvrez notre univers",
+      "ALT": "Bol chantant tibétain, mala et statue de Bouddha posés sur du lin naturel"
+    },
+    "TRAINING": {
+      "TITLE": "Approfondissez votre pratique",
+      "SUBTITLE": "Formations professionnelles en sonothérapie et mantra-thérapie.",
+      "CTA": "Découvrez nos formations",
+      "ALT": "Atelier de sonothérapie en extérieur, participants assis autour de bols chantants"
+    },
+    "VOICE": {
+      "TITLE": "Chaque bol a sa propre voix",
+      "SUBTITLE": "Note, fréquence, vibration… Écoutez avant de choisir.",
+      "CTA": "Écoutez nos bols tibétains",
+      "ALT": "Maillet en bois faisant vibrer un bol chantant rempli d'eau"
+    },
+    "CRAFT": {
+      "TITLE": "Des bols façonnés à la main",
+      "SUBTITLE": "Artisanat traditionnel, matières authentiques et pièces uniques.",
+      "CTA": "Écoutez nos bols tibétains",
+      "ALT": "Artisan martelant un bol chantant dans son atelier"
+    },
+    "COLLECTION": {
+      "TITLE": "Trouvez le bol qui vous correspond",
+      "SUBTITLE": "Pour accompagner la méditation, le yoga, la relaxation et la sonothérapie.",
+      "CTA": "Trouvez votre instrument",
+      "ALT": "Plusieurs bols chantants de tailles différentes posés sur une table en bois"
+    },
+    "VALUES": {
+      "TITLE": "AumVibrations",
+      "TAGLINE": "Authenticité • Qualité • Vibration",
+      "CTA": "Découvrez l'univers AumVibrations",
+      "LISTEN": "Écoutez avant d'acheter",
+      "LISTEN_DESC": "Chaque bol enregistré en haute qualité",
+      "SELECTED": "Sélectionnés avec soin",
+      "SELECTED_DESC": "Des bols uniques, faits à la main",
+      "NATURAL": "Matériaux naturels",
+      "NATURAL_DESC": "Alliage traditionnel 7 métaux",
+      "WELLBEING": "Pour votre bien-être",
+      "WELLBEING_DESC": "Vibration, harmonie et équilibre"
+    }
   },
   "CATEGORIES": {
     "TITLE": "Acheter par collection",

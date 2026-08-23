@@ -1,16 +1,99 @@
-<section class="hero-carousel" aria-label="Hero">
+<!-- Hero carousel: five photo slides plus the AumVibrations "values" card. Slide data
+     (artwork, copy keys, CTA target, crop focus) lives in `heroSlides` in home.ts; the
+     values slide is built from HTML rather than flattened artwork so it stays
+     translatable and readable on phones. The page's single <h1> is visually hidden
+     because six rotating slide titles cannot all be the document heading. -->
+<section
+  class="hero-carousel"
+  aria-roledescription="carousel"
+  [attr.aria-label]="'HERO.CAROUSEL_LABEL' | translate"
+  (mouseenter)="pauseAutoplay()"
+  (mouseleave)="resumeAutoplay()"
+  (focusin)="pauseAutoplay()"
+  (focusout)="resumeAutoplay()"
+  (touchstart)="onTouchStart($event)"
+  (touchend)="onTouchEnd($event)">
+
+  <h1 class="visually-hidden">{{ 'HERO.TITLE' | translate }}</h1>
+
   <div class="slides" [style.transform]="'translateX(-' + currentIndex * 100 + '%)'">
-    <article class="slide" *ngFor="let s of slides; index as i" [attr.aria-hidden]="currentIndex !== i">
-      <div class="slide-content">
-        <h1>{{ 'HERO.TITLE' | translate }}</h1>
-        <p>{{ 'HERO.SUBTITLE' | translate }}</p>
-        <a class="cta" routerLink="/products">{{ 'HERO.BUTTON' | translate }}</a>
-      </div>
-    </article>
+    @for (slide of heroSlides; track slide.id; let i = $index) {
+      <article
+        class="slide"
+        [class.slide--values]="slide.kind === 'values'"
+        [class.slide--left]="slide.align === 'left'"
+        [class.slide--center]="slide.align === 'center'"
+        [class.slide--right]="slide.align === 'right'"
+        role="group"
+        aria-roledescription="slide"
+        [attr.aria-label]="i + 1 + ' / ' + heroSlides.length"
+        [attr.aria-hidden]="i === currentIndex ? null : 'true'"
+        [attr.inert]="i === currentIndex ? null : ''">
+
+        @if (slide.kind === 'photo') {
+          <img
+            class="slide-media"
+            [src]="'/assets/images/hero/' + slide.image + '-1920.webp'"
+            [srcset]="
+              '/assets/images/hero/' + slide.image + '-1200.webp 1200w, ' +
+              '/assets/images/hero/' + slide.image + '-1920.webp 1920w'"
+            sizes="100vw"
+            width="1920"
+            height="700"
+            [style.object-position]="slide.focus"
+            [alt]="slide.altKey | translate"
+            [attr.loading]="i === 0 ? null : 'lazy'"
+            [attr.fetchpriority]="i === 0 ? 'high' : null"
+            decoding="async">
+        }
+
+        <div class="slide-content">
+          @if (slide.kind === 'values') {
+            <p class="values-brand">{{ slide.titleKey | translate }}</p>
+            <p class="values-tagline">{{ slide.subtitleKey | translate }}</p>
+            <ul class="values-grid">
+              @for (value of heroValues; track value.icon) {
+                <li>
+                  <i class="fas" [ngClass]="value.icon" aria-hidden="true"></i>
+                  <span class="values-label">{{ value.labelKey | translate }}</span>
+                  <span class="values-desc">{{ value.descKey | translate }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <h2 class="slide-title">{{ slide.titleKey | translate }}</h2>
+            <p class="slide-subtitle">{{ slide.subtitleKey | translate }}</p>
+          }
+
+          @if (slide.scrollTo) {
+            <a class="cta" [href]="'#' + slide.scrollTo" (click)="scrollToSection(slide.scrollTo, $event)">
+              <i class="fas fa-arrow-right" aria-hidden="true"></i>{{ slide.ctaKey | translate }}
+            </a>
+          } @else {
+            <a class="cta" [routerLink]="slide.route" [queryParams]="slide.queryParams">
+              <i class="fas fa-arrow-right" aria-hidden="true"></i>{{ slide.ctaKey | translate }}
+            </a>
+          }
+        </div>
+      </article>
+    }
   </div>
+
   <div class="controls">
-    <button class="prev" (click)="prev()" aria-label="Previous">‹</button>
-    <button class="next" (click)="next()" aria-label="Next">›</button>
+    <button type="button" class="prev" (click)="prev()" [attr.aria-label]="'HERO.PREVIOUS' | translate">‹</button>
+    <button type="button" class="next" (click)="next()" [attr.aria-label]="'HERO.NEXT' | translate">›</button>
+  </div>
+
+  <div class="hero-dots">
+    @for (slide of heroSlides; track slide.id; let i = $index) {
+      <button
+        type="button"
+        class="hero-dot"
+        [class.is-active]="i === currentIndex"
+        (click)="goTo(i)"
+        [attr.aria-current]="i === currentIndex ? 'true' : null"
+        [attr.aria-label]="('HERO.GO_TO_SLIDE' | translate) + ' ' + (i + 1)"></button>
+    }
   </div>
 </section>
 
@@ -87,7 +170,9 @@
   </div>
 </section>
 
-<section class="collection-grid">
+<!-- `id` is the scroll target for the hero's "discover our universe" CTAs (see
+     `collectionsAnchor` in home.ts); `scroll-margin-top` clears the sticky nav. -->
+<section class="collection-grid" [id]="collectionsAnchor">
   <h2 class="section-title">{{ 'CATEGORIES.TITLE' | translate }}</h2>
   <div class="grid">
     <a class="collection-card"

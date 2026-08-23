@@ -106,6 +106,27 @@ Admin children: `''` dashboard, `products`, `products/new`, `products/:id/edit`,
   flow-agnostic: it just emits `(resendOtp)` and the host decides which endpoint to call.
 - `account/` — profile, addresses, order history, store-credit balance.
 - `about/`, `contact/`, `info/` — static/marketing + contact form.
+  - `info/info.ts` holds every static page as an HTML string in the `INFO_PAGES`
+    `{ en, fr }` map keyed by the `:page` route param (`payments`, `shipping`, `returns`,
+    `terms`, `privacy`, `legal-notice`, `guarantee`, `nos-conseils`, `nos-formations`,
+    `qui-nous-sommes`, `essayer-bols`). Copy lives **in this file**, not in the i18n JSON;
+    add a key to **both** language maps or the page falls back to "Page not found".
+  - The body is rendered with `[innerHTML]`, so component styles must pierce
+    encapsulation: all content rules are written `:host ::ng-deep .info-content …`
+    (plain `.info-content x` selectors get an `_ngcontent` attribute and silently never
+    match injected markup). Reusable content classes: `.lead`, `.note` (callout),
+    `ol.steps`, `ul.checks`, `ul.highlights`, `ul.outcomes`, `.address-card`,
+    `.contact-cards`.
+  - Angular's sanitizer also strips `<iframe>` from `[innerHTML]`, so page videos are
+    declared in the component instead. `nos-conseils` renders a native `<video>` below
+    the copy, **self-hosted** on our own S3 media bucket
+    (`GUIDE_VIDEO_SRC`/`GUIDE_VIDEO_POSTER` = `environment.mediaBaseUrl` + `/site/…`).
+    Deliberately not a Google Drive/YouTube embed: a same-party `<video>` sets no
+    third-party cookies, so the page needs no extra consent. If the object is missing the
+    `(error)` handler hides the whole block, so the page never shows a broken player.
+    `GUIDE_VIDEO_ORIENTATION` picks the frame shape (`portrait` → 9:16 capped at 340px,
+    otherwise 16:9); the current clip is vertical. Swapping the clip = overwrite the same
+    two S3 keys (24h cache) and update that constant if the aspect changes.
 
 ## Cross-cutting
 

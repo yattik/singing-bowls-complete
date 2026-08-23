@@ -14,8 +14,10 @@ Talks to the NestJS API at `environment.apiUrl` (`/api/v1`). Note: this director
   `provideTranslateService` (i18n loader → `./assets/i18n/*.json`).
 - `src/app/app.ts` — root `App` shell: language switch (`en`/`fr`), live cart count, and
   the user menu (subscribes to `CartService` + `AuthService` observables).
-- `src/environments/environment.ts` (dev) / `environment.prod.ts` (prod). Hold `apiUrl`
-  and **client-side public keys** (Stripe publishable, Google client id, PayPal client id,
+- `src/environments/environment.ts` (dev) / `environment.prod.ts` (prod). Hold `apiUrl`,
+  `mediaBaseUrl` (public S3 media bucket root — same bucket the API resolves product media
+  from; used for static site media such as the buying-guide video under `site/`), and
+  **client-side public keys** (Stripe publishable, Google client id, PayPal client id,
   reCAPTCHA site key). Reference these by name; don't copy literals into docs.
 
 ## Architecture conventions

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 interface InfoContent {
   title: string;
@@ -11,45 +12,100 @@ interface InfoContent {
 
 type SupportedLanguage = 'en' | 'fr';
 
+/**
+ * Video shown at the bottom of the buying-guide page.
+ *
+ * Self-hosted on our own S3 media bucket rather than embedded from Google Drive or
+ * YouTube: a plain <video> element sets no third-party cookies, so the page needs no
+ * extra consent banner. To swap the clip, overwrite the same two keys under `site/` in
+ * the media bucket (objects are cached for 24h) and update `orientation` if the new file
+ * is landscape.
+ */
+const GUIDE_VIDEO_SRC = `${environment.mediaBaseUrl}/site/nos-conseils-faire-chanter-un-bol.mp4`;
+const GUIDE_VIDEO_POSTER = `${environment.mediaBaseUrl}/site/nos-conseils-faire-chanter-un-bol.jpg`;
+/** Current clip is vertical (716x1280), so the frame is constrained rather than 16:9. */
+const GUIDE_VIDEO_ORIENTATION: 'portrait' | 'landscape' = 'portrait';
+
+const GUIDE_VIDEO_CAPTION: Record<SupportedLanguage, string> = {
+  en: 'The magic of Tibetan singing bowls',
+  fr: 'La magie des bols tibétains'
+};
+
 const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
   en: {
     payments: {
       title: 'Secure Payment',
       content: `
-        <h2>3D Secure – Protecting your online purchases</h2>
-        <h3>Stronger authentication for your security</h3>
-        <p>Visa and MasterCard have implemented the "3D Secure" (3DS) program to combat online fraud. During a transaction, the cardholder is redirected to their bank's payment page where they must verify their identity.</p>
-        <p>This security is indicated by the Visa Secure or Mastercard Identity Check logos.</p>
-        <h3>Other payment methods</h3>
+        <p class="lead">At AumVibrations, the security of your transactions is our absolute priority. Shop with complete peace of mind thanks to our encrypted and certified payment solutions.</p>
+
+        <h3>🛡️ 3D Secure — the security of your online purchases</h3>
+        <p>To fight card fraud and misuse effectively, we apply the 3D Secure (3DS) protocol deployed by Visa and MasterCard.</p>
+        <p><strong>How does it work?</strong> When you place your order, you are automatically redirected to your bank's secure interface to confirm your identity (via your banking app, a one-time SMS code or biometric validation).</p>
+        <p class="note"><strong>✅ Security guarantee:</strong> this reinforced protection is certified by the official Visa Secure and Mastercard Identity Check badges.</p>
+
+        <h3>💳 Our available payment methods</h3>
+        <p>We offer several simple and secure ways to pay for your order:</p>
         <ul>
-          <li><strong>Credit/Debit Cards</strong> (via Stripe – secure and encrypted)</li>
-          <li><strong>Bank Transfer</strong> (contact us to arrange)</li>
-          <li><strong>PayPal</strong></li>
+          <li><strong>💳 Credit / debit card (Stripe):</strong> Visa, MasterCard and American Express. Immediate processing through a highly secure SSL encryption protocol.</li>
+          <li><strong>🅿️ PayPal:</strong> pay quickly and securely with your PayPal account, or in 4 interest-free instalments subject to eligibility.</li>
+          <li><strong>🏦 Bank transfer:</strong> available for specific orders. Contact us by email to obtain our bank details (IBAN/RIB).</li>
         </ul>
-        <p>For more information, please see our <a href="/info/terms">Terms & Conditions</a>.</p>
+
+        <p>📄 For any further question about invoicing or our terms, please see our <a href="/info/terms">Terms & Conditions of Sale</a>.</p>
       `
     },
     shipping: {
       title: 'Shipping & Returns',
       content: `
-        <h3>Shipping your parcel</h3>
-        <p>Shipping costs are calculated automatically based on your delivery address and the weight of the selected items. <strong>Free shipping on orders over €200</strong> (mainland France only) – deducted automatically.</p>
-        <p>Parcels are generally dispatched within 24–48 hours after payment confirmation.</p>
-        <h3>Delivery method</h3>
-        <ul>
-          <li>Home delivery via Colissimo for mainland France, Corsica, DOM-TOM and international destinations.</li>
-          <li><strong>Free in-store pickup</strong> at our Cucq studio (800 Avenue de la Libération, 62780 Cucq) — by appointment (RDV) only. Choose "Store Pickup" at checkout and no postage is charged.</li>
+        <h3>🚚 Shipping your parcel</h3>
+        <p>Shipping costs are calculated automatically at checkout, based on your delivery address and the weight of your items.</p>
+        <ul class="highlights">
+          <li>🎁 <strong>Free delivery on every order over €200</strong> (mainland France only).</li>
+          <li>⚡ <strong>Fast dispatch:</strong> your parcels are prepared and shipped within 24 to 48 hours of receiving your payment.</li>
         </ul>
-        <p>A tracking link will be provided as soon as possible so you can follow your delivery online.</p>
-        <p>Shipping fees include packaging, handling and postal charges. They may include a fixed portion and a variable portion based on weight or total price. We recommend grouping purchases into a single order as we cannot combine two separate orders.</p>
-        <p>Special care is taken with fragile items – parcels are oversized and well-protected.</p>
-        <h3>Return procedure</h3>
-        <p>To return one or more products, please contact us first: <strong>07 55 62 68 64</strong> or <strong>info@aumvibrations.com</strong>.</p>
-        <p>If your product is damaged or defective, send us a photo of the defect by email and we will propose a solution (exchange, store credit, refund).</p>
-        <p>If you simply regret your purchase, return shipping is at your expense and you must notify us within 14 days of receiving the product (legal withdrawal period). Return address:</p>
-        <p><strong>AumVibrations – Catharina PAWELA MITTAL<br>800 avenue de la libération<br>62780 Cucq</strong></p>
-        <h3>Unlimited Exchange Guarantee</h3>
-        <p>At AumVibrations, we are so confident in the quality of our instruments that we offer you absolute security for your choice. Want to upgrade, change note, or evolve to another bowl? We will take back your 7-metal singing bowl at the exact price you paid. See our <a href="/info/guarantee">Unlimited Exchange Guarantee</a> page for details.</p>
+
+        <h3>📦 Delivery methods</h3>
+        <ul>
+          <li><strong>Home delivery (Colissimo):</strong> available in mainland France, Corsica, DOM-TOM and internationally.</li>
+          <li><strong>📍 Free pickup at our Cucq studio:</strong>
+            <ul>
+              <li>Address: 800 avenue de la Libération, 62780 Cucq</li>
+              <li>🗓️ By appointment only.</li>
+              <li>How does it work? Choose the "Store pickup" option at checkout to benefit from free shipping.</li>
+            </ul>
+          </li>
+        </ul>
+        <p>A tracking link will be sent to you as soon as your order ships, so you can follow your parcel online.</p>
+        <p class="note"><strong>🛡️ Care & packaging:</strong> shipping fees cover preparation, handling and postal costs. We take particular care packaging our fragile instruments (singing bowls, spiritual objects). We recommend grouping all your items into a single order.</p>
+
+        <h3>🔄 Return procedure</h3>
+        <p>If you wish to return an item, please contact us first:</p>
+        <div class="contact-cards">
+          <a class="contact-card" href="tel:+33755626864">
+            <span class="contact-card-label">📞 Phone</span>
+            <span class="contact-card-value">07 55 62 68 64</span>
+          </a>
+          <a class="contact-card" href="mailto:info@aumvibrations.com">
+            <span class="contact-card-label">✉️ Email</span>
+            <span class="contact-card-value">info&#64;aumvibrations.com</span>
+          </a>
+        </div>
+        <p><strong>Return cases:</strong></p>
+        <ol>
+          <li><strong>Damaged or defective product:</strong> simply email us a photo on receipt. We will immediately offer you a suitable solution (exchange, store credit or refund).</li>
+          <li><strong>Right of withdrawal (14 days):</strong> if you change your mind, you have a legal period of 14 days to return the item. Return shipping remains at your expense.</li>
+        </ol>
+        <p>Address for your returns:</p>
+        <address class="address-card">
+          <span class="address-name">AumVibrations – Catharina PAWELA MITTAL</span>
+          800 avenue de la Libération<br>
+          62780 Cucq, France
+        </address>
+
+        <h3>🧘 Unlimited Exchange Guarantee</h3>
+        <p>At AumVibrations, we are convinced of the quality of our instruments and want to offer you absolute peace of mind in your practice.</p>
+        <p>Would you like to progress, change note or upgrade? We take back your 7-metal bowl at the exact price you paid for it.</p>
+        <p>👉 Find all the details on our dedicated <a href="/info/guarantee">Unlimited Exchange Guarantee</a> page.</p>
       `
     },
     returns: {
@@ -75,21 +131,86 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       title: 'Terms & Conditions of Sale',
       content: `
         <h3>General provisions</h3>
-        <p>The website www.aumvibrations.com was created by Mrs Catharina PAWELA MITTAL, sole proprietor (SIRET: 949674329). All rights are reserved. No copying or downloading of the site or its content is permitted without prior authorisation.</p>
+        <p>The website www.aumvibrations.com was created by Mrs Catharina PAWELA MITTAL, sole trader (SIRET: 949674329), who owns and holds all related rights. Unless prior express authorisation is granted by Mrs Catharina PAWELA MITTAL, copying or downloading all or part of the site or its content is prohibited. Mrs Catharina PAWELA MITTAL does, however, allow hypertext links to her site.</p>
+
         <h3>Article 1 – General terms of sale</h3>
-        <p>These terms apply exclusively between Mrs Catharina PAWELA MITTAL, residing at 800 Avenue de la Libération, 62780 Cucq – France, and any person visiting or making a purchase on www.aumvibrations.com. Placing an order implies acceptance of these terms.</p>
+        <p>These general terms of sale apply exclusively between Mrs Catharina PAWELA MITTAL, residing at 800 Avenue de la Libération, 62780 Cucq – France (hereinafter "we") and any person (hereinafter "you") visiting or making a purchase through the website www.aumvibrations.com (hereinafter the "site"). Consequently, placing an order for any product listed on www.aumvibrations.com implies acceptance of these general terms of sale.</p>
+        <p>The customer acknowledges being fully aware that their agreement to the content of these general terms does not require a handwritten signature of this document, insofar as the customer wishes to order the products presented in the website's shop online. The customer may save or print these general terms, which may be subject to change. In that case, the applicable terms are those in force on the site on the date of the order.</p>
+
+        <h3>Article 2 – Entirety</h3>
+        <p>These general terms express the entirety of the parties' obligations. Accordingly, the customer is deemed to accept without reservation all of the provisions set out in these general terms of sale. For her part, Mrs Catharina PAWELA MITTAL undertakes to fulfil her role as seller within the framework of these terms.</p>
+
+        <h3>Article 3 – Purpose</h3>
+        <p>The purpose of these general terms is to define the rights and obligations of the parties in connection with the online sale of goods and services offered by Mrs Catharina PAWELA MITTAL to the customer.</p>
+
+        <h3>Article 4 – Browsing</h3>
+        <p>The website www.aumvibrations.com is configured to work optimally with French-language versions of internet browsers. Other language versions do not guarantee an accurate display of the product descriptions.</p>
+
         <h3>Article 5 – Shipping & Delivery</h3>
-        <p>Products are delivered to the address provided. Please verify your address before confirming. No modifications can be made after order validation. Shipments are made via La Poste (Colissimo with tracking). Dispatch within 2 business days of payment confirmation. Shipping is free for orders over €200 (mainland France).</p>
+        <p>Products are delivered to the address indicated by the consumer on the order form. The customer must check that the desired address is correct before validating the order. No address change can be made after the order has been validated.</p>
+        <p>We work mainly with La Poste and all our shipments are tracked (Colissimo). We ship once your payment has been received and validated. As soon as the parcel is dispatched, you are immediately informed by email with your tracking number attached.</p>
+        <p><strong>5-1 – Dispatch times</strong><br>www.aumvibrations.com accepts orders subject to available stock. The order will be prepared and dispatched within a maximum of 2 business days from final payment validation. Postal transport times are given for information only and cannot be contractually guaranteed. Shipments take place Monday to Saturday inclusive (excluding public holidays).</p>
+        <p><strong>5-2 – Rates</strong><br>We apply the official Colissimo rates, to which a fixed contribution towards handling and secure packaging is added. The exact shipping cost depends on the delivery location and the total weight of the parcel; it is calculated automatically and shown transparently before the final validation of your order. Standard delivery is free for any order equal to or above €200 (valid for mainland France only).</p>
+        <p><strong>5-3 – Receiving the goods</strong><br>Goods travel at the recipient's risk. If damage to the parcel is observed, the usual reservations must be made immediately with the carrier responsible for transporting it.</p>
+        <p>The customer is solely responsible for the details relating to the recipient's name and address (additional address details, door code, floor, phone number). www.aumvibrations.com cannot be held liable for a returned delivery caused by an error or missing information. If reshipment is required because of an incorrect or incomplete address, the new shipping costs will be invoiced in full to the customer. Orders giving a PO box address cannot be accepted.</p>
+
+        <h3>Article 6 – Contractual documents</h3>
+        <p>This contract is formed, in descending order of precedence, by: these general terms, the order form, and the invoice.</p>
+
+        <h3>Article 7 – Entry into force – Duration</h3>
+        <p>These general terms come into force on the date the online order is validated. They are concluded for the time necessary to supply the goods and services purchased, until the guarantees expire.</p>
+
+        <h3>Article 8 – Conditions for placing an order</h3>
+        <p>The customer declares that they are at least 18 years old and have the legal capacity (or hold parental authorisation) allowing them to place an order on the site. Products purchased on the site are reserved for personal use, with no direct connection to a professional resale activity.</p>
+
+        <h3>Article 9 – Electronic signature and order validation</h3>
+        <p>The "double click" combined with the authentication and order validation procedure constitutes an electronic signature. Between the parties, this electronic signature has the same legal value as a handwritten signature.</p>
+
         <h3>Article 10 – Payment methods</h3>
-        <p>Payments accepted: Credit card (via Stripe – no card data stored on our servers), PayPal, and bank transfer (on request).</p>
+        <p>To be validated and dispatched, every order must be paid in full (100% of the displayed amount). Payments can be made by:</p>
+        <ul>
+          <li><strong>Credit / debit card:</strong> through the secure, encrypted (SSL) system provided by our provider Stripe. No card number passes through or is stored on our servers.</li>
+          <li><strong>PayPal account:</strong> through PayPal's secure interface.</li>
+          <li><strong>Bank transfer:</strong> on express request, by contacting us beforehand.</li>
+        </ul>
+        <p>Mrs Catharina PAWELA MITTAL reserves the right to suspend or cancel any order processing and any delivery in the event of non-payment, a payment incident, or a pre-existing dispute with a customer.</p>
+
+        <h3>Article 11 – Proof of the transaction</h3>
+        <p>The computerised records kept in the systems of www.aumvibrations.com under reasonable security conditions will be considered as proof of the communications, orders and payments made between the parties.</p>
+
         <h3>Article 12 – Prices & Taxes</h3>
-        <p>Prices are in Euros, excluding shipping. VAT is not applicable (micro-entrepreneur status, art. 293 B du CGI).</p>
+        <p>Prices are displayed on the site in euros, excluding the contribution to shipping costs. VAT is not applicable to the products sold on the site, in accordance with Mrs Catharina PAWELA MITTAL's micro-entrepreneur status: "TVA non applicable, art. 293 B du CGI". Invoices are therefore issued exclusive of tax.</p>
+
         <h3>Article 13 – Complaints & Returns</h3>
-        <p>Open parcels in the presence of the delivery person. Report any damage immediately. Delivery errors must be reported by email on the day of delivery or the next business day.</p>
+        <p><strong>a –</strong> When you receive your parcel, you must open it in the presence of the delivery person or the post office employee. If items are broken or damaged, you must refuse the parcel and write precise reservations on the delivery slip (the wording "subject to unpacking" has no legal value). Go immediately to your post office to have a damage or loss report drawn up, and send us a copy of this document by email.</p>
+        <p><strong>b –</strong> Any delivery error or non-conformity of the products compared with the order form must be reported to us by email on the day of delivery or, at the latest, on the first business day following delivery. Any claim made after this deadline will be rejected.</p>
+        <p><strong>c –</strong> In the event of an error on our part or a product received broken (and reported in line with the procedure in article 13-a), the return costs will be fully covered or reimbursed by Mrs Catharina PAWELA MITTAL.</p>
+        <p><strong>d –</strong> Any product to be exchanged or refunded must be returned to us within 8 business days of our agreement, complete, with its accessories, and in its original packaging in perfect condition, by tracked shipping.</p>
+
+        <h3>Article 14 – Retention of title</h3>
+        <p>The goods delivered remain the exclusive property of Mrs Catharina PAWELA MITTAL until the order price has been paid in full.</p>
+
         <h3>Article 15 – Right of withdrawal</h3>
-        <p>You have 14 calendar days from receipt to return a product at your expense. Items must be returned complete with accessories, in original packaging, in perfect resale condition. Refund within 14 days after receipt and inspection.</p>
-        <h3>Article 17 – Disputes</h3>
-        <p>These terms are governed by French law. In case of dispute, please contact us first. Failing agreement, the competent court is Boulogne-sur-Mer.</p>
+        <p>In accordance with the law, the customer has a withdrawal period of 14 calendar days from the day the order is received to return, at their own expense, a product that does not suit them. Only products returned complete (including accessories such as the mallet and the cushion), in their intact original packaging and in perfect resale condition will be accepted. Any damaged or incomplete product will be neither refunded nor exchanged.</p>
+        <p>Mrs Catharina PAWELA MITTAL will refund the amounts paid within 14 days of receiving and inspecting the returned product. The refund will be made using the same payment method as the one used for the order (Stripe or PayPal re-credit, or bank transfer). For customers outside France, the refund will be made exclusively via PayPal (or by bank transfer, less a €25 deduction for international transfer fees).</p>
+        <p><strong>Model withdrawal form</strong> (to be sent by email to info@aumvibrations.com):</p>
+        <div class="note">
+          <p>For the attention of: Mrs Catharina PAWELA MITTAL — 800 Avenue de la Libération, 62780 Cucq</p>
+          <p>I/We (*) hereby notify you (*) of my/our (*) withdrawal from the contract for the sale of the item below:</p>
+          <ul>
+            <li>Ordered on (*) / Received on (*): ...........................................</li>
+            <li>Order number: ...........................................</li>
+            <li>Consumer name(s): ...........................................</li>
+            <li>Consumer address(es): ...........................................</li>
+          </ul>
+          <p><em>(*) Delete as appropriate.</em></p>
+        </div>
+
+        <h3>Article 16 – Liability and force majeure</h3>
+        <p>Mrs Catharina PAWELA MITTAL cannot be held liable for non-performance of the contract in the event of force majeure (total or partial strikes of the postal services, transport blockages, natural disasters, fires, storms, floods, or failures of external telecommunication networks). The shop's liability also cannot be engaged in the event of slight, non-substantial artisanal variations between the photographs of the items (unique handmade pieces) and the products delivered.</p>
+
+        <h3>Article 17 – Disputes and applicable law</h3>
+        <p>These terms and conditions are governed by French law. In the event of a dispute, the customer will first contact Mrs Catharina PAWELA MITTAL at <strong>info@aumvibrations.com</strong> to find an amicable solution. Failing an amicable agreement, disputes fall within the jurisdiction of the French courts in accordance with the rules of the French Consumer Code and the Code of Civil Procedure.</p>
       `
     },
     privacy: {
@@ -136,20 +257,36 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     'legal-notice': {
       title: 'Legal Notice',
       content: `
-        <h2>Site Publisher & Intellectual Property</h2>
-        <p>This website is the exclusive property of Mrs Catharina PAWELA MITTAL, micro-entrepreneur, residing at 800 Avenue de la Libération, 62780 Cucq – France (SIRET: 949674329).</p>
-        <p>All rights relating to the site, concept and services of www.aumvibrations.com, including texts, logos, graphics, photographs, sound elements, code and design belong exclusively to Mrs Catharina PAWELA MITTAL.</p>
-        <h3>Personal Data Protection (GDPR)</h3>
-        <p>In accordance with GDPR, users of www.aumvibrations.com have the following rights regarding their personal data:</p>
+        <h3>1. Site publisher & intellectual property</h3>
+        <p>This website www.aumvibrations.com is the exclusive property of Mrs Catharina PAWELA MITTAL, trading as a sole trader (entrepreneur individuel).</p>
         <ul>
-          <li><strong>Right of access:</strong> Contact us by email with proof of identity.</li>
-          <li><strong>Right of rectification:</strong> Request updates if your data is inaccurate.</li>
-          <li><strong>Right of deletion & limitation:</strong> Request deletion or restriction of processing.</li>
-          <li><strong>Right of opposition:</strong> Object to data processing as per regulations.</li>
+          <li><strong>Registered office / address:</strong> 800 Avenue de la Libération, 62780 Cucq – France</li>
+          <li><strong>SIRET number:</strong> 949 674 329 00012</li>
+          <li><strong>Email:</strong> info@aumvibrations.com</li>
+          <li><strong>Phone:</strong> 07 55 62 66 84</li>
         </ul>
-        <p>Contact: <strong>info@aumvibrations.com</strong></p>
-        <h3>Cookie Management</h3>
-        <p>The site uses cookies to facilitate navigation, remember login credentials and save your shopping cart. You can disable cookies at any time via your browser settings.</p>
+        <p><strong>Copyright & intellectual property:</strong> all content on this site (texts, logos, visuals, photographs, sound samples, site structure, graphic design and code) is protected by the French Intellectual Property Code. Any reproduction, representation, modification or adaptation, in whole or in part, without the prior written consent of Mrs Catharina PAWELA MITTAL is strictly prohibited.</p>
+
+        <h3>2. Personal data protection (GDPR)</h3>
+        <p>In accordance with the General Data Protection Regulation (GDPR) and the French Data Protection Act, we are committed to preserving the confidentiality of your personal information.</p>
+        <p><strong>Your rights regarding your data:</strong></p>
+        <ul>
+          <li><strong>Right of access:</strong> you may obtain a copy of the data concerning you on simple request accompanied by proof of identity.</li>
+          <li><strong>Right of rectification:</strong> you may request that inaccurate data be updated or corrected.</li>
+          <li><strong>Right of erasure & restriction:</strong> you may request the deletion of your data or restrict its processing within the limits provided by law.</li>
+          <li><strong>Right to object:</strong> you may object at any time to the processing of your data for direct marketing purposes.</li>
+        </ul>
+        <p class="note">📩 <strong>Exercising your rights:</strong> for any request, contact us by email at <strong>info@aumvibrations.com</strong>.</p>
+
+        <h3>3. Cookie management</h3>
+        <p>To offer you the best possible browsing experience, our site uses cookies.</p>
+        <p><strong>What are our cookies used for?</strong></p>
+        <ul>
+          <li>Making navigation easier and remembering your preferences.</li>
+          <li>Managing and saving your shopping cart.</li>
+          <li>Anonymous analysis of site traffic to improve our services.</li>
+        </ul>
+        <p><strong>Managing your preferences:</strong> you can accept, refuse or customise the use of cookies at any time, either directly via the site's consent banner or by changing your browser settings.</p>
       `
     },
     guarantee: {
@@ -192,30 +329,65 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     'nos-conseils': {
       title: 'Our Buying Guide — Advice, FAQ & Blog',
       content: `
-        <p>Welcome to our knowledge base. Here you'll find answers to guide you in using, choosing and understanding your Tibetan singing bowls.</p>
-        <h3>1. Are the bowls made of 7 metals and what are they?</h3>
-        <p>Yes, our premium bowls are traditionally hammered respecting the ancestral alloy of 7 planetary metals: gold (Sun), silver (Moon), mercury (Mercury), copper (Venus), iron (Mars), tin (Jupiter) and lead (Saturn).</p>
-        <p>We work closely with artisan families in India and Nepal who have transmitted this expertise for several generations.</p>
-        <h3>2. How to make a Tibetan singing bowl sing?</h3>
-        <p><strong>Posture:</strong> Place the bowl flat on its cushion or in your open palm (don't wrap your fingers around the rim).</p>
-        <p><strong>Awakening:</strong> Give a gentle strike on the outer rim with the mallet to release the first vibration.</p>
-        <p><strong>The song:</strong> Place the stick against the outer rim at about 45°. Rotate slowly with firm, constant pressure. It's the steady friction, not speed, that builds the sound. If it bounces or squeaks, slow down and increase pressure.</p>
-        <h3>3. How to choose the right singing bowl?</h3>
-        <p><strong>Weight & size:</strong> Small bowls (200g–500g) produce high-pitched sounds for clarity and focus. Large bowls (1kg+) emit deep vibrations that resonate through the body, ideal for grounding.</p>
-        <p><strong>Usage:</strong> For meditation or yoga, a medium bowl is perfect. For therapeutic or professional sound massage, choose a set of hand-hammered 7-metal bowls.</p>
-        <p><strong>Feeling:</strong> Listen to the audio recordings on our product pages. Let your intuition guide you.</p>
-        <h3>4. The 7 Chakras and their musical notes</h3>
+        <p class="lead">Welcome to our space for sharing. Here you'll find all the keys to guide you in choosing, understanding and using your Tibetan bowls.</p>
+
+        <h3>1. Are the bowls made of 7 metals, and which metals are they?</h3>
+        <p>Yes, absolutely. Our premium bowls are hand-hammered following the ancestral tradition, respecting the symbolic alloy of the 7 planetary metals:</p>
         <ul>
-          <li><strong>DO (C):</strong> Root Chakra – Grounding, security</li>
-          <li><strong>RÉ (D):</strong> Sacral Chakra – Creativity, emotions</li>
-          <li><strong>MI (E):</strong> Solar Plexus – Confidence, inner strength</li>
-          <li><strong>FA (F):</strong> Heart Chakra – Love, compassion</li>
-          <li><strong>SOL (G):</strong> Throat Chakra – Communication, expression</li>
-          <li><strong>LA (A):</strong> Third Eye – Intuition, mental clarity</li>
-          <li><strong>SI (B):</strong> Crown Chakra – Spirituality, connection</li>
+          <li>☀️ Gold — Sun</li>
+          <li>🌙 Silver — Moon</li>
+          <li>☿ Mercury — Mercury</li>
+          <li>♀ Copper — Venus</li>
+          <li>♂ Iron — Mars</li>
+          <li>♃ Tin — Jupiter</li>
+          <li>♄ Lead — Saturn</li>
         </ul>
-        <h3>5. How to clean a Tibetan singing bowl?</h3>
-        <p>Use warm soapy water, a little white vinegar or lemon juice with a soft non-abrasive cloth. Always rinse thoroughly and dry immediately to prevent oxidation. Never store your bowls in a humid environment.</p>
+        <p class="note"><strong>🤝 Artisan craftsmanship:</strong> we work directly with families of artisans in India and Nepal who have been perpetuating this unique expertise for several generations.</p>
+
+        <h3>2. How do you make a Tibetan bowl sing?</h3>
+        <p>Making a bowl sing calls for a gentle, steady gesture. Here are the 3 essential steps:</p>
+        <ol class="steps">
+          <li><strong>🖐️ The posture</strong><br>Place the bowl completely flat on its cushion or in the palm of your open hand (be careful not to block the walls with your fingers).</li>
+          <li><strong>🔔 The awakening</strong><br>Give a light, felted strike on the outer rim with the mallet to initiate the vibration.</li>
+          <li><strong>🌀 The song</strong><br>Tilt the stick to about 45° against the outer rim. Turn slowly with firm, constant pressure.<br><em>Tip: it is the steady friction, not the speed, that builds the song. If the stick bounces or squeaks, slow down and press a little harder.</em></li>
+        </ol>
+
+        <h3>3. How do you choose the right Tibetan bowl?</h3>
+        <ul>
+          <li><strong>⚖️ By weight and size:</strong>
+            <ul>
+              <li>Small bowls (200 g – 600 g): often higher-pitched sounds, good for focus and awakening.</li>
+              <li>Medium to large bowls (1 kg and above): deeper, more profound vibrations, perfect for concentration, grounding and relaxation.</li>
+            </ul>
+          </li>
+          <li><strong>🧘 By your intended use:</strong>
+            <ul>
+              <li>Meditation & yoga: a versatile medium bowl (600 g – 1200 g) is ideal.</li>
+              <li>Treatments & sound therapy: choose your bowls according to the frequencies you are looking for.</li>
+            </ul>
+          </li>
+          <li><strong>🎧 By your feeling:</strong> listen to the audio samples available on each product page and let your intuition guide you.</li>
+        </ul>
+
+        <h3>4. The 7 Chakras and their 7 matching notes</h3>
+        <p>Each musical note resonates with a specific energy centre:</p>
+        <ul>
+          <li>🔴 <strong>DO (C) — Root Chakra (Muladhara):</strong> grounding, security & stability</li>
+          <li>🟠 <strong>RÉ (D) — Sacral Chakra (Svadhisthana):</strong> creativity, emotions & vitality</li>
+          <li>🟡 <strong>MI (E) — Solar Plexus (Manipura):</strong> self-confidence & inner strength</li>
+          <li>🟢 <strong>FA (F) — Heart Chakra (Anahata):</strong> love, compassion & harmony</li>
+          <li>🔵 <strong>SOL (G) — Throat Chakra (Vishuddha):</strong> communication & self-expression</li>
+          <li>🟣 <strong>LA (A) — Third Eye (Ajna):</strong> intuition, mental clarity & vision</li>
+          <li>⚪ <strong>SI (B) — Crown Chakra (Sahasrara):</strong> spiritual connection & consciousness</li>
+        </ul>
+
+        <h3>5. How do you care for and clean your singing bowl?</h3>
+        <p>To preserve the shine and the sound of your instrument:</p>
+        <ul>
+          <li>🧼 <strong>Cleaning:</strong> use warm soapy water with a little lemon juice or white vinegar, rubbing gently with a soft, non-abrasive cloth.</li>
+          <li>💧 <strong>Drying:</strong> rinse thoroughly and dry immediately with a clean towel to avoid water marks and oxidation.</li>
+          <li>☀️ <strong>Storage:</strong> keep your bowl in a dry place, away from humidity.</li>
+        </ul>
       `
     },
     'nos-formations': {
@@ -240,88 +412,139 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     'qui-nous-sommes': {
       title: 'About Us',
       content: `
-        <h2>Who are we?</h2>
-        <h3>Welcome to AumVibrations</h3>
-        <p>AumVibrations is born from our own life journey, deeply nourished by yoga, Ayurveda and ancestral traditions.</p>
-        <p>We are Catharina and Arpit, two people passionate about yoga, meditation and natural wellness. From two rich and complementary cultures – India and France – we have shared the same path for nearly 20 years: harmony, wisdom and care through authentic practices.</p>
-        <p>Arpit grew up in India, immersed from a young age in yogic and Ayurvedic culture. Settled in France since 2008, he teaches yoga and passionately transmits his expertise in sound therapy and meditation.</p>
-        <p>Catharina has been a yoga teacher for over 10 years. Driven by a love of natural remedies and a lifestyle in harmony with nature, she walks alongside Arpit every day.</p>
-        <h3>Why this shop?</h3>
-        <p>We often found that our students felt lost when looking for quality Tibetan bowls and yoga accessories at fair prices. With AumVibrations, we aim to offer carefully selected objects to accompany your practice and support you on your path.</p>
-        <p>More than a shop, AumVibrations reflects our daily life: simple, conscious living inspired by yogic philosophy. We select each piece directly with passionate artisans in India and Nepal, ensuring total authenticity and quality.</p>
-        <h3>Why "AumVibrations"?</h3>
-        <p>The sound AUM is the universal symbol of unity, of the primordial sound. Through AumVibrations, our wish is that each object we share becomes an anchor to reconnect with yourself.</p>
-        <h3>Our commitments</h3>
+        <h2>The Spirit of AumVibrations</h2>
+        <p class="lead">AumVibrations was born from our passion for yoga, Ayurveda, sound and ancestral traditions.</p>
+        <p>We are Catharina and Arpit. Enriched by our two cultures, India and France, we have shared the same quest for harmony and transmission for nearly 20 years. Arpit grew up in India, where he trained to pass on yoga, sound therapy and meditation. Catharina, also a yoga teacher, brings her passion for natural care and holistic approaches.</p>
+
+        <h3>Our mission & our commitments</h3>
+        <p>AumVibrations is much more than a shop: it is a space dedicated to sound, vibration, wellbeing and the transmission of ancestral traditions.</p>
+        <p>We created this space to offer authentic, high-quality objects — Tibetan bowls, malas, statues and Ayurvedic accessories — but also to pass on the knowledge and practices that give them their full meaning.</p>
         <ul>
-          <li><strong>Authenticity:</strong> Only high-quality artisanal products.</li>
-          <li><strong>Ethics:</strong> Direct support for local artisans in India and Nepal.</li>
-          <li><strong>Sharing:</strong> Sincere and caring guidance on your wellness journey.</li>
+          <li><strong>Authentic Tibetan bowls:</strong> selected and tested one by one by us.</li>
+          <li><strong>Dedicated accessories:</strong> 108-bead malas, Rudraksha seeds, bracelets, statues and Ayurvedic objects (Neti pots, copper items), and more.</li>
+          <li><strong>Training & transmission:</strong> we also offer training around sound therapy and mantra therapy.</li>
+          <li><strong>Ethics & closeness:</strong> direct support for artisans, and caring guidance in choosing your objects and instruments.</li>
         </ul>
-        <h3>Unlimited exchange guarantee</h3>
-        <p>We are so confident in the quality of our Tibetan singing bowls that we offer an unlimited exchange guarantee over time on all our hand-hammered 7-metal singing bowls. Each bowl comes with an official Certificate of Authenticity.</p>
+
+        <h3>Fair prices & a unique guarantee</h3>
+        <ul>
+          <li><strong>The right price:</strong> competitive rates for a quality we select with high standards.</li>
+          <li><strong>Unlimited exchange:</strong> convinced of the quality of our bowls and aware that your needs may evolve as your practice grows, we offer an exchange guarantee that is unlimited in time on all our traditional bowls.</li>
+        </ul>
+
+        <h3>An invitation to listen, practise and pass on</h3>
+        <p>Whether you are simply looking for a singing bowl, a mala or a spiritual object, whether you wish to deepen your personal practice or train in sound therapy and sound-related practices, AumVibrations accompanies you on your path.</p>
+        <p>👉 <a href="/products?type=bowls">Discover our collection of Tibetan bowls</a></p>
+        <p>To feel their vibrations in person, <a href="/info/essayer-bols">book an appointment</a> and come and choose your bowl at our home in Cucq (62780).</p>
       `
     },
     'essayer-bols': {
-      title: 'Try Our Tibetan Bowls – By Appointment',
+      title: 'Come and try our Tibetan Bowls by appointment',
       content: `
-        <p class="lead">Prefer to hear the song of a bowl and feel its resonance in your hands before making your decision?</p>
-        <p>We welcome you with joy at our <strong>AumVibrations</strong> studio for a personalised trial session. To offer you a premium experience, we receive you exclusively by appointment at our Cucq address (62780). Our space is a private and serene reception area (not a traditional shop) — these meetings are entirely dedicated to discovery, listening and selection of your future sacred instruments.</p>
+        <p class="lead">Prefer to hear the sound of a bowl, feel its vibration and hold it in your hands before making your decision?</p>
+        <p>We welcome you with joy at our <strong>AumVibrations</strong> studio for a personalised trial session.</p>
 
-        <h3>A privileged moment, without rush</h3>
-        <p>Finding the instrument or object that vibrates in unison with you takes time. When we set a date together, that moment is entirely reserved for you. You enjoy a calm atmosphere, conducive to feeling, while benefiting from our guidance and practitioner advice.</p>
+        <h3>📍 A private and serene setting</h3>
+        <p>To offer you a privileged experience, we receive you exclusively by appointment at our studio in Cucq (62780). As our space is not a traditional shop, these meetings are entirely dedicated to listening, feeling and selecting your future sacred instruments.</p>
 
-        <h3>How to book your moment?</h3>
-        <p>To plan your visit and come choose your pieces, simply contact us by phone or email:</p>
+        <h3>✨ A privileged moment, without rush</h3>
+        <p>Finding the bowl or spiritual object that vibrates in harmony with you takes time and presence. When we set an appointment together:</p>
+        <ul class="highlights">
+          <li>🤫 <strong>Calm atmosphere:</strong> the time slot is entirely reserved for you, so you can try the instruments in complete tranquillity.</li>
+          <li>🤲 <strong>Listening & feeling:</strong> take the time to make each bowl sing and to feel its resonance.</li>
+          <li>🌿 <strong>Personalised advice:</strong> benefit from our guidance and our practitioner expertise to help you choose.</li>
+        </ul>
+
+        <h3>📞 How to book your visit?</h3>
+        <p>To plan your visit and choose your instruments in the best conditions, contact us directly:</p>
         <div class="contact-cards">
-          <a class="contact-card" href="tel:+330755626684">
-            <span class="contact-card-label">Phone</span>
+          <a class="contact-card" href="tel:+33755626684">
+            <span class="contact-card-label">📱 Phone (call or SMS)</span>
             <span class="contact-card-value">07 55 62 66 84</span>
           </a>
           <a class="contact-card" href="mailto:info@aumvibrations.com">
-            <span class="contact-card-label">Email</span>
+            <span class="contact-card-label">✉️ Email</span>
             <span class="contact-card-value">info&#64;aumvibrations.com</span>
           </a>
         </div>
+        <p>📍 <strong>Address:</strong> 800 avenue de la Libération, 62780 Cucq</p>
       `
     }
   },
   fr: {
     payments: {
-      title: 'Paiement sécurisé',
+      title: 'Paiement 100% sécurisé',
       content: `
-        <h2>Le service 3D Secure – La sécurité de vos achats par internet</h2>
-        <h3>Une authentification plus forte pour votre sécurité</h3>
-        <p>Visa et MasterCard ont mis en place le programme « 3D Secure » (3DS) pour lutter contre la fraude. Pendant la transaction, le porteur de la carte bancaire est dirigé vers la page de paiement de sa banque où il doit saisir une donnée d'identification.</p>
-        <p>Cette sécurisation est matérialisée par la présence des logos Visa Secure ou Mastercard Identity Check.</p>
-        <h3>Autres modes de règlement</h3>
+        <p class="lead">Chez AumVibrations, la sécurité de vos transactions est notre priorité absolue. Effectuez vos achats en toute sérénité grâce à nos solutions de paiement cryptées et certifiées.</p>
+
+        <h3>🛡️ Le service 3D Secure — La sécurité de vos achats en ligne</h3>
+        <p>Afin de lutter efficacement contre la fraude et les utilisations abusives de cartes bancaires, nous appliquons le protocole 3D Secure (3DS) déployé par Visa et MasterCard.</p>
+        <p><strong>Comment ça marche ?</strong> Lors de votre commande, vous êtes automatiquement dirigé vers l'interface sécurisée de votre banque afin de valider votre identité (via votre application bancaire, un code unique SMS ou une validation biométrique).</p>
+        <p class="note"><strong>✅ Garantie de sécurité :</strong> cette protection renforcée est certifiée par la présence des badges officiels Visa Secure et Mastercard Identity Check.</p>
+
+        <h3>💳 Nos modes de règlement disponibles</h3>
+        <p>Nous mettons à votre disposition plusieurs moyens de paiement simples et sécurisés pour valider votre commande :</p>
         <ul>
-          <li><strong>Carte bancaire</strong> (via le module Stripe – sécurisé et crypté)</li>
-          <li><strong>Virement bancaire</strong> (nous contacter)</li>
-          <li><strong>PayPal</strong></li>
+          <li><strong>💳 Carte Bancaire (Stripe) :</strong> cartes Visa, MasterCard et American Express. Traitement immédiat via un protocole de chiffrement SSL hautement sécurisé.</li>
+          <li><strong>🅿️ PayPal :</strong> réglez rapidement et en toute sécurité avec votre compte PayPal ou en 4x sans frais selon votre éligibilité.</li>
+          <li><strong>🏦 Virement Bancaire :</strong> disponible pour les commandes spécifiques. Contactez-nous par e-mail pour obtenir nos coordonnées bancaires (RIB).</li>
         </ul>
-        <p>Pour plus d'informations, consultez les <a href="/info/terms">conditions générales de vente</a>.</p>
+
+        <p>📄 Pour toute question complémentaire sur la facturation ou nos modalités, vous pouvez consulter nos <a href="/info/terms">Conditions Générales de Vente (CGV)</a>.</p>
       `
     },
     shipping: {
       title: 'Livraisons et retours',
       content: `
-        <h3>Le transport de votre colis</h3>
-        <p>Les frais de port sont calculés automatiquement en fonction de votre adresse de livraison et du poids des articles sélectionnés. <strong>Les frais de port sont offerts pour les commandes à plus de 200€ d'achats</strong> (France Métropolitaine uniquement).</p>
-        <p>Les colis sont généralement expédiés en 24-48h après réception de votre paiement.</p>
-        <h3>Mode d'expédition</h3>
-        <ul>
-          <li>Livraison à domicile en Colissimo en France Métropolitaine, Corse, DOM-TOM et étranger.</li>
-          <li><strong>Retrait gratuit en boutique</strong> à notre atelier de Cucq (800 avenue de la Libération, 62780 Cucq) — sur rendez-vous (RDV) uniquement. Choisissez « Retrait en boutique » lors du paiement, aucun frais de port n'est appliqué.</li>
+        <h3>🚚 Le transport de votre colis</h3>
+        <p>Les frais de port sont calculés automatiquement lors de votre commande, en fonction de l'adresse de livraison et du poids de vos articles.</p>
+        <ul class="highlights">
+          <li>🎁 <strong>Livraison offerte pour toute commande supérieure à 200 € d'achats</strong> (France Métropolitaine uniquement).</li>
+          <li>⚡ <strong>Expédition rapide :</strong> vos colis sont préparés et expédiés sous 24 à 48 h après réception de votre paiement.</li>
         </ul>
-        <p>Nous vous fournirons dès que possible un lien pour suivre en ligne la livraison de votre colis.</p>
-        <p>Les frais d'expédition comprennent l'emballage, la manutention et les frais postaux. Nous vous conseillons de regrouper vos achats en une unique commande. Un soin particulier est apporté aux colis contenant des produits fragiles.</p>
-        <h3>Procédure de retour</h3>
-        <p>Si vous souhaitez effectuer un retour, merci de nous contacter au préalable : <strong>07 55 62 68 64</strong> ou <strong>info@aumvibrations.com</strong>.</p>
-        <p>Si votre produit est abîmé ou défectueux, envoyez-nous une photo par email et nous vous proposerons des solutions (échange, avoir, remboursement).</p>
-        <p>Si vous regrettez simplement votre achat, les frais de retour seront à votre charge (délai légal de rétractation : 14 jours). Adresse de retour :</p>
-        <p><strong>AumVibrations – Catharina PAWELA MITTAL<br>800 avenue de la libération<br>62780 Cucq</strong></p>
-        <h3>Garantie Échange Illimité</h3>
-        <p>Chez AumVibrations, nous sommes tellement convaincus de la qualité de nos instruments que nous vous offrons une sécurité absolue. Vous souhaitez monter en gamme, changer de note, évoluer vers un autre bol ? Nous reprenons votre bol 7 métaux au prix exact où vous l'avez payé. Voir notre page <a href="/info/guarantee">Garantie Échange Illimité</a>.</p>
+
+        <h3>📦 Modes d'expédition</h3>
+        <ul>
+          <li><strong>Livraison à domicile (Colissimo) :</strong> disponible en France Métropolitaine, Corse, DOM-TOM et à l'international.</li>
+          <li><strong>📍 Retrait gratuit à notre atelier de Cucq :</strong>
+            <ul>
+              <li>Adresse : 800 avenue de la Libération, 62780 Cucq</li>
+              <li>🗓️ Sur rendez-vous uniquement.</li>
+              <li>Comment faire ? Choisissez l'option « Retrait en boutique » lors du paiement pour bénéficier des frais de port offerts.</li>
+            </ul>
+          </li>
+        </ul>
+        <p>Un lien de suivi vous sera transmis dès l'envoi de votre commande pour suivre l'acheminement de votre colis en ligne.</p>
+        <p class="note"><strong>🛡️ Soin et emballage :</strong> les frais d'expédition comprennent la préparation, la manutention et les coûts postaux. Nous apportons une attention toute particulière à l'emballage de nos instruments fragiles (bols chantants, objets spirituels). Nous vous conseillons de regrouper tous vos articles dans une seule et même commande.</p>
+
+        <h3>🔄 Procédure de retour</h3>
+        <p>Si vous souhaitez effectuer un retour, merci de nous contacter au préalable :</p>
+        <div class="contact-cards">
+          <a class="contact-card" href="tel:+33755626864">
+            <span class="contact-card-label">📞 Téléphone</span>
+            <span class="contact-card-value">07 55 62 68 64</span>
+          </a>
+          <a class="contact-card" href="mailto:info@aumvibrations.com">
+            <span class="contact-card-label">✉️ E-mail</span>
+            <span class="contact-card-value">info&#64;aumvibrations.com</span>
+          </a>
+        </div>
+        <p><strong>Cas de retour :</strong></p>
+        <ol>
+          <li><strong>Produit abîmé ou défectueux :</strong> envoyez-nous simplement une photo par e-mail dès réception. Nous vous proposerons immédiatement une solution adaptée (échange, avoir ou remboursement).</li>
+          <li><strong>Droit de rétractation (14 jours) :</strong> si vous changez d'avis, vous disposez d'un délai légal de 14 jours pour nous retourner l'article. Les frais de retour restent à votre charge.</li>
+        </ol>
+        <p>Adresse pour vos retours :</p>
+        <address class="address-card">
+          <span class="address-name">AumVibrations – Catharina PAWELA MITTAL</span>
+          800 avenue de la Libération<br>
+          62780 Cucq, France
+        </address>
+
+        <h3>🧘 Garantie Échange Illimité</h3>
+        <p>Chez AumVibrations, nous sommes convaincus de la qualité de nos instruments et souhaitons vous offrir une sérénité absolue dans votre pratique.</p>
+        <p>Vous souhaitez évoluer, changer de note ou monter en gamme ? Nous reprenons votre bol 7 métaux au prix exact auquel vous l'avez acheté.</p>
+        <p>👉 Découvrez toutes les modalités sur notre page dédiée à la <a href="/info/guarantee">Garantie Échange Illimité</a>.</p>
       `
     },
     returns: {
@@ -347,21 +570,86 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       title: 'Conditions générales de vente',
       content: `
         <h3>Dispositions générales</h3>
-        <p>Le site web www.aumvibrations.com a été conçu par Mme Catharina PAWELA MITTAL, auto-entrepreneur (SIRET : 949674329). Sauf autorisation préalable, il est interdit de copier ou de télécharger tout ou partie du site.</p>
+        <p>Le Site web www.aumvibrations.com a été conçu par Mme Catharina PAWELA MITTAL, auto-entrepreneur (SIRET : 949674329), qui est propriétaire et titulaire de l'ensemble des droits y afférents. Sauf autorisation préalable et expresse de Mme Catharina PAWELA MITTAL, il est interdit de copier ou de télécharger tout ou partie du Site ou de son contenu. Mme Catharina PAWELA MITTAL autorise cependant la création de liens hypertextes vers son site.</p>
+
         <h3>Article 1 : Les conditions générales de vente</h3>
-        <p>Les présentes conditions s'appliquent entre Mme Catharina PAWELA MITTAL, demeurant au 800 Avenue de la Libération, 62780 Cucq – France, et toute personne effectuant un achat via www.aumvibrations.com. Toute commande implique l'acceptation des présentes conditions.</p>
+        <p>Les présentes conditions générales de vente s'appliquent de façon exclusive entre Mme Catharina PAWELA MITTAL, demeurant au 800 Avenue de la Libération, 62780 Cucq - France (dénommée ci-dessous par « nous ») et toute personne (dénommée ci-dessous par « vous ») visitant ou effectuant un achat via le site www.aumvibrations.com (dénommé ci-dessous par le « site »). Par conséquent, toute prise de commande d'un produit figurant sur le site www.aumvibrations.com implique l'acceptation des présentes conditions générales de vente.</p>
+        <p>Le client reconnaît être parfaitement informé du fait que son accord concernant le contenu des présentes conditions générales ne nécessite pas la signature manuscrite de ce document, dans la mesure où le client souhaite commander en ligne les produits présentés dans le cadre de la boutique du site web. Le client dispose de la faculté de sauvegarder ou d'éditer les présentes conditions générales, ces dernières pouvant faire l'objet de modifications. Dans ce cas, les conditions applicables seront celles en vigueur sur le site à la date de la commande.</p>
+
+        <h3>Article 2 : Intégralité</h3>
+        <p>Les présentes conditions générales expriment l'intégralité des obligations des parties. En ce sens, le client est réputé accepter sans réserve l'intégralité des dispositions prévues dans ces conditions générales de vente. Mme Catharina PAWELA MITTAL s'engage pour sa part à respecter son rôle de vendeur dans le cadre desdites conditions.</p>
+
+        <h3>Article 3 : Objet</h3>
+        <p>Les présentes conditions générales ont pour objet de définir les droits et obligations des parties dans le cadre de la vente en ligne de biens et services proposés par Mme Catharina PAWELA MITTAL au client.</p>
+
+        <h3>Article 4 : Navigation</h3>
+        <p>Le site www.aumvibrations.com est configuré pour fonctionner de manière optimale avec les navigateurs internet en version française. Les autres versions linguistiques ne garantissent pas un affichage précis du descriptif des produits.</p>
+
         <h3>Article 5 : Expéditions et Livraisons</h3>
-        <p>Les produits sont livrés à l'adresse indiquée sur le formulaire de commande. Vérifiez l'exactitude avant validation. Envois via La Poste (Colissimo avec suivi). Expédition sous 2 jours ouvrés. Livraison offerte dès 200€ (France Métropolitaine).</p>
+        <p>Les produits sont livrés à l'adresse indiquée par le consommateur sur le formulaire de commande. Il est impératif que le client vérifie l'exactitude de l'adresse souhaitée avant de valider la commande. Aucune modification d'adresse ne pourra être apportée après la validation de la commande.</p>
+        <p>Nous travaillons essentiellement avec La Poste et tous nos envois bénéficient d'un suivi (Colissimo). Nos envois se font à réception et validation de votre paiement. Dès l'expédition effectuée, vous serez immédiatement informé par e-mail avec votre numéro de suivi joint.</p>
+        <p><strong>5-1 — Les délais d'expédition</strong><br>www.aumvibrations.com accepte les commandes dans la limite des stocks disponibles. La commande sera préparée et expédiée au plus tard dans un délai de 2 jours ouvrés à compter de la validation définitive du paiement. Les délais de transport postaux sont mentionnés à titre indicatif et ne peuvent en aucun cas être contractuellement garantis. Les expéditions se font du lundi au samedi inclus (sauf jours fériés).</p>
+        <p><strong>5-2 — Les tarifs</strong><br>Nous appliquons les tarifs officiels de Colissimo, auxquels s'ajoute une participation forfaitaire aux frais de manutention et d'emballage sécurisé. Le montant exact des frais de port dépend du lieu de livraison et du poids total du colis ; il est calculé automatiquement et communiqué de manière transparente avant la validation définitive de votre commande. La livraison standard est offerte pour toute commande supérieure ou égale à 200 euros (valable pour la France Métropolitaine uniquement).</p>
+        <p><strong>5-3 — Réception des marchandises</strong><br>Les marchandises voyagent aux risques et périls du destinataire. En cas d'avaries constatées sur le colis, les réserves d'usage doivent être formulées immédiatement auprès du transporteur responsable de leur acheminement.</p>
+        <p>Le client est seul responsable des mentions relatives au nom et à l'adresse du destinataire (complément d'adresse, code porte, étage, téléphone). www.aumvibrations.com ne pourra être tenue responsable d'un retour de livraison dû à une erreur ou un manque d'information. En cas de réexpédition nécessaire pour cause d'adresse erronée ou incomplète, les nouveaux frais de port seront intégralement facturés au client. Les commandes indiquant une adresse en boîte postale ne pourront pas être prises en compte.</p>
+
+        <h3>Article 6 : Documents contractuels</h3>
+        <p>Le présent contrat est formé, par ordre hiérarchique décroissant, par : les présentes conditions générales, le bon de commande, et la facture.</p>
+
+        <h3>Article 7 : Entrée en vigueur — Durée</h3>
+        <p>Les présentes conditions générales entrent en vigueur à la date de validation de la commande en ligne. Elles sont conclues pour la durée nécessaire à la fourniture des biens et services souscrits, jusqu'à l'extinction des garanties.</p>
+
+        <h3>Article 8 : Conditions pour effectuer une commande</h3>
+        <p>Le client déclare être âgé d'au moins 18 ans et avoir la capacité juridique (ou être titulaire d'une autorisation parentale) lui permettant d'effectuer une commande sur le site. Les produits acquis sur le site sont réservés à une utilisation personnelle, sans rapport direct avec une activité professionnelle de revente.</p>
+
+        <h3>Article 9 : Signature électronique et validation de commande</h3>
+        <p>Le « double clic » associé à la procédure d'authentification et de validation de la commande constitue une signature électronique. Cette signature électronique a, entre les parties, la même valeur juridique qu'une signature manuscrite.</p>
+
         <h3>Article 10 : Modes de Paiement</h3>
-        <p>Carte Bancaire (SSL via Stripe), PayPal, virement bancaire (sur demande).</p>
+        <p>Pour être validée et expédiée, toute commande doit faire l'objet d'un règlement intégral (100 % du montant affiché). Les règlements s'effectuent au choix par :</p>
+        <ul>
+          <li><strong>Carte Bancaire :</strong> via le système sécurisé et crypté (SSL) fourni par notre prestataire Stripe. Aucun numéro de carte ne transite ni n'est stocké sur nos serveurs.</li>
+          <li><strong>Compte PayPal :</strong> via l'interface sécurisée de PayPal.</li>
+          <li><strong>Virement bancaire :</strong> sur demande expresse en nous contactant au préalable.</li>
+        </ul>
+        <p>Mme Catharina PAWELA MITTAL se réserve le droit de suspendre ou d'annuler toute gestion de commande et toute livraison en cas de non-paiement, d'incident de paiement, ou de litige préexistant avec un client.</p>
+
+        <h3>Article 11 : Preuve de la transaction</h3>
+        <p>Les registres informatisés, conservés dans les systèmes de www.aumvibrations.com dans des conditions raisonnables de sécurité, seront considérés comme les preuves des communications, des commandes et des paiements intervenus entre les parties.</p>
+
         <h3>Article 12 : Prix et Taxes</h3>
-        <p>Prix en euros, hors frais de port. TVA non applicable (art. 293 B du CGI – statut micro-entrepreneur).</p>
+        <p>Les prix sont affichés sur le site en euros, hors participation aux frais de port. La T.V.A. n'est pas applicable sur les produits vendus sur le site, conformément au statut de micro-entrepreneur de Mme Catharina PAWELA MITTAL : « TVA non applicable, art. 293 B du CGI ». Les factures sont donc émises hors taxes (HT).</p>
+
         <h3>Article 13 : Réclamations et Retours</h3>
-        <p>Ouvrez votre colis en présence du livreur. Signalez toute avarie immédiatement. Les erreurs de livraison doivent être signalées par email le jour même ou le premier jour ouvré suivant.</p>
+        <p><strong>a —</strong> Lors de la réception de votre colis, il est impératif de l'ouvrir en présence du livreur ou du préposé de la Poste. Si des articles sont cassés ou endommagés, vous devez impérativement refuser le colis en inscrivant des réserves précises sur le bordereau (la mention « sous réserve de déballage » n'a aucune valeur légale). Rendez-vous immédiatement dans votre bureau de poste pour faire établir un constat de détérioration ou spoliation, et transmettez-nous une copie de ce document par e-mail.</p>
+        <p><strong>b —</strong> Toute erreur de livraison ou non-conformité des produits par rapport au bon de commande doit nous être signalée par e-mail le jour même de la livraison ou au plus tard le premier jour ouvré suivant la livraison. Toute réclamation formulée au-delà de ce délai sera rejetée.</p>
+        <p><strong>c —</strong> En cas d'erreur de notre part ou de produit reçu cassé (et constaté selon la procédure de l'article 13-a), les frais de retour seront intégralement pris en charge ou remboursés par Mme Catharina PAWELA MITTAL.</p>
+        <p><strong>d —</strong> Tout produit à échanger ou à rembourser devra nous être retourné dans les 8 jours ouvrés suivant notre accord, dans son intégralité, avec ses accessoires, et dans son emballage d'origine en parfait état, par envoi suivi.</p>
+
+        <h3>Article 14 : Réserve de propriété</h3>
+        <p>Les biens livrés demeurent la propriété exclusive de Mme Catharina PAWELA MITTAL jusqu'au paiement intégral du prix de la commande.</p>
+
         <h3>Article 15 : Droit de rétractation</h3>
-        <p>Délai de 14 jours calendaires à compter de la réception. Retour à vos frais, dans l'emballage d'origine, en parfait état avec accessoires (maillet, coussin). Remboursement sous 14 jours après réception et contrôle.</p>
-        <h3>Article 17 : Litiges</h3>
-        <p>Conditions soumises à la loi française. En cas de litige, solution amiable en priorité. À défaut, tribunal compétent : Boulogne-sur-Mer.</p>
+        <p>Conformément à la législation, le client dispose d'un délai de rétractation de 14 jours calendaires à compter du jour de la réception de sa commande pour retourner, à ses frais, un produit qui ne lui conviendrait pas. Seuls seront repris les produits renvoyés dans leur intégralité (incluant les accessoires comme le maillet et le coussin), dans leur emballage d'origine intact, et en parfait état de revente. Tout produit abîmé ou incomplet ne sera ni remboursé ni échangé.</p>
+        <p>Mme Catharina PAWELA MITTAL effectuera le remboursement des sommes versées dans un délai de 14 jours après réception et contrôle du produit retourné. Le remboursement s'effectuera par le même moyen de paiement que celui utilisé lors de la commande (re-crédit Stripe ou PayPal, ou virement). Pour les clients hors de France, le remboursement se fera exclusivement par PayPal (ou par virement bancaire moyennant la déduction de 25 euros de frais de virement internationaux).</p>
+        <p><strong>Formulaire type de rétractation</strong> (à envoyer par e-mail à info@aumvibrations.com) :</p>
+        <div class="note">
+          <p>À l'attention de : Mme Catharina PAWELA MITTAL — 800 Avenue de la Libération, 62780 Cucq</p>
+          <p>Je/Nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la vente du bien ci-dessous :</p>
+          <ul>
+            <li>Commandé le (*) / Reçu le (*) : ...........................................</li>
+            <li>Numéro de commande : ...........................................</li>
+            <li>Nom du/des consommateur(s) : ...........................................</li>
+            <li>Adresse du/des consommateur(s) : ...........................................</li>
+          </ul>
+          <p><em>(*) Rayez la mention inutile.</em></p>
+        </div>
+
+        <h3>Article 16 : Responsabilité et Force Majeure</h3>
+        <p>Mme Catharina PAWELA MITTAL ne saurait être tenue pour responsable de l'inexécution du contrat en cas de force majeure (grèves totale ou partielle des services postaux, blocages des transports, catastrophes naturelles, incendies, tempêtes, inondations, ou défaillances des réseaux de télécommunication externes). La responsabilité de la boutique ne pourra pas non plus être engagée en cas de légères variations artisanales non substantielles entre les photographies des articles (pièces uniques faites à la main) et les produits livrés.</p>
+
+        <h3>Article 17 : Litiges et Droit applicable</h3>
+        <p>Les présentes CGV sont soumises à la loi française. En cas de litige, le client s'adressera en priorité à Mme Catharina PAWELA MITTAL à <strong>info@aumvibrations.com</strong> pour trouver une solution amiable. À défaut d'accord amiable, les litiges relèvent de la compétence des tribunaux français conformément aux règles du Code de la consommation et du Code de procédure civile.</p>
       `
     },
     privacy: {
@@ -408,20 +696,36 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     'legal-notice': {
       title: 'Mentions légales',
       content: `
-        <h2>Éditeur du Site et Propriété intellectuelle</h2>
-        <p>Ce site internet est la propriété exclusive de Mme Catharina PAWELA MITTAL, micro-entrepreneur, résidant au 800 Avenue de la Libération, 62780 Cucq – France (SIRET : 949674329).</p>
-        <p>Tous les droits relatifs au site, au concept et aux services de www.aumvibrations.com, incluant les textes, logos, créations graphiques, photographies, éléments sonores, arborescence, codes et chartes graphiques appartiennent exclusivement à Mme Catharina PAWELA MITTAL.</p>
-        <h3>Protection des données personnelles (RGPD)</h3>
-        <p>En application du RGPD, les utilisateurs disposent des droits suivants :</p>
+        <h3>1. Éditeur du Site & Propriété Intellectuelle</h3>
+        <p>Le présent site internet www.aumvibrations.com est la propriété exclusive de Mme Catharina PAWELA MITTAL, exerçant sous le statut d'entrepreneur individuel.</p>
         <ul>
-          <li><strong>Droit d'accès :</strong> Écrivez-nous par e-mail avec une preuve d'identité.</li>
-          <li><strong>Droit de rectification :</strong> Demandez la mise à jour de données inexactes.</li>
-          <li><strong>Droit de suppression et de limitation :</strong> Demandez la suppression ou la restriction du traitement.</li>
-          <li><strong>Droit d'opposition :</strong> Opposez-vous au traitement dans les cas prévus par la réglementation.</li>
+          <li><strong>Siège social / Adresse :</strong> 800 Avenue de la Libération, 62780 Cucq – France</li>
+          <li><strong>Numéro SIRET :</strong> 949 674 329 00012</li>
+          <li><strong>Contact e-mail :</strong> info@aumvibrations.com</li>
+          <li><strong>Contact téléphone :</strong> 07 55 62 66 84</li>
         </ul>
-        <p>Contact : <strong>info@aumvibrations.com</strong></p>
-        <h3>Gestion des Cookies</h3>
-        <p>Le site utilise des cookies pour faciliter la navigation, mémoriser vos identifiants et sauvegarder votre panier. Vous pouvez désactiver les cookies à tout moment via les paramètres de votre navigateur.</p>
+        <p><strong>Droits d'auteur & Propriété intellectuelle :</strong> l'ensemble des contenus présents sur ce site (textes, logos, visuels, photographies, extraits sonores, arborescence, chartes graphiques et codes) est protégé par le Code de la propriété intellectuelle. Toute reproduction, représentation, modification ou adaptation, totale ou partielle, sans l'accord écrit préalable de Mme Catharina PAWELA MITTAL est strictement interdite.</p>
+
+        <h3>2. Protection des Données Personnelles (RGPD)</h3>
+        <p>Conformément au Règlement Général sur la Protection des Données (RGPD) et à la loi Informatique et Libertés, nous nous engageons à préserver la confidentialité de vos informations personnelles.</p>
+        <p><strong>Vos droits concernant vos données :</strong></p>
+        <ul>
+          <li><strong>Droit d'accès :</strong> vous pouvez obtenir la communication des données vous concernant sur simple demande accompagnée d'un justificatif d'identité.</li>
+          <li><strong>Droit de rectification :</strong> vous pouvez demander la mise à jour ou la correction de données inexactes.</li>
+          <li><strong>Droit d'effacement & de limitation :</strong> vous pouvez demander la suppression de vos données ou restreindre leur traitement dans les limites prévues par la loi.</li>
+          <li><strong>Droit d'opposition :</strong> vous pouvez vous opposer à tout moment au traitement de vos données à des fins de prospection commerciale.</li>
+        </ul>
+        <p class="note">📩 <strong>Exercer vos droits :</strong> pour toute demande, contactez-nous par e-mail à <strong>info@aumvibrations.com</strong>.</p>
+
+        <h3>3. Gestion des Cookies</h3>
+        <p>Afin de vous offrir la meilleure expérience de navigation possible, notre site utilise des cookies.</p>
+        <p><strong>À quoi servent nos cookies ?</strong></p>
+        <ul>
+          <li>Facilitation de la navigation et mémorisation de vos préférences.</li>
+          <li>Gestion et sauvegarde de votre panier d'achat.</li>
+          <li>Analyse anonyme de la fréquentation du site pour améliorer nos services.</li>
+        </ul>
+        <p><strong>Gestion de vos préférences :</strong> vous pouvez à tout moment accepter, refuser ou personnaliser le dépôt des cookies directement via la bannière de consentement du site ou en modifiant les paramètres de votre navigateur internet.</p>
       `
     },
     guarantee: {
@@ -464,30 +768,65 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     'nos-conseils': {
       title: 'Notre Guide d\'Achat — Conseils, FAQ & Blog',
       content: `
-        <p>Bienvenue dans notre espace de partage. Vous trouverez ici toutes les réponses pour vous guider dans l'utilisation, le choix et la compréhension de vos bols tibétains.</p>
+        <p class="lead">Bienvenue dans notre espace de partage. Vous trouverez ici toutes les clés pour vous guider dans le choix, la compréhension et l'utilisation de vos bols tibétains.</p>
+
         <h3>1. Les bols sont-ils en 7 métaux et quels sont ces métaux ?</h3>
-        <p>Oui, nos bols de qualité supérieure sont martelés de façon traditionnelle en respectant l'alliage ancestral des 7 métaux planétaires : l'or (Soleil), l'argent (Lune), le mercure (Mercure), le cuivre (Vénus), le fer (Mars), l'étain (Jupiter) et le plomb (Saturne).</p>
-        <p>Nous travaillons étroitement avec des familles d'artisans en Inde et au Népal qui transmettent ce savoir-faire depuis plusieurs générations.</p>
-        <h3>2. Comment faire chanter un bol tibétain ?</h3>
-        <p><strong>La posture :</strong> Posez le bol bien à plat sur son coussin support ou dans la paume de votre main ouverte (ne pas entourer les parois avec vos doigts).</p>
-        <p><strong>L'éveil :</strong> Donnez un léger coup feutré sur le bord extérieur avec le maillet.</p>
-        <p><strong>Le chant :</strong> Placez le bâton contre le bord extérieur (incliné à ~45°). Tournez lentement avec une pression ferme et constante. C'est la friction régulière, et non la vitesse, qui fait monter le chant. Si le bâton sautille ou grince, ralentissez et augmentez la pression.</p>
-        <h3>3. Comment bien choisir son bol tibétain ?</h3>
-        <p><strong>Le poids et la taille :</strong> Petits bols (200g–500g) = sons aigus pour la concentration. Grands bols (1kg+) = vibrations graves et profondes pour l'ancrage.</p>
-        <p><strong>L'usage :</strong> Méditation/yoga = bol moyen. Pratique thérapeutique = set de bols 7 métaux martelés.</p>
-        <p><strong>Le ressenti :</strong> Écoutez les enregistrements sur nos fiches produits. Laissez-vous guider par votre intuition.</p>
-        <h3>4. La correspondance des 7 Chakras avec les 7 notes</h3>
+        <p>Oui, absolument. Nos bols de qualité supérieure sont martelés à la main selon la tradition ancestrale, en respectant l'alliage symbolique des 7 métaux planétaires :</p>
         <ul>
-          <li><strong>DO :</strong> Chakra Racine (Muladhara) – Ancrage, sécurité</li>
-          <li><strong>RÉ :</strong> Chakra Sacré (Svadhisthana) – Créativité, émotions</li>
-          <li><strong>MI :</strong> Plexus Solaire (Manipura) – Confiance, force intérieure</li>
-          <li><strong>FA :</strong> Chakra du Cœur (Anahata) – Amour, compassion</li>
-          <li><strong>SOL :</strong> Chakra de la Gorge (Vishuddha) – Communication, expression</li>
-          <li><strong>LA :</strong> Troisième Œil (Ajna) – Intuition, clarté mentale</li>
-          <li><strong>SI :</strong> Chakra Couronne (Sahasrara) – Spiritualité, connexion</li>
+          <li>☀️ Or — Soleil</li>
+          <li>🌙 Argent — Lune</li>
+          <li>☿ Mercure — Mercure</li>
+          <li>♀ Cuivre — Vénus</li>
+          <li>♂ Fer — Mars</li>
+          <li>♃ Étain — Jupiter</li>
+          <li>♄ Plomb — Saturne</li>
         </ul>
-        <h3>5. Comment nettoyer un bol chantant tibétain ?</h3>
-        <p>Utilisez de l'eau tiède savonneuse, un peu de vinaigre blanc ou du jus de citron avec un chiffon doux non abrasif. Rincez abondamment et séchez immédiatement pour éviter l'oxydation. Ne stockez jamais vos bols dans un environnement humide.</p>
+        <p class="note"><strong>🤝 Savoir-faire artisanal :</strong> nous travaillons en direct avec des familles d'artisans en Inde et au Népal qui perpétuent ce savoir-faire unique depuis plusieurs générations.</p>
+
+        <h3>2. Comment faire chanter un bol tibétain ?</h3>
+        <p>Faire chanter un bol demande un geste doux et régulier. Voici les 3 étapes essentielles :</p>
+        <ol class="steps">
+          <li><strong>🖐️ La posture</strong><br>Posez le bol bien à plat sur son coussin ou dans la paume de votre main ouverte (attention à ne pas bloquer les parois avec vos doigts).</li>
+          <li><strong>🔔 L'éveil</strong><br>Donnez un léger coup feutré sur le bord extérieur avec le maillet pour initialiser la vibration.</li>
+          <li><strong>🌀 Le chant</strong><br>Inclinez le bâton à environ 45° contre le bord extérieur. Tournez lentement avec une pression ferme et constante.<br><em>Conseil : c'est la friction régulière, et non la vitesse, qui fait monter le chant. Si le bâton sautille ou grince, ralentissez et appuyez un peu plus fort.</em></li>
+        </ol>
+
+        <h3>3. Comment bien choisir son bol tibétain ?</h3>
+        <ul>
+          <li><strong>⚖️ Selon le poids et la taille :</strong>
+            <ul>
+              <li>Petits bols (200 g – 600 g) : souvent des sons plus aigus, bien pour la concentration et l'éveil.</li>
+              <li>Bols moyens à grands (1 kg et +) : vibrations plus graves et profondes, parfaites pour la concentration, l'ancrage et la relaxation.</li>
+            </ul>
+          </li>
+          <li><strong>🧘 Selon votre usage :</strong>
+            <ul>
+              <li>Méditation & Yoga : un bol moyen (600 g – 1200 g) polyvalent est idéal.</li>
+              <li>Soins & Sonothérapie : choisissez les bols selon les fréquences souhaitées.</li>
+            </ul>
+          </li>
+          <li><strong>🎧 Selon votre ressenti :</strong> écoutez les extraits audio disponibles sur chaque fiche produit et laissez-vous guider par votre intuition.</li>
+        </ul>
+
+        <h3>4. Correspondance des 7 Chakras et des 7 Notes</h3>
+        <p>Chaque note de musique entre en résonance avec un centre énergétique spécifique :</p>
+        <ul>
+          <li>🔴 <strong>DO — Chakra Racine (Muladhara) :</strong> ancrage, sécurité & stabilité</li>
+          <li>🟠 <strong>RÉ — Chakra Sacré (Svadhisthana) :</strong> créativité, émotions & vitalité</li>
+          <li>🟡 <strong>MI — Plexus Solaire (Manipura) :</strong> confiance en soi & force intérieure</li>
+          <li>🟢 <strong>FA — Chakra du Cœur (Anahata) :</strong> amour, compassion & harmonie</li>
+          <li>🔵 <strong>SOL — Chakra de la Gorge (Vishuddha) :</strong> communication & expression de soi</li>
+          <li>🟣 <strong>LA — Troisième Œil (Ajna) :</strong> intuition, clarté mentale & vision</li>
+          <li>⚪ <strong>SI — Chakra Couronne (Sahasrara) :</strong> connexion spirituelle & conscience</li>
+        </ul>
+
+        <h3>5. Comment entretenir et nettoyer son bol chantant ?</h3>
+        <p>Pour préserver l'éclat et la sonorité de votre instrument :</p>
+        <ul>
+          <li>🧼 <strong>Nettoyage :</strong> utilisez de l'eau tiède savonneuse avec un peu de jus de citron ou de vinaigre blanc, en frottant doucement à l'aide d'un chiffon doux non abrasif.</li>
+          <li>💧 <strong>Séchage :</strong> rincez abondamment et séchez immédiatement avec une serviette propre pour éviter les traces d'eau et l'oxydation.</li>
+          <li>☀️ <strong>Stockage :</strong> conservez votre bol dans un endroit sec, à l'abri de l'humidité.</li>
+        </ul>
       `
     },
     'nos-formations': {
@@ -512,47 +851,62 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     'qui-nous-sommes': {
       title: 'Qui sommes-nous ?',
       content: `
-        <h3>Bienvenue chez AumVibrations</h3>
-        <p>AumVibrations est le fruit de notre propre parcours de vie, profondément nourri par le yoga, l'Ayurveda et les traditions ancestrales.</p>
-        <p>Nous sommes Catharina et Arpit, deux passionnés de yoga, de méditation et de bien-être naturel. Issus de deux cultures riches et complémentaires – l'Inde et la France –, nous partageons depuis près de 20 ans la même voie : celle de l'harmonie, de la sagesse et du soin à travers des pratiques authentiques.</p>
-        <p>Arpit a grandi en Inde, plongé dès son plus jeune âge au cœur de la culture yogique et ayurvédique. Installé en France depuis 2008, il enseigne le yoga et transmet avec passion son expertise en sonothérapie et en méditation.</p>
-        <p>Catharina, quant à elle, est professeur de yoga depuis plus de 10 ans. Animée par l'amour des soins naturels, des remèdes traditionnels et d'un mode de vie en harmonie avec la nature.</p>
-        <h3>Pourquoi cette boutique ?</h3>
-        <p>Nous avons souvent constaté que nos élèves se sentaient perdus lorsqu'ils cherchaient des bols tibétains et des accessoires de yoga de qualité à des prix justes. Avec AumVibrations, nous avons à cœur de vous proposer des objets rigoureusement sélectionnés pour accompagner votre pratique.</p>
-        <p>Plus qu'une simple boutique, AumVibrations est le reflet de notre quotidien : un mode de vie simple, conscient et inspiré par les philosophies yogiques. Nous sélectionnons chaque pièce en lien direct avec des artisans passionnés en Inde et au Népal.</p>
-        <h3>Pourquoi "AumVibrations" ?</h3>
-        <p>Le son AUM est le symbole universel de l'unité, du son primordial. À travers AumVibrations, notre souhait est que chaque objet que nous vous transmettons devienne un ancrage pour vous reconnecter à vous-même.</p>
-        <h3>Nos Engagements</h3>
+        <h2>L'Esprit d'AumVibrations</h2>
+        <p class="lead">AumVibrations est né de notre passion pour le yoga, l'Ayurvéda, le son et les traditions ancestrales.</p>
+        <p>Nous sommes Catharina et Arpit. Enrichis par nos deux cultures, l'Inde et la France, nous partageons depuis près de 20 ans une même quête d'harmonie et de transmission. Arpit a grandi en Inde où il s'est formé pour transmettre le yoga, la sonothérapie et la méditation. Catharina, également professeure de yoga, y apporte sa passion pour les soins naturels et les approches holistiques.</p>
+
+        <h3>Notre Mission & Nos Engagements</h3>
+        <p>AumVibrations est bien plus qu'une boutique : c'est un espace dédié au son, aux vibrations, au bien-être et à la transmission des traditions ancestrales.</p>
+        <p>Nous avons créé cet espace pour proposer des objets authentiques et de qualité — bols tibétains, malas, statues et accessoires liés à l'Ayurvéda — mais aussi pour transmettre les connaissances et les pratiques qui leur donnent tout leur sens.</p>
         <ul>
-          <li><strong>Authenticité :</strong> Vous offrir uniquement des produits artisanaux de haute qualité.</li>
-          <li><strong>Éthique :</strong> Valoriser et soutenir directement le savoir-faire des artisans locaux en Inde et au Népal.</li>
-          <li><strong>Partage :</strong> Vous accompagner avec sincérité et bienveillance dans votre quête de bien-être naturel.</li>
+          <li><strong>Bols tibétains authentiques :</strong> sélectionnés et testés un par un par nos soins.</li>
+          <li><strong>Accessoires dédiés :</strong> malas 108 perles, graines de Rudraksha, bracelets, statues et objets ayurvédiques (pots Neti, cuivre), etc.</li>
+          <li><strong>Formations & transmission :</strong> nous proposons également des formations autour de la sonothérapie et de la mantra-thérapie.</li>
+          <li><strong>Éthique & Proximité :</strong> soutien direct aux artisans et accompagnement bienveillant dans le choix de vos objets et instruments.</li>
         </ul>
-        <h3>Garantie unique : L'échange illimité dans le temps</h3>
-        <p>Nous sommes tellement confiants dans la qualité de nos bols tibétains que nous vous proposons une garantie d'échange illimitée dans le temps sur tous nos bols chantants 7 métaux martelés. Chaque bol est accompagné de son Certificat d'Authenticité officiel.</p>
+
+        <h3>Prix Justes & Garantie Unique</h3>
+        <ul>
+          <li><strong>Le juste prix :</strong> des tarifs compétitifs pour une qualité que nous sélectionnons avec exigence.</li>
+          <li><strong>L'échange illimité :</strong> convaincus de la qualité de nos bols et conscients que vos besoins peuvent évoluer au fil de votre pratique, nous offrons une garantie d'échange illimitée dans le temps sur tous nos bols traditionnels.</li>
+        </ul>
+
+        <h3>Une invitation à écouter, pratiquer et transmettre</h3>
+        <p>Que vous soyez simplement à la recherche d'un bol chantant, d'un mala ou d'un objet spirituel, que vous souhaitiez approfondir votre pratique personnelle ou vous former à la sonothérapie et aux pratiques liées au son, AumVibrations vous accompagne dans votre cheminement.</p>
+        <p>👉 <a href="/products?type=bowls">Découvrir notre collection de bols tibétains</a></p>
+        <p>Pour tester leurs vibrations en personne, <a href="/info/essayer-bols">prenez rendez-vous</a> et venez choisir votre bol à notre domicile, à Cucq (62780).</p>
       `
     },
     'essayer-bols': {
       title: 'Venez essayer nos Bols Tibétains sur Rendez-vous',
       content: `
-        <p class="lead">Vous préférez écouter le chant d'un bol et ressentir sa résonance dans vos mains avant de vous décider ?</p>
-        <p>Nous vous accueillons avec joie au sein de notre studio <strong>AumVibrations</strong> pour une séance d'essai personnalisée. Afin de vous offrir une expérience privilégiée, nous vous recevons exclusivement sur rendez-vous à notre adresse de Cucq (62780). Notre espace étant un lieu d'accueil privé et serein (et non un magasin traditionnel), ces rencontres sont entièrement dédiées à la découverte, à l'écoute et à la sélection de vos futurs instruments sacrés.</p>
+        <p class="lead">Vous préférez écouter la sonorité d'un bol, ressentir sa vibration et le prendre en main avant de vous décider ?</p>
+        <p>Nous vous accueillons avec joie au sein de notre studio <strong>AumVibrations</strong> pour une séance d'essai personnalisée.</p>
 
-        <h3>Un moment privilégié, sans précipitation</h3>
-        <p>Trouver l'instrument ou l'objet qui vibre à l'unisson avec vous demande du temps. Lorsque nous fixons une date ensemble, ce moment vous est entièrement réservé. Vous profitez ainsi d'une atmosphère calme, propice au ressenti, tout en bénéficiant de notre accompagnement et de nos conseils de praticiens.</p>
+        <h3>📍 Lieu d'accueil privé & serein</h3>
+        <p>Afin de vous offrir une expérience privilégiée, nous vous recevons exclusivement sur rendez-vous à notre studio à Cucq (62780). Notre espace n'étant pas une boutique traditionnelle, ces rencontres sont entièrement dédiées à l'écoute, au ressenti et à la sélection de vos futurs instruments sacrés.</p>
 
-        <h3>Comment réserver votre moment ?</h3>
-        <p>Pour planifier votre visite et venir choisir vos pièces, contactez-nous simplement par téléphone ou par e-mail :</p>
+        <h3>✨ Un moment privilégié, sans précipitation</h3>
+        <p>Trouver le bol ou l'objet spirituel qui vibre en harmonie avec vous demande du temps et de la présence. Lorsque nous fixons un rendez-vous ensemble :</p>
+        <ul class="highlights">
+          <li>🤫 <strong>Atmosphère calme :</strong> le créneau vous est entièrement réservé pour essayer les instruments en toute quiétude.</li>
+          <li>🤲 <strong>Écoute & Ressenti :</strong> prenez le temps de faire chanter chaque bol et de ressentir sa résonance.</li>
+          <li>🌿 <strong>Conseils personnalisés :</strong> bénéficiez de notre accompagnement et de notre expertise de praticiens pour guider votre choix.</li>
+        </ul>
+
+        <h3>📞 Comment réserver votre visite ?</h3>
+        <p>Pour planifier votre venue et choisir vos instruments dans les meilleures conditions, contactez-nous directement :</p>
         <div class="contact-cards">
-          <a class="contact-card" href="tel:+330755626684">
-            <span class="contact-card-label">Téléphone</span>
+          <a class="contact-card" href="tel:+33755626684">
+            <span class="contact-card-label">📱 Téléphone (appel ou SMS)</span>
             <span class="contact-card-value">07 55 62 66 84</span>
           </a>
           <a class="contact-card" href="mailto:info@aumvibrations.com">
-            <span class="contact-card-label">E-mail</span>
+            <span class="contact-card-label">✉️ E-mail</span>
             <span class="contact-card-value">info&#64;aumvibrations.com</span>
           </a>
         </div>
+        <p>📍 <strong>Adresse :</strong> 800 avenue de la Libération, 62780 Cucq</p>
       `
     }
   }
@@ -572,6 +926,25 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       </header>
       <section class="info-wrapper">
         <div class="info-content" [innerHTML]="pageContent?.content"></div>
+
+        <!-- Demonstration video, currently only on the buying-guide page.
+             Self-hosted, so no third-party cookies and no consent prompt. -->
+        <figure
+          class="info-video"
+          [class.info-video-portrait]="video.orientation === 'portrait'"
+          *ngIf="video">
+          <div class="info-video-frame">
+            <video
+              [src]="video.src"
+              [attr.poster]="video.poster"
+              [attr.aria-label]="video.caption"
+              controls
+              playsinline
+              preload="metadata"
+              (error)="onVideoUnavailable()"></video>
+          </div>
+          <figcaption>{{ video.caption }}</figcaption>
+        </figure>
       </section>
     </div>
   `,
@@ -617,17 +990,17 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       border-radius: 16px;
       box-shadow: 0 10px 40px rgba(27, 20, 17, 0.08);
     }
-    .info-content {
+    :host ::ng-deep .info-content {
       line-height: 1.75;
       color: var(--deep);
       font-size: 1rem;
     }
-    .info-content > *:first-child { margin-top: 0; }
-    .info-content > *:last-child { margin-bottom: 0; }
-    .info-content p { margin: 0 0 1.15rem; }
+    :host ::ng-deep .info-content > *:first-child { margin-top: 0; }
+    :host ::ng-deep .info-content > *:last-child { margin-bottom: 0; }
+    :host ::ng-deep .info-content p { margin: 0 0 1.15rem; }
 
     /* ---------- Typography ---------- */
-    .info-content .lead {
+    :host ::ng-deep .info-content .lead {
       font-size: 1.12rem;
       line-height: 1.65;
       color: var(--earth);
@@ -635,14 +1008,14 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       margin-bottom: 1.5rem;
       border-bottom: 1px solid var(--border);
     }
-    .info-content h2 {
+    :host ::ng-deep .info-content h2 {
       margin: 2.25rem 0 1rem;
       color: var(--sage);
       font-size: 1.45rem;
       line-height: 1.3;
       font-weight: 600;
     }
-    .info-content h3 {
+    :host ::ng-deep .info-content h3 {
       display: flex;
       align-items: baseline;
       gap: 0.6rem;
@@ -652,7 +1025,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       line-height: 1.35;
       font-weight: 600;
     }
-    .info-content h3::before {
+    :host ::ng-deep .info-content h3::before {
       content: '';
       flex: 0 0 auto;
       width: 3px;
@@ -661,38 +1034,51 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       background: var(--sand);
       transform: translateY(0.1em);
     }
-    .info-content em { color: var(--earth); }
+    :host ::ng-deep .info-content em { color: var(--earth); }
+
+    /* ---------- Highlight callout ---------- */
+    :host ::ng-deep .info-content .note {
+      margin: 1.35rem 0;
+      padding: 1.05rem 1.25rem;
+      background: var(--mist);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--sage);
+      border-radius: 12px;
+    }
+    :host ::ng-deep .info-content .note > *:first-child { margin-top: 0; }
+    :host ::ng-deep .info-content .note > *:last-child { margin-bottom: 0; }
+    :host ::ng-deep .info-content .note ul { margin: 0.75rem 0; }
 
     /* ---------- Links ---------- */
-    .info-content a {
+    :host ::ng-deep .info-content a {
       color: var(--sage);
       font-weight: 500;
       text-decoration: none;
       border-bottom: 1.5px solid rgba(78, 110, 93, 0.35);
       transition: color 0.18s ease, border-color 0.18s ease;
     }
-    .info-content a:hover,
-    .info-content a:focus-visible {
+    :host ::ng-deep .info-content a:hover,
+    :host ::ng-deep .info-content a:focus-visible {
       color: var(--accent-dark);
       border-bottom-color: var(--accent);
     }
-    .info-content a:focus-visible {
+    :host ::ng-deep .info-content a:focus-visible {
       outline: 2px solid var(--sage);
       outline-offset: 3px;
       border-radius: 2px;
     }
 
     /* ---------- Generic lists ---------- */
-    .info-content ul,
-    .info-content ol {
+    :host ::ng-deep .info-content ul,
+    :host ::ng-deep .info-content ol {
       margin: 1.15rem 0;
       padding-left: 1.35rem;
     }
-    .info-content li { margin-bottom: 0.6rem; }
-    .info-content li::marker { color: var(--sage); }
+    :host ::ng-deep .info-content li { margin-bottom: 0.6rem; }
+    :host ::ng-deep .info-content li::marker { color: var(--sage); }
 
     /* ---------- Numbered steps ---------- */
-    .info-content ol.steps {
+    :host ::ng-deep .info-content ol.steps {
       list-style: none;
       counter-reset: step;
       margin: 1.5rem 0;
@@ -700,7 +1086,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       display: grid;
       gap: 0.85rem;
     }
-    .info-content ol.steps > li {
+    :host ::ng-deep .info-content ol.steps > li {
       counter-increment: step;
       position: relative;
       margin: 0;
@@ -709,7 +1095,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       border: 1px solid var(--border);
       border-radius: 12px;
     }
-    .info-content ol.steps > li::before {
+    :host ::ng-deep .info-content ol.steps > li::before {
       content: counter(step);
       position: absolute;
       top: 1.1rem;
@@ -725,25 +1111,25 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
-    .info-content ol.steps > li > strong:first-child {
+    :host ::ng-deep .info-content ol.steps > li > strong:first-child {
       color: var(--earth);
       font-size: 1.02rem;
     }
 
     /* ---------- Checklist ---------- */
-    .info-content ul.checks {
+    :host ::ng-deep .info-content ul.checks {
       list-style: none;
       padding: 0;
       margin: 1.25rem 0;
       display: grid;
       gap: 0.7rem;
     }
-    .info-content ul.checks > li {
+    :host ::ng-deep .info-content ul.checks > li {
       position: relative;
       margin: 0;
       padding-left: 1.9rem;
     }
-    .info-content ul.checks > li::before {
+    :host ::ng-deep .info-content ul.checks > li::before {
       content: '\\2713';
       position: absolute;
       left: 0;
@@ -759,15 +1145,33 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       font-weight: 700;
     }
 
+    /* ---------- Emoji-led highlight list (no bullet markers) ---------- */
+    :host ::ng-deep .info-content ul.highlights {
+      list-style: none;
+      padding: 0;
+      margin: 1.25rem 0;
+      display: grid;
+      gap: 0.6rem;
+    }
+    :host ::ng-deep .info-content ul.highlights > li {
+      margin: 0;
+    }
+
+    /* ---------- Nested lists ---------- */
+    :host ::ng-deep .info-content li > ul,
+    :host ::ng-deep .info-content li > ol {
+      margin: 0.5rem 0 0.25rem;
+    }
+
     /* ---------- Outcome callouts ---------- */
-    .info-content ul.outcomes {
+    :host ::ng-deep .info-content ul.outcomes {
       list-style: none;
       padding: 0;
       margin: 1.25rem 0;
       display: grid;
       gap: 0.85rem;
     }
-    .info-content ul.outcomes > li {
+    :host ::ng-deep .info-content ul.outcomes > li {
       margin: 0;
       padding: 1.05rem 1.25rem;
       border-radius: 12px;
@@ -775,15 +1179,15 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       border-left-width: 4px;
       background: var(--mist);
     }
-    .info-content ul.outcomes > li.outcome-ok {
+    :host ::ng-deep .info-content ul.outcomes > li.outcome-ok {
       border-left-color: var(--sage);
     }
-    .info-content ul.outcomes > li.outcome-no {
+    :host ::ng-deep .info-content ul.outcomes > li.outcome-no {
       border-left-color: var(--danger);
     }
 
     /* ---------- Address block ---------- */
-    .info-content .address-card {
+    :host ::ng-deep .info-content .address-card {
       display: block;
       margin: 1rem 0 0.25rem;
       padding: 1rem 1.15rem;
@@ -793,7 +1197,7 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       font-style: normal;
       line-height: 1.6;
     }
-    .info-content .address-card .address-name {
+    :host ::ng-deep .info-content .address-card .address-name {
       display: block;
       font-weight: 700;
       color: var(--earth);
@@ -801,13 +1205,13 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     }
 
     /* ---------- Contact cards ---------- */
-    .info-content .contact-cards {
+    :host ::ng-deep .info-content .contact-cards {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 0.9rem;
       margin: 1.5rem 0 0.5rem;
     }
-    .info-content .contact-card {
+    :host ::ng-deep .info-content .contact-card {
       display: flex;
       flex-direction: column;
       gap: 0.3rem;
@@ -819,20 +1223,20 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
       text-decoration: none;
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
-    .info-content .contact-card:hover,
-    .info-content .contact-card:focus-visible {
+    :host ::ng-deep .info-content .contact-card:hover,
+    :host ::ng-deep .info-content .contact-card:focus-visible {
       transform: translateY(-2px);
       border-color: var(--sage);
       box-shadow: 0 8px 22px rgba(27, 20, 17, 0.09);
     }
-    .info-content .contact-card-label {
+    :host ::ng-deep .info-content .contact-card-label {
       font-size: 0.72rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--sage);
       font-weight: 600;
     }
-    .info-content .contact-card-value {
+    :host ::ng-deep .info-content .contact-card-value {
       font-size: 1.05rem;
       font-weight: 600;
       color: var(--earth);
@@ -840,22 +1244,61 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
     }
 
     /* ---------- Tables ---------- */
-    .info-content table {
+    :host ::ng-deep .info-content table {
       width: 100%;
       border-collapse: collapse;
       margin: 1.25rem 0;
       font-size: 0.95rem;
     }
-    .info-content th,
-    .info-content td {
+    :host ::ng-deep .info-content th,
+    :host ::ng-deep .info-content td {
       border: 1px solid var(--border);
       padding: 0.7rem 0.85rem;
       text-align: left;
     }
-    .info-content th {
+    :host ::ng-deep .info-content th {
       background: var(--mist);
       color: var(--earth);
       font-weight: 600;
+    }
+
+    /* ---------- Embedded video ---------- */
+    .info-video {
+      margin: 2.5rem 0 0;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+    .info-video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--mist);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    /* Vertical clips: keep a phone-shaped frame instead of wide black bars. */
+    .info-video-portrait .info-video-frame {
+      aspect-ratio: 9 / 16;
+      max-width: 340px;
+      max-height: 70vh;
+      margin: 0 auto;
+    }
+    .info-video-frame video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      object-fit: contain;
+      background: #000;
+    }
+    .info-video figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.92rem;
+      color: var(--earth);
+      text-align: center;
     }
 
     /* ---------- Responsive ---------- */
@@ -875,23 +1318,23 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
         padding: 1.6rem 1.15rem;
         border-radius: 14px;
       }
-      .info-content {
+      :host ::ng-deep .info-content {
         line-height: 1.7;
         overflow-wrap: anywhere;
       }
-      .info-content .lead { font-size: 1.05rem; }
-      .info-content h2 { font-size: 1.25rem; }
-      .info-content h3 { font-size: 1.08rem; }
-      .info-content ol.steps > li {
+      :host ::ng-deep .info-content .lead { font-size: 1.05rem; }
+      :host ::ng-deep .info-content h2 { font-size: 1.25rem; }
+      :host ::ng-deep .info-content h3 { font-size: 1.08rem; }
+      :host ::ng-deep .info-content ol.steps > li {
         padding: 1rem 1rem 1rem 1rem;
       }
-      .info-content ol.steps > li::before {
+      :host ::ng-deep .info-content ol.steps > li::before {
         position: static;
         margin-bottom: 0.6rem;
       }
-      .info-content ul,
-      .info-content ol { padding-left: 1.2rem; }
-      .info-content table {
+      :host ::ng-deep .info-content ul,
+      :host ::ng-deep .info-content ol { padding-left: 1.2rem; }
+      :host ::ng-deep .info-content table {
         display: block;
         max-width: 100%;
         overflow-x: auto;
@@ -902,13 +1345,27 @@ const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {
 })
 export class InfoComponent implements OnInit, OnDestroy {
   pageContent: InfoContent | null = null;
+  /** Video shown under the copy, when the current page has one. */
+  video: {
+    src: string;
+    poster: string;
+    orientation: 'portrait' | 'landscape';
+    caption: string;
+  } | null = null;
   private currentPage = 'payments';
+  private videoUnavailable = false;
   private readonly subscriptions: Subscription[] = [];
 
   constructor(
     private route: ActivatedRoute,
     private translate: TranslateService
   ) {}
+
+  /** Hide the block rather than show a broken player if the file is missing. */
+  onVideoUnavailable(): void {
+    this.videoUnavailable = true;
+    this.video = null;
+  }
 
   ngOnInit(): void {
     this.subscriptions.push(
@@ -941,6 +1398,15 @@ export class InfoComponent implements OnInit, OnDestroy {
   private updatePageContent(): void {
     const lang = this.getCurrentLanguage();
     const pageData = INFO_PAGES[lang][this.currentPage];
+
+    this.video = this.currentPage === 'nos-conseils' && !this.videoUnavailable
+      ? {
+          src: GUIDE_VIDEO_SRC,
+          poster: GUIDE_VIDEO_POSTER,
+          orientation: GUIDE_VIDEO_ORIENTATION,
+          caption: GUIDE_VIDEO_CAPTION[lang]
+        }
+      : null;
 
     if (pageData) {
       this.pageContent = pageData;

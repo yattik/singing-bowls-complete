@@ -23,12 +23,12 @@ type SupportedLanguage = 'en' | 'fr';
  */
 const GUIDE_VIDEO_SRC = `${environment.mediaBaseUrl}/site/nos-conseils-faire-chanter-un-bol.mp4`;
 const GUIDE_VIDEO_POSTER = `${environment.mediaBaseUrl}/site/nos-conseils-faire-chanter-un-bol.jpg`;
-/** Current clip is vertical (716x1280), so the frame is constrained rather than 16:9. */
+/** Current clip is vertical (716x1274), so the frame is constrained rather than 16:9. */
 const GUIDE_VIDEO_ORIENTATION: 'portrait' | 'landscape' = 'portrait';
 
 const GUIDE_VIDEO_CAPTION: Record<SupportedLanguage, string> = {
-  en: 'The magic of Tibetan singing bowls',
-  fr: 'La magie des bols tibétains'
+  en: 'Demonstration: how to make a Tibetan singing bowl sing',
+  fr: 'Démonstration : comment faire chanter un bol chantant tibétain'
 };
 
 const INFO_PAGES: Record<SupportedLanguage, Record<string, InfoContent>> = {

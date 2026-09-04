@@ -34,9 +34,12 @@
     <img
       *ngIf="current.type === 'image'"
       class="lightbox-image"
+      [class.lightbox-image--loading]="isMediaLoading"
       [src]="current.src"
       [alt]="alt"
       (click)="$event.stopPropagation()"
+      (load)="onMediaSettled(current.src)"
+      (error)="onMediaSettled(current.src)"
     />
     <video
       *ngIf="current.type === 'video'"
@@ -47,7 +50,15 @@
       autoplay
       playsinline
       (click)="$event.stopPropagation()"
+      (loadeddata)="onMediaSettled(current.src)"
+      (loadedmetadata)="onMediaSettled(current.src)"
+      (suspend)="onMediaSettled(current.src)"
+      (error)="onMediaSettled(current.src)"
     ></video>
+
+    <!-- Full-size images are the slowest to arrive here, so show progress
+         instead of leaving the previous one on screen. -->
+    <app-media-loader *ngIf="isMediaLoading" tone="dark" size="44px"></app-media-loader>
   </ng-container>
 
   <button

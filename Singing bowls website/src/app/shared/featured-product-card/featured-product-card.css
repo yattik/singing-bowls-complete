@@ -41,6 +41,18 @@
   display: block;
 }
 
+/* Fade the outgoing frame while the next one loads, so the arrow click reads as
+   "working" immediately (the spinner itself is intentionally delayed). */
+.fp-card__media img,
+.fp-card__media video {
+  transition: opacity 0.2s ease;
+}
+
+.fp-card__media--loading img,
+.fp-card__media--loading video {
+  opacity: 0.55;
+}
+
 .media-fallback {
   background-size: cover !important;
   background-position: center !important;
@@ -59,6 +71,8 @@
   transform: translateY(-50%);
   opacity: 0;
   transition: opacity 0.2s ease;
+  /* Stay above the loading overlay (z-index: 1) so the arrows remain crisp. */
+  z-index: 2;
 }
 
 .fp-card:hover .media-nav {

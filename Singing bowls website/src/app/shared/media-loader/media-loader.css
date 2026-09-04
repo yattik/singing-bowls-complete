@@ -1,0 +1,75 @@
+:host {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Purely informational: never intercept clicks (card media areas are links,
+     and the detail viewer opens a lightbox on click). */
+  pointer-events: none;
+  /* Above the media, below the nav arrows / expand button (they use z-index: 2). */
+  z-index: 1;
+  /* Hold off the reveal so an instant (cached) swap never flashes a spinner. */
+  opacity: 0;
+  animation: media-loader-in 160ms ease-out 140ms forwards;
+}
+
+.media-loader__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(247, 243, 237, 0.6);
+}
+
+.media-loader__spinner {
+  position: relative;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 3px solid rgba(59, 42, 32, 0.18);
+  border-top-color: var(--sage, #4e6e5d);
+  animation: media-loader-spin 0.75s linear infinite;
+}
+
+/* Dark backdrops (lightbox, video-first layouts). */
+:host(.media-loader--dark) .media-loader__scrim {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+:host(.media-loader--dark) .media-loader__spinner {
+  border-color: rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+}
+
+@keyframes media-loader-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes media-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Reduced motion: swap the sweep for a gentle pulse, same as <app-skeleton>. */
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: none;
+    opacity: 1;
+  }
+
+  .media-loader__spinner {
+    animation: media-loader-pulse 1.4s ease-in-out infinite;
+    border-top-color: var(--sage, #4e6e5d);
+  }
+
+  @keyframes media-loader-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.4;
+    }
+  }
+}

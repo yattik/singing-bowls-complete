@@ -5,6 +5,13 @@
 shared utilities.
 
 **Utilities:**
+- `media-load-tracker.ts` — `MediaLoadTracker` class + `adjacentImageSrcs()` helper shared
+  by every media gallery. Tracks which media URLs have settled (`isLoading(src)` /
+  `markSettled(src)`) so a gallery can show a loading indicator while the next item
+  downloads, and prefetches neighbouring images (`preloadImages`, images only — videos are
+  never prefetched; no-ops without a DOM). **Keyed by `src`, not index**, so replacing the
+  product object doesn't restart the spinner and revisiting an already-seen image shows
+  none. Instantiate one per component (plain state, not a service).
 - `shipping.ts` — pure shipping-cost estimator (`calculateShipping`, `getShippingZone`,
   `SHIPPING_MAX_WEIGHT_KG`, `SHIPPING_QUOTE_EMAIL`). Weight tier × destination zone
   (`FR` / `ZONE1` EU+CH / `ZONE2` UK+non-EU Europe / `ZONE3` Rest of World); free shipping
@@ -32,7 +39,14 @@ shared utilities.
 - `image-lightbox/` — full-screen media overlay (images **and** videos) triggered from a
   product image/expand button. Inputs: `isOpen`, `media` (`LightboxMedia[]`: `type`,
   `src`, `poster?`), `startIndex`, `alt`. Output: `closed`. Supports prev/next navigation
-  (buttons + arrow keys) with a counter; dismisses on Escape or backdrop click.
+  (buttons + arrow keys) with a counter; dismisses on Escape or backdrop click. Shows
+  `<app-media-loader tone="dark">` while the next full-size item loads.
+- `media-loader/` (`<app-media-loader>`) — spinner overlay for media galleries, shown
+  while the newly selected image/video loads. Inputs: `size`, `tone` (`light` | `dark`).
+  Absolutely positioned (needs a `position: relative` parent), `pointer-events: none`,
+  `z-index: 1` (nav arrows/badges must sit at `z-index: 2`), decorative (`aria-hidden`) —
+  put `aria-busy="true"` on the media container. Its reveal is delayed ~140ms so a cached
+  swap never flashes a spinner.
 - `skeleton/` (`<app-skeleton>`) — generic shimmer placeholder primitive for building
   loading screens. Inputs: `width`, `height`, `radius`, `circle`, `aspectRatio`. Purely
   decorative (`aria-hidden`) — announce loading on the surrounding container
@@ -55,6 +69,16 @@ shared utilities.
   during a normal load. The product detail page (`products/product-detail`) is the
   reference: `*ngIf="loading; else loadedOrMissing"` renders `<app-skeleton>`s, then
   `#loadedOrMissing` shows the product or the not-found template.
+- **Media galleries (5 of them: `product-card`, `featured-product-card`,
+  `products` hero, `product-detail`, `image-lightbox`)** all rebind `[src]` on one reused
+  `<img>`/`<video>`, so the browser keeps painting the **previous** frame until the new one
+  decodes and a prev/next click looks ignored. Every gallery therefore pairs a
+  `MediaLoadTracker` with `<app-media-loader>`: bind `isMediaLoading` to the loader +
+  a `--loading` class (which fades the outgoing frame), call `markSettled(src)` from
+  `(load)`/`(loadeddata)` **and** `(error)` — an unhandled error would spin forever — and
+  prefetch neighbours after each index change. Videos also need `(loadedmetadata)` and
+  `(suspend)`: browsers that decline to preload (iOS) may never fire `loadeddata`.
+  Keep new galleries on this pattern.
 - Shared presentation is mobile-safe: catalogue/featured cards expose full-width cart
   controls and touch-sized media controls, toast stacks are viewport-bound on phones,
   confirmation dialogs become scrollable bottom sheets, the lightbox uses edge-to-edge

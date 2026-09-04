@@ -82,6 +82,12 @@
   object-fit: contain;
   border-radius: 4px;
   animation: lightboxZoomIn 0.25s ease-out;
+  transition: opacity 0.2s ease;
+}
+
+/* Dim the outgoing image while the next full-size one downloads. */
+.lightbox-image--loading {
+  opacity: 0.4;
 }
 
 .lightbox-video {

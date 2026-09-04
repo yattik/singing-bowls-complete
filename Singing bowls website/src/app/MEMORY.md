@@ -48,6 +48,10 @@ Admin children: `''` dashboard, `products`, `products/new`, `products/:id/edit`,
     touch swipe takes over).
 - `products/` — catalogue list + filters; `products/product-detail/` is the PDP.
   `products/product-catalog.ts` is the **service + taxonomy**, not a component.
+  Both the catalogue hero viewer and the PDP viewer show `<app-media-loader>` while the
+  selected image/video loads and prefetch the neighbouring images (see
+  `shared/MEMORY.md` → media galleries) — their single reused `<img>` would otherwise
+  keep showing the previous frame after a prev/next/thumbnail click.
   When a product is out of stock, the PDP shows a "notify me when back in stock" form
   (`ProductCatalogService.requestRestock`): a signed-in shopper just clicks (their
   account email is used automatically); a guest must type an email first. Success/

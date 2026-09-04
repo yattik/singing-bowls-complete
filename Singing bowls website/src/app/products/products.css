@@ -560,6 +560,18 @@
   background: #000;
 }
 
+/* Fade the outgoing frame while the next one loads, so a thumbnail click reads
+   as "working" immediately (the spinner overlay is intentionally delayed). */
+.product-hero__main img,
+.product-hero__main video {
+  transition: opacity 0.2s ease;
+}
+
+.product-hero__main--loading img,
+.product-hero__main--loading video {
+  opacity: 0.5;
+}
+
 .product-hero__fallback {
   width: 100%;
   height: 100%;

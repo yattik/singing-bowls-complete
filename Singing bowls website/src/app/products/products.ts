@@ -7,6 +7,8 @@ import { Subject, Subscription, debounceTime } from 'rxjs';
 import { CartService } from '../cart/cart';
 import { ProductCardComponent, ProductCardView } from '../shared/product-card/product-card';
 import { ProductCardSkeletonComponent } from '../shared/product-card-skeleton/product-card-skeleton';
+import { MediaLoaderComponent } from '../shared/media-loader/media-loader';
+import { MediaLoadTracker, adjacentImageSrcs } from '../shared/media-load-tracker';
 import {
   Product,
   ProductCatalogService,
@@ -34,7 +36,7 @@ export interface SortOption {
 
 @Component({
   selector: 'app-products',
-  imports: [CommonModule, FormsModule, TranslateModule, RouterModule, ProductCardComponent, ProductCardSkeletonComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, RouterModule, ProductCardComponent, ProductCardSkeletonComponent, MediaLoaderComponent],
   templateUrl: './products.html',
   styleUrl: './products.css'
 })
@@ -67,6 +69,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   selectedProduct: EnrichedProduct | null = null;
   selectedImageIndex = 0;
+  /** Drives the hero viewer's spinner overlay while a media item loads. */
+  private readonly mediaLoad = new MediaLoadTracker();
   breadcrumbs: Array<{ labelKey?: string; label?: string; link?: any[]; queryParams?: Record<string, string>; isCurrent?: boolean }> = [];
 
   // ── Category landing state (title + editorial copy + sub-category tiles) ──
@@ -362,6 +366,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   selectProduct(product: EnrichedProduct, scroll: boolean = true) {
     this.selectedProduct = product;
     this.selectedImageIndex = 0;
+    this.preloadAdjacentMedia();
     this.updateBreadcrumbs();
     if (scroll && typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -370,6 +375,33 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   changeSelectedImage(index: number) {
     this.selectedImageIndex = index;
+    this.preloadAdjacentMedia();
+  }
+
+  /** The media item currently shown in the hero viewer. */
+  get currentHeroMedia(): { type: 'image' | 'video'; src: string; poster?: string } | null {
+    return this.selectedProduct?.media?.[this.selectedImageIndex] ?? null;
+  }
+
+  /**
+   * True while the hero media is still loading. The viewer reuses one
+   * `<img>`/`<video>` element, so without this the previous frame stays on
+   * screen and a thumbnail click looks like it did nothing.
+   */
+  get isHeroMediaLoading(): boolean {
+    return this.mediaLoad.isLoading(this.currentHeroMedia?.src);
+  }
+
+  /** Bound to `(load)`/`(loadeddata)` and `(error)` — a broken URL must not spin forever. */
+  onHeroMediaSettled(src: string): void {
+    this.mediaLoad.markSettled(src);
+  }
+
+  /** Prefetch the neighbouring images so the next thumbnail click feels instant. */
+  private preloadAdjacentMedia(): void {
+    this.mediaLoad.preloadImages(
+      adjacentImageSrcs(this.selectedProduct?.media, this.selectedImageIndex)
+    );
   }
 
   formatWeight(grams: number): string {

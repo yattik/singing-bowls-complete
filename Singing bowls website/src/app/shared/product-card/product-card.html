@@ -1,8 +1,17 @@
 <article class="product-card" [class.product-card--active]="active">
-  <a class="product-card__media" [routerLink]="link">
+  <a class="product-card__media" [class.product-card__media--loading]="isMediaLoading"
+     [attr.aria-busy]="isMediaLoading ? 'true' : null" [routerLink]="link">
     <ng-container *ngIf="currentMedia as media; else mediaFallback">
-      <img *ngIf="media.type === 'image'" [src]="media.src" [alt]="product.title" loading="lazy" />
-      <video *ngIf="media.type === 'video'" [src]="media.src" [attr.poster]="media.poster || null" autoplay muted playsinline loop></video>
+      <img *ngIf="media.type === 'image'" [src]="media.src" [alt]="product.title" loading="lazy"
+           (load)="onMediaSettled(media.src)" (error)="onMediaSettled(media.src)" />
+      <!-- Videos: `suspend`/`loadedmetadata` are the safety net for browsers that
+           decline to preload (iOS), where `loadeddata` may never fire. -->
+      <video *ngIf="media.type === 'video'" [src]="media.src" [attr.poster]="media.poster || null" autoplay muted playsinline loop
+             (loadeddata)="onMediaSettled(media.src)" (loadedmetadata)="onMediaSettled(media.src)"
+             (suspend)="onMediaSettled(media.src)" (error)="onMediaSettled(media.src)"></video>
+      <!-- Feedback while the next image decodes: without it the previous frame
+           stays on screen and the arrow click looks like it did nothing. -->
+      <app-media-loader *ngIf="isMediaLoading" size="28px"></app-media-loader>
     </ng-container>
     <ng-template #mediaFallback>
       <div class="media-fallback" [style.background]="product.bg"></div>

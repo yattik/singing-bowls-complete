@@ -10,6 +10,8 @@ import {
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { Product, ProductPresentation, ProductMediaItem } from '../../products/product-catalog';
+import { MediaLoaderComponent } from '../media-loader/media-loader';
+import { MediaLoadTracker, adjacentImageSrcs } from '../media-load-tracker';
 
 export type FeaturedCardView = Product &
   ProductPresentation & {
@@ -19,7 +21,7 @@ export type FeaturedCardView = Product &
 @Component({
   selector: 'app-featured-product-card',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule],
+  imports: [CommonModule, RouterModule, TranslateModule, MediaLoaderComponent],
   templateUrl: './featured-product-card.html',
   styleUrl: './featured-product-card.css',
 })
@@ -44,6 +46,9 @@ export class FeaturedProductCardComponent implements OnDestroy {
   private audioEl: HTMLAudioElement | null = null;
   private animFrameId: number | null = null;
 
+  /** Drives the spinner overlay while a newly selected media item loads. */
+  private readonly mediaLoad = new MediaLoadTracker();
+
   constructor(private cdr: ChangeDetectorRef) {}
 
   get currentMedia(): ProductMediaItem | null {
@@ -52,6 +57,11 @@ export class FeaturedProductCardComponent implements OnDestroy {
 
   get hasMultipleMedia(): boolean {
     return (this.product.media?.length ?? 0) > 1;
+  }
+
+  /** True while the visible media item has not finished loading. */
+  get isMediaLoading(): boolean {
+    return this.mediaLoad.isLoading(this.currentMedia?.src);
   }
 
   get link(): any[] {
@@ -79,6 +89,7 @@ export class FeaturedProductCardComponent implements OnDestroy {
 
   showMedia(index: number): void {
     this.mediaIndex = index;
+    this.preloadAdjacentMedia();
   }
 
   prevMedia(event: Event): void {
@@ -88,6 +99,7 @@ export class FeaturedProductCardComponent implements OnDestroy {
     this.mediaIndex =
       (this.mediaIndex - 1 + this.product.media.length) %
       this.product.media.length;
+    this.preloadAdjacentMedia();
   }
 
   nextMedia(event: Event): void {
@@ -95,6 +107,20 @@ export class FeaturedProductCardComponent implements OnDestroy {
     event.stopPropagation();
     if (!this.product.media?.length) return;
     this.mediaIndex = (this.mediaIndex + 1) % this.product.media.length;
+    this.preloadAdjacentMedia();
+  }
+
+  /**
+   * Clear the loading overlay. Bound to both `(load)`/`(loadeddata)` and
+   * `(error)` so a broken URL doesn't leave the spinner running.
+   */
+  onMediaSettled(src: string): void {
+    this.mediaLoad.markSettled(src);
+  }
+
+  /** Prefetch the neighbouring images once the shopper browses the carousel. */
+  private preloadAdjacentMedia(): void {
+    this.mediaLoad.preloadImages(adjacentImageSrcs(this.product.media, this.mediaIndex));
   }
 
   // --- Audio ---

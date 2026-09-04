@@ -64,6 +64,18 @@
   cursor: zoom-in;
 }
 
+/* Fade the outgoing frame while the next one loads, so the click reads as
+   "working" immediately (the spinner overlay is intentionally delayed). */
+.detail-main img,
+.detail-main video {
+  transition: opacity 0.2s ease;
+}
+
+.detail-main--loading img,
+.detail-main--loading video {
+  opacity: 0.5;
+}
+
 .media-expand {
   position: absolute;
   top: 0.75rem;

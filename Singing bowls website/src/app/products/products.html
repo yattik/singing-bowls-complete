@@ -189,10 +189,17 @@
 
       <section class="product-hero" *ngIf="selectedProduct as product">
         <div class="product-hero__media">
-          <div class="product-hero__main" [class.product-hero__main--empty]="product.media.length === 0">
+          <div class="product-hero__main" [class.product-hero__main--empty]="product.media.length === 0"
+               [class.product-hero__main--loading]="isHeroMediaLoading"
+               [attr.aria-busy]="isHeroMediaLoading ? 'true' : null">
             <ng-container *ngIf="product.media.length > 0 && product.media[selectedImageIndex] as current">
-              <img *ngIf="current.type === 'image'" [src]="current.src" [alt]="product.title" loading="lazy" />
-              <video *ngIf="current.type === 'video'" [src]="current.src" [attr.poster]="current.poster || null" controls playsinline muted loop></video>
+              <img *ngIf="current.type === 'image'" [src]="current.src" [alt]="product.title" loading="lazy"
+                   (load)="onHeroMediaSettled(current.src)" (error)="onHeroMediaSettled(current.src)" />
+              <video *ngIf="current.type === 'video'" [src]="current.src" [attr.poster]="current.poster || null" controls playsinline muted loop
+                     (loadeddata)="onHeroMediaSettled(current.src)" (loadedmetadata)="onHeroMediaSettled(current.src)"
+                     (suspend)="onHeroMediaSettled(current.src)" (error)="onHeroMediaSettled(current.src)"></video>
+              <!-- Feedback while the selected item decodes (see product-detail.html). -->
+              <app-media-loader *ngIf="isHeroMediaLoading"></app-media-loader>
             </ng-container>
             <div *ngIf="product.media.length === 0" class="product-hero__fallback" [style.background]="product.bg"></div>
           </div>

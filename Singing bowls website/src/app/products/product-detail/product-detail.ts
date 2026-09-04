@@ -11,6 +11,8 @@ import { ToastService } from '../../services/toast.service';
 import { ImageLightboxComponent } from '../../shared/image-lightbox/image-lightbox';
 import { TrustBadgesComponent } from '../../shared/trust-badges/trust-badges';
 import { SkeletonComponent } from '../../shared/skeleton/skeleton';
+import { MediaLoaderComponent } from '../../shared/media-loader/media-loader';
+import { MediaLoadTracker, adjacentImageSrcs } from '../../shared/media-load-tracker';
 import {
   Product,
   ProductCatalogService,
@@ -27,7 +29,7 @@ interface DetailProduct extends Product, ProductPresentation {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, ImageLightboxComponent, TrustBadgesComponent, SkeletonComponent],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, ImageLightboxComponent, TrustBadgesComponent, SkeletonComponent, MediaLoaderComponent],
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.css'
 })
@@ -48,6 +50,9 @@ export class ProductDetailComponent implements OnInit {
   restockRequested = false;
 
   private readonly destroyRef = inject(DestroyRef);
+
+  /** Drives the spinner overlay while a newly selected media item loads. */
+  private readonly mediaLoad = new MediaLoadTracker();
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -79,6 +84,7 @@ export class ProductDetailComponent implements OnInit {
 
       this.product = this.hydrateProduct(baseProduct);
       this.selectedImageIndex = 0;
+      this.preloadAdjacentMedia();
       this.updateBreadcrumbs();
       this.resetRestockState(baseProduct.id);
     });
@@ -120,6 +126,7 @@ export class ProductDetailComponent implements OnInit {
 
   changeSelectedImage(index: number): void {
     this.selectedImageIndex = index;
+    this.preloadAdjacentMedia();
   }
 
   /** Show the next media item in the main viewer (wraps around). */
@@ -128,6 +135,7 @@ export class ProductDetailComponent implements OnInit {
       return;
     }
     this.selectedImageIndex = (this.selectedImageIndex + 1) % this.product.media.length;
+    this.preloadAdjacentMedia();
   }
 
   /** Show the previous media item in the main viewer (wraps around). */
@@ -137,6 +145,31 @@ export class ProductDetailComponent implements OnInit {
     }
     const count = this.product.media.length;
     this.selectedImageIndex = (this.selectedImageIndex - 1 + count) % count;
+    this.preloadAdjacentMedia();
+  }
+
+  /** The media item currently shown in the main viewer. */
+  get currentMedia(): { type: 'image' | 'video'; src: string; poster?: string } | null {
+    return this.product?.media?.[this.selectedImageIndex] ?? null;
+  }
+
+  /**
+   * True while the selected media item is still loading. The viewer reuses one
+   * `<img>`/`<video>` element, so without this the previous frame stays visible
+   * and a prev/next click looks like it did nothing.
+   */
+  get isMediaLoading(): boolean {
+    return this.mediaLoad.isLoading(this.currentMedia?.src);
+  }
+
+  /** Bound to `(load)`/`(loadeddata)` and `(error)` — a broken URL must not spin forever. */
+  onMediaSettled(src: string): void {
+    this.mediaLoad.markSettled(src);
+  }
+
+  /** Prefetch the neighbouring images so prev/next feels instant. */
+  private preloadAdjacentMedia(): void {
+    this.mediaLoad.preloadImages(adjacentImageSrcs(this.product?.media, this.selectedImageIndex));
   }
 
   openLightbox(): void {

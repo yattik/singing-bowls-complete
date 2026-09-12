@@ -146,6 +146,33 @@ export interface UserFilters {
   search?: string;
 }
 
+export interface RestockWaiter {
+  email: string;
+  userId: string | null;
+  requestCount: number;
+  lastNotificationSent: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RestockRequestGroup {
+  productId: string;
+  sku: string | null;
+  title: string;
+  stockQuantity: number | null;
+  isActive: boolean | null;
+  waiters: number;
+  totalRequests: number;
+  latestRequestAt: string;
+  requests: RestockWaiter[];
+}
+
+export interface RestockRequestsResponse {
+  totalProducts: number;
+  totalWaiters: number;
+  products: RestockRequestGroup[];
+}
+
 export interface CreateProductPayload {
   sku: string;
   slug: string;
@@ -292,5 +319,17 @@ export class AdminService {
   /** All newsletter opt-in email addresses (across every page) for copying. */
   getMarketingEmails(): Observable<{ count: number; emails: string[] }> {
     return this.http.get<{ count: number; emails: string[] }>(`${this.apiUrl}/users/marketing-emails`);
+  }
+
+  // ─── Restock requests ("notify me when back in stock") ─────────────────
+
+  /** "Notify me" demand grouped by product. Read-only — the shop never auto-emails. */
+  getRestockRequests(): Observable<RestockRequestsResponse> {
+    return this.http.get<RestockRequestsResponse>(`${this.apiUrl}/restock-requests`).pipe(
+      catchError(error => {
+        console.error('Error fetching restock requests:', error);
+        return of({ totalProducts: 0, totalWaiters: 0, products: [] });
+      })
+    );
   }
 }

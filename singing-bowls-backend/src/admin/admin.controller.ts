@@ -81,6 +81,14 @@ export class AdminController {
     return this.adminService.getMarketingEmails();
   }
 
+  @Get('restock-requests')
+  @ApiOperation({
+    summary: 'List "notify me when back in stock" requests grouped by product (admin)',
+  })
+  async getRestockRequests() {
+    return this.adminService.getRestockRequests();
+  }
+
   @Get('orders')
   @ApiOperation({ summary: 'Get all orders (admin)' })
   async getAllOrders(

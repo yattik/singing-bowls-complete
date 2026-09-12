@@ -1,0 +1,210 @@
+:host {
+  display: block;
+}
+
+.admin-restock {
+  padding: 1.5rem;
+}
+
+.page-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  color: #2b2333;
+}
+
+.count {
+  font-size: 0.9rem;
+  color: rgba(43, 35, 51, 0.6);
+  margin-left: 0.75rem;
+}
+
+.hint {
+  margin: 0.5rem 0 1.5rem;
+  font-size: 0.9rem;
+  color: rgba(43, 35, 51, 0.7);
+  max-width: 60ch;
+}
+
+.loading-state,
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: rgba(43, 35, 51, 0.6);
+}
+
+.empty-state i {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 0.75rem;
+  color: rgba(43, 35, 51, 0.3);
+}
+
+.cards {
+  display: grid;
+  gap: 1rem;
+}
+
+.restock-card {
+  border: 1px solid rgba(43, 35, 51, 0.12);
+  border-radius: 0.9rem;
+  padding: 1.1rem 1.25rem;
+  background: #fff;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.card-title h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #2b2333;
+}
+
+.card-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.4rem;
+}
+
+.sku {
+  font-size: 0.8rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(43, 35, 51, 0.6);
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+}
+
+.badge-out {
+  background: rgba(153, 27, 27, 0.12);
+  color: #991b1b;
+}
+
+.badge-in {
+  background: rgba(0, 128, 0, 0.12);
+  color: #166534;
+}
+
+.badge-muted {
+  background: rgba(43, 35, 51, 0.08);
+  color: rgba(43, 35, 51, 0.6);
+}
+
+.card-metrics {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+  text-align: right;
+}
+
+.metric {
+  font-size: 0.9rem;
+  color: #2b2333;
+}
+
+.metric strong {
+  font-size: 1.05rem;
+}
+
+.metric-soft {
+  font-size: 0.8rem;
+  color: rgba(43, 35, 51, 0.55);
+}
+
+.card-actions {
+  margin: 0.85rem 0 0.6rem;
+}
+
+.copy-btn {
+  border: 1px solid rgba(43, 35, 51, 0.2);
+  background: #2b2333;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: background 0.2s ease;
+}
+
+.copy-btn:hover {
+  background: #443552;
+}
+
+.waiters {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0.75rem 0 0;
+  border-top: 1px solid rgba(43, 35, 51, 0.08);
+  display: grid;
+  gap: 0.45rem;
+}
+
+.waiters li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.waiter-email {
+  color: #9c6f3f;
+  text-decoration: none;
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+.waiter-email:hover {
+  text-decoration: underline;
+}
+
+.waiter-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(156, 111, 63, 0.14);
+  color: #7a5630;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tag-soft {
+  background: rgba(43, 35, 51, 0.07);
+  color: rgba(43, 35, 51, 0.6);
+}
+
+.waiter-date {
+  font-size: 0.8rem;
+  color: rgba(43, 35, 51, 0.5);
+}

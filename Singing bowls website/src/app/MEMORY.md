@@ -20,7 +20,7 @@ interceptor, and shared models. This is the map of "what page does what".
 | `/admin` (+ children) | `admin/admin-layout/` | `adminGuard` |
 
 Admin children: `''` dashboard, `products`, `products/new`, `products/:id/edit`,
-`discount-codes`, `orders`, `orders/:id`, `users`. See `admin/MEMORY.md`.
+`discount-codes`, `orders`, `orders/:id`, `users`, `restock-requests`. See `admin/MEMORY.md`.
 
 ## Feature components (storefront)
 

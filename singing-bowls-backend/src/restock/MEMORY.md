@@ -61,12 +61,22 @@ copy — it does **not** display any raw message string from this endpoint.
   `curl -s -o /dev/null -w '%{http_code}' -X POST "$API/restock/request" -H 'Content-Type: application/json' -d '{}'`
   — expect **400** (route present, validation rejects the empty body); a **404** means
   the backend build predates the module and the deployment fork needs syncing.
-- Config: `RESTOCK_REQUEST_COOLDOWN_HOURS` (default 24), reuses `ADMIN_EMAIL` (already
-  used by `contact`).
+- Config: `RESTOCK_REQUEST_COOLDOWN_HOURS` (default 24). `ADMIN_EMAIL` fallback is now
+  **`info@aumvibrations.com`** (was `contact@…`, which doesn't receive mail).
+- **No automatic customer email on restock.** When a product's stock returns, the shop
+  does **not** email the waiting customers — by product-owner decision. The recorded
+  demand is instead surfaced in the **admin panel** for manual follow-up. The customer
+  only ever gets the on-page "we'll email you" confirmation (i18n `PRODUCTS.RESTOCK.*`,
+  now product-agnostic — says "product", not "bowl").
+- **Admin visibility:** the `restock_requests` table is read (grouped by product) by
+  `AdminService.getRestockRequests()` → `GET /api/v1/admin/restock-requests`, shown on the
+  admin panel's "Restock requests" page (`Singing bowls website/src/app/admin/admin-restock-requests/`).
+  `AdminModule` registers `RestockRequest` in its own `TypeOrmModule.forFeature`.
 
 **Depends on:** `EmailService` (`../email/`), `Product` entity (`../products/`),
 `OptionalJwtAuthGuard` (`../auth/guards/`).
-**Used by:** storefront product detail page (out-of-stock CTA).
+**Used by:** storefront product detail page (out-of-stock CTA); the admin panel
+(`GET /admin/restock-requests`, read-only demand view — see `../admin/`).
 
 **Related:** `../email/MEMORY.md`, `../contact/MEMORY.md` (closest sibling pattern),
 `../products/MEMORY.md`.

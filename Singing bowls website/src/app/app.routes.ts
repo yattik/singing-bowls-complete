@@ -19,6 +19,7 @@ import { AdminDiscountCodesComponent } from './admin/admin-discount-codes/admin-
 import { AdminOrdersComponent } from './admin/admin-orders/admin-orders';
 import { AdminOrderDetailComponent } from './admin/admin-order-detail/admin-order-detail';
 import { AdminUsersComponent } from './admin/admin-users/admin-users';
+import { AdminRestockRequestsComponent } from './admin/admin-restock-requests/admin-restock-requests';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'AUMSHOP — Accueil' },
@@ -44,6 +45,7 @@ export const routes: Routes = [
       { path: 'orders', component: AdminOrdersComponent, title: 'Admin — Orders' },
       { path: 'orders/:id', component: AdminOrderDetailComponent, title: 'Admin — Order Detail' },
       { path: 'users', component: AdminUsersComponent, title: 'Admin — Users' },
+      { path: 'restock-requests', component: AdminRestockRequestsComponent, title: 'Admin — Restock requests' },
     ]
   }
 ];

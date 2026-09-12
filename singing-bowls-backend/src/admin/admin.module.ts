@@ -9,6 +9,7 @@ import { ProductTranslation } from '../products/entities/product-translation.ent
 import { ProductMedia } from '../products/entities/product-media.entity';
 import { FeaturedProduct } from '../featured-products/entities/featured-product.entity';
 import { User } from '../users/entities/user.entity';
+import { RestockRequest } from '../restock/entities/restock-request.entity';
 import { OrdersModule } from '../orders/orders.module';
 import { StorageModule } from '../storage/storage.module';
 
@@ -21,6 +22,7 @@ import { StorageModule } from '../storage/storage.module';
       ProductMedia,
       FeaturedProduct,
       User,
+      RestockRequest,
     ]),
     OrdersModule,
     StorageModule,

@@ -247,13 +247,13 @@
     "OUT_OF_STOCK": "Épuisé",
     "RESTOCK": {
       "NOTIFY_ME": "Me prévenir dès disponibilité",
-      "PROMPT": "Vous souhaitez être informé(e) dès le retour en stock de ce bol ?",
+      "PROMPT": "Vous souhaitez être informé(e) dès le retour en stock de ce produit ?",
       "EMAIL_LABEL": "Adresse email",
       "EMAIL_PLACEHOLDER": "vous@exemple.com",
       "SENDING": "Envoi…",
-      "SUCCESS": "Merci ! Nous vous préviendrons par email dès que ce bol sera de nouveau disponible.",
-      "ALREADY_REQUESTED": "Vous êtes déjà sur la liste pour ce bol — nous vous préviendrons dès son retour.",
-      "ALREADY_IN_STOCK": "Bonne nouvelle, ce bol est de nouveau en stock !",
+      "SUCCESS": "Merci ! Nous vous préviendrons par email dès que ce produit sera de nouveau disponible.",
+      "ALREADY_REQUESTED": "Vous êtes déjà sur la liste pour ce produit — nous vous préviendrons dès son retour.",
+      "ALREADY_IN_STOCK": "Bonne nouvelle, ce produit est de nouveau en stock !",
       "ERROR": "Une erreur est survenue. Veuillez réessayer."
     },
     "BREADCRUMB_HOME": "Accueil",

@@ -68,13 +68,13 @@
     "OUT_OF_STOCK": "Out of stock",
     "RESTOCK": {
       "NOTIFY_ME": "Notify me when available",
-      "PROMPT": "Want to know as soon as this bowl is back in stock?",
+      "PROMPT": "Want to know as soon as this product is back in stock?",
       "EMAIL_LABEL": "Email address",
       "EMAIL_PLACEHOLDER": "you@example.com",
       "SENDING": "Sending…",
-      "SUCCESS": "Thanks! We'll email you as soon as this bowl is back in stock.",
-      "ALREADY_REQUESTED": "You're already on the list for this bowl — we'll email you as soon as it's back.",
-      "ALREADY_IN_STOCK": "Good news — this bowl is back in stock now!",
+      "SUCCESS": "Thanks! We'll email you as soon as this product is back in stock.",
+      "ALREADY_REQUESTED": "You're already on the list for this product — we'll email you as soon as it's back.",
+      "ALREADY_IN_STOCK": "Good news — this product is back in stock now!",
       "ERROR": "Something went wrong. Please try again."
     },
     "BREADCRUMB_HOME": "Home",

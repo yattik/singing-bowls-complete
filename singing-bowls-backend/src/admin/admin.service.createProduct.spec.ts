@@ -49,6 +49,7 @@ function makeService() {
     noop, // mediaRepository
     noop, // featuredProductsRepository
     noop, // usersRepository
+    noop, // restockRequestsRepository
     { get: () => undefined } as any, // configService
     {} as any, // storageService
   );

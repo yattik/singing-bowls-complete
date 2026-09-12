@@ -24,6 +24,10 @@
         <i class="fas fa-users"></i>
         <span *ngIf="!sidebarCollapsed">Users</span>
       </a>
+      <a routerLink="/admin/restock-requests" routerLinkActive="active" class="nav-item">
+        <i class="fas fa-bell"></i>
+        <span *ngIf="!sidebarCollapsed">Restock requests</span>
+      </a>
       <a routerLink="/admin/discount-codes" routerLinkActive="active" class="nav-item">
         <i class="fas fa-tags"></i>
         <span *ngIf="!sidebarCollapsed">Discount Codes</span>

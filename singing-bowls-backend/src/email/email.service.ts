@@ -192,7 +192,7 @@ export class EmailService {
     productSku: string,
     requesterEmail: string,
   ): Promise<void> {
-    const adminEmail = this.configService.get('ADMIN_EMAIL') || 'contact@aumvibrations.com';
+    const adminEmail = this.configService.get('ADMIN_EMAIL') || 'info@aumvibrations.com';
 
     if (!this.emailEnabled) {
       console.log('📧 [DEV MODE] Restock request email would be sent');
@@ -226,7 +226,7 @@ export class EmailService {
   }
 
   async sendContactEmail(name: string, email: string, message: string): Promise<void> {
-    const adminEmail = this.configService.get('ADMIN_EMAIL') || 'contact@aumvibrations.com';
+    const adminEmail = this.configService.get('ADMIN_EMAIL') || 'info@aumvibrations.com';
     
     if (!this.emailEnabled) {
       console.log('📧 [DEV MODE] Contact email would be sent');

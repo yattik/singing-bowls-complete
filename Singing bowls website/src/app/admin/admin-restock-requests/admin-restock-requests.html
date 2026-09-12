@@ -1,0 +1,75 @@
+<div class="admin-restock">
+  <div class="page-header">
+    <div class="header-left">
+      <h1>Restock requests</h1>
+      <span class="count" *ngIf="!loading">
+        {{ totalWaiters }} request{{ totalWaiters !== 1 ? 's' : '' }} across
+        {{ totalProducts }} product{{ totalProducts !== 1 ? 's' : '' }}
+      </span>
+    </div>
+  </div>
+
+  <p class="hint">
+    Customers who tapped “Notify me when back in stock”. They are <strong>not</strong>
+    emailed automatically — use “Copy emails” to reach out when a product is back.
+  </p>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="loading">
+    <i class="fas fa-spinner fa-spin"></i> Loading restock requests...
+  </div>
+
+  <!-- Empty -->
+  <div class="empty-state" *ngIf="!loading && groups.length === 0">
+    <i class="fas fa-bell-slash"></i>
+    <p>No restock requests yet.</p>
+  </div>
+
+  <!-- Cards -->
+  <div class="cards" *ngIf="!loading && groups.length > 0">
+    <div class="restock-card" *ngFor="let g of groups">
+      <div class="card-head">
+        <div class="card-title">
+          <h2>{{ g.title }}</h2>
+          <div class="card-sub">
+            <span class="sku" *ngIf="g.sku">{{ g.sku }}</span>
+            <span class="badge"
+                  [ngClass]="g.stockQuantity === null ? 'badge-muted'
+                             : g.stockQuantity > 0 ? 'badge-in' : 'badge-out'">
+              <ng-container [ngSwitch]="true">
+                <span *ngSwitchCase="g.stockQuantity === null">Unknown / deleted</span>
+                <span *ngSwitchCase="g.stockQuantity! > 0">{{ g.stockQuantity }} in stock</span>
+                <span *ngSwitchDefault>Out of stock</span>
+              </ng-container>
+            </span>
+            <span class="badge badge-muted" *ngIf="g.isActive === false">Inactive</span>
+          </div>
+        </div>
+        <div class="card-metrics">
+          <span class="metric"><strong>{{ g.waiters }}</strong> waiting</span>
+          <span class="metric metric-soft">{{ g.totalRequests }} total clicks</span>
+          <span class="metric metric-soft">latest {{ g.latestRequestAt | date:'MMM d, y, HH:mm' }}</span>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <button class="copy-btn" (click)="copyEmails(g)">
+          <i class="fas" [ngClass]="copiedProductId === g.productId ? 'fa-check' : 'fa-copy'"></i>
+          {{ copiedProductId === g.productId ? 'Copied' : 'Copy emails' }}
+        </button>
+      </div>
+
+      <ul class="waiters">
+        <li *ngFor="let r of g.requests">
+          <a class="waiter-email" [href]="'mailto:' + r.email">{{ r.email }}</a>
+          <span class="waiter-meta">
+            <span class="tag" *ngIf="r.userId" title="Signed-in customer">account</span>
+            <span class="tag tag-soft" *ngIf="!r.userId" title="Guest">guest</span>
+            <span *ngIf="r.requestCount > 1" class="tag tag-soft">×{{ r.requestCount }}</span>
+            <span class="waiter-date">{{ r.updatedAt | date:'MMM d, y' }}</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

@@ -13,6 +13,7 @@ import { ProductTranslation } from '../products/entities/product-translation.ent
 import { ProductMedia } from '../products/entities/product-media.entity';
 import { FeaturedProduct } from '../featured-products/entities/featured-product.entity';
 import { User } from '../users/entities/user.entity';
+import { RestockRequest } from '../restock/entities/restock-request.entity';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { resolveMediaUrl as resolveMediaUrlShared } from '../common/media-url.util';
@@ -21,6 +22,26 @@ import {
   CATEGORY_GROUPS,
   isValidTaxonomyPair,
 } from '../products/taxonomy.constants';
+
+/** One product's worth of "notify me when back in stock" demand (see `getRestockRequests`). */
+export interface AdminRestockRequestGroup {
+  productId: string;
+  sku: string | null;
+  title: string;
+  stockQuantity: number | null;
+  isActive: boolean | null;
+  waiters: number;
+  totalRequests: number;
+  latestRequestAt: Date;
+  requests: Array<{
+    email: string;
+    userId: string | null;
+    requestCount: number;
+    lastNotificationSent: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+  }>;
+}
 
 @Injectable()
 export class AdminService {
@@ -39,6 +60,8 @@ export class AdminService {
     private featuredProductsRepository: Repository<FeaturedProduct>,
     @InjectRepository(User)
     private usersRepository: Repository<User>,
+    @InjectRepository(RestockRequest)
+    private restockRequestsRepository: Repository<RestockRequest>,
     private configService: ConfigService,
     private readonly storageService: StorageService,
   ) {
@@ -206,6 +229,66 @@ export class AdminService {
     }
 
     return { count: emails.length, emails };
+  }
+
+  /**
+   * "Notify me when back in stock" demand for the admin panel. We deliberately do
+   * NOT email customers automatically when stock returns — this surfaces the logged
+   * requests so the admin can act on them (e.g. copy the emails and reach out).
+   * Rows are grouped by product (one card per product) with the waiter count, total
+   * clicks, latest request time, and the individual waiter emails. Ordered by most
+   * recent demand first. Products soft-deleted since the request are tolerated (their
+   * relation loads null) and shown as "(deleted product)".
+   */
+  async getRestockRequests() {
+    const rows = await this.restockRequestsRepository.find({
+      relations: ['product', 'product.translations'],
+      order: { updatedAt: 'DESC' },
+    });
+
+    const groups = new Map<string, AdminRestockRequestGroup>();
+    for (const row of rows) {
+      const product = row.product;
+      let group = groups.get(row.productId);
+      if (!group) {
+        const title =
+          product?.translations?.find((t) => t.language === 'en')?.title ||
+          product?.translations?.[0]?.title ||
+          product?.sku ||
+          '(deleted product)';
+        group = {
+          productId: row.productId,
+          sku: product?.sku ?? null,
+          title,
+          stockQuantity: product?.stockQuantity ?? null,
+          isActive: product?.isActive ?? null,
+          waiters: 0,
+          totalRequests: 0,
+          latestRequestAt: row.updatedAt,
+          requests: [],
+        };
+        groups.set(row.productId, group);
+      }
+      group.waiters += 1;
+      group.totalRequests += row.requestCount;
+      if (row.updatedAt > group.latestRequestAt) {
+        group.latestRequestAt = row.updatedAt;
+      }
+      group.requests.push({
+        email: row.email,
+        userId: row.userId ?? null,
+        requestCount: row.requestCount,
+        lastNotificationSent: row.lastNotificationSent,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      });
+    }
+
+    const products = Array.from(groups.values()).sort(
+      (a, b) => b.latestRequestAt.getTime() - a.latestRequestAt.getTime(),
+    );
+
+    return { totalProducts: products.length, totalWaiters: rows.length, products };
   }
 
   async getAllOrders(

@@ -28,6 +28,11 @@ discount codes, and view dashboard stats.
   `getMarketingEmails`, not just the current page) and copies them comma-separated to the
   clipboard (clipboard API + execCommand fallback) for pasting into a mail client.
 - `admin-discount-codes/` — discount-code CRUD.
+- `admin-restock-requests/` — "Restock requests" page (`/admin/restock-requests`): the
+  "notify me when back in stock" demand grouped by product (stock badge, waiters count,
+  total clicks, latest date) with each product's waiter emails and a per-product **Copy
+  emails** button. Customers are **not** emailed automatically when stock returns — this
+  page is the manual-action log so the admin can copy the addresses and reach out.
 
 **API client:**
 - `services/admin.service.ts` — `AdminService` (base `${apiUrl}/admin`):
@@ -35,8 +40,9 @@ discount codes, and view dashboard stats.
   `getProduct`/`createProduct`/`updateProduct`/
   `deleteProduct`/`toggleFeatured`/`toggleActive`), orders (`getOrders`/`getOrder`/
   `updateOrderStatus`), users (`getUsers` → `AdminUsersResponse`, `getMarketingEmails` →
-  `{ count, emails }`). Defines admin DTOs (`AdminProduct`, `AdminOrder`, `AdminUser`,
-  `DashboardStats`, `CreateProductPayload`, …).
+  `{ count, emails }`), `getRestockRequests` → `RestockRequestsResponse` (demand grouped by
+  product). Defines admin DTOs (`AdminProduct`, `AdminOrder`, `AdminUser`, `DashboardStats`,
+  `CreateProductPayload`, `RestockRequestGroup`, …).
 
 **Contracts / data:** `AdminProduct` carries the **editable** shape (raw `translations[]`
 and `media[]`, plus `metadata`) — `product-form` sends the full arrays back (backend

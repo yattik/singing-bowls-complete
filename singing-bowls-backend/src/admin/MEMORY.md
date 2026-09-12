@@ -8,6 +8,7 @@ configured admin emails on startup.
 - `admin.controller.ts` — `/admin`, guarded by **`JwtAuthGuard` + `AdminGuard`**:
   `GET dashboard`; `GET users` (registered-user list; filter: page/limit/search),
   `GET users/marketing-emails` (all newsletter opt-in addresses for copy-to-clipboard);
+  `GET restock-requests` ("notify me when back in stock" demand, grouped by product);
   orders `GET orders` (filter: page/limit/status/search/date),
   `GET orders/:id`, `PATCH orders/:id/status` (delegates to `OrdersService.updateStatus`);
   products `GET products` (includes inactive), `GET products/:id`, `POST products`,
@@ -21,7 +22,11 @@ configured admin emails on startup.
   `acceptedTerms`/`acceptsMarketing`), admin product list/detail, product
   create/update/delete, featured + active toggles, `transformAdminProduct`,
   `getMarketingEmails` (deduped, lowercase-keyed list of `acceptsMarketing` users'
-  emails). Includes
+  emails), `getRestockRequests` (reads the `restock_requests` table, grouped by product →
+  `{ totalProducts, totalWaiters, products[{ productId, sku, title, stockQuantity, isActive,
+  waiters, totalRequests, latestRequestAt, requests[{ email, userId, requestCount,
+  lastNotificationSent, createdAt, updatedAt }] }] }`, most-recent demand first; **read-only —
+  the shop never auto-emails customers on restock**, this is a manual-action log). Includes
   inactive products and full `translations`/`media` for editing. Media URLs are
   **resolved for display** via `resolveMediaUrl` (relative `assets/Bowls data/...` seed
   paths → `MEDIA_BASE_URL`/S3), mirroring `ProductsService`, so the admin shows the same
@@ -74,7 +79,8 @@ configured admin emails on startup.
 - Order status updates here reuse `OrdersService` (so shipping emails / `deliveredAt` fire).
 
 **Depends on:** `Order`, `Product`, `ProductTranslation`, `ProductMedia`,
-`FeaturedProduct`, `User` repos; `OrdersService`; `StorageService` (uploads); auth guards.
+`FeaturedProduct`, `User`, `RestockRequest` repos; `OrdersService`; `StorageService`
+(uploads); auth guards.
 **Used by:** the Angular admin panel (`Singing bowls website/src/app/admin/`).
 
 **Related:** `../products/MEMORY.md`, `../featured-products/MEMORY.md`,

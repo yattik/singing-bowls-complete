@@ -89,13 +89,20 @@
     "IN_STOCK": "{{count}} in stock",
     "QUANTITY": "Quantity",
     "INCLUDES_TITLE": "What's included",
+    "DESCRIPTION_TITLE": "Description",
     "SPECS": {
       "GAMME": "Range",
       "NOTE_CHAKRA": "Note / Chakra",
-      "FREQUENCY": "Frequency"
+      "FREQUENCY": "Frequency",
+      "WEIGHT": "Weight",
+      "DIAMETER": "Diameter"
     },
     "AUDIO_PREVIEW": "Listen to the bowl",
     "SHIPPING_NOTE": "Free shipping in mainland France on orders over €200.",
+    "CRAFT_NOTE": "Hand-hammered bowls — Certified 7-metal alloy",
+    "GUIDE_PROMPT_PREFIX": "How to choose? Check our ",
+    "GUIDE_PROMPT_LINK": "complete buying guide",
+    "GUIDE_PROMPT_SUFFIX": ".",
     "SECTION_BROWSE": "Explore the collection",
     "BROWSE_SUBTITLE": "Tap a product to view details or add it directly to your cart.",
     "VIEW_DETAILS": "View details",
@@ -432,12 +439,14 @@
     "CROWN": "B – Crown"
   },
   "TRUST": {
-    "SECURE_PAYMENT_TITLE": "Secure payment",
+    "SECURE_PAYMENT_TITLE": "100% secure payment",
     "SECURE_PAYMENT_TEXT": "Encrypted checkout with Stripe & PayPal",
-    "FAST_SHIPPING_TITLE": "Fast shipping",
-    "FAST_SHIPPING_TEXT": "Orders dispatched within 24–48h",
-    "EASY_RETURNS_TITLE": "Returns policy",
-    "EASY_RETURNS_TEXT": "Returns accepted within 21 days"
+    "FREE_SHIPPING_TITLE": "Free delivery",
+    "FREE_SHIPPING_TEXT": "Free delivery in mainland France over €200",
+    "RETURNS_TITLE": "Returns policy",
+    "RETURNS_TEXT": "Returns accepted within 14 days",
+    "GUARANTEE_TITLE": "Unlimited exchange guarantee",
+    "GUARANTEE_TEXT": "Exchange guarantee for your Tibetan bowl"
   },
   "AUTH": {
     "SIGN_IN": "Sign In",

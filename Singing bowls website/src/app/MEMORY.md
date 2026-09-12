@@ -233,17 +233,35 @@ Singleton services hold state in `BehaviorSubject`s; components subscribe to `*$
     `bowls_other`) — the previous `BOWL_TYPES_WITHOUT_INCLUDES` exclusion in
     `product-catalog.ts` was removed; whatever the admin enters in `metadata.includes` now
     shows on the PDP/list hero regardless of product type.
-  - **PDP layout:** on `product-detail`, the info column order is category label → title →
-    audio player → price/stock → spec bullets → "What's included" → add-to-cart/qty →
-    trust badges → chakra label (if any) → description → shipping note → back-links. The
+  - **PDP layout:** `.detail-hero` is a two-column grid at `≥900px`
+    (`grid-template-columns: 1fr 1fr`, single column below): `.detail-media` (images) on the
+    left, `.detail-info` (buy-box) on the right. The left column also carries a **bowl-only**
+    bold craft note under the thumbnails (`.detail-craft`, `PRODUCTS.CRAFT_NOTE`: "Bols
+    martelés à la main — Alliage certifié 7 métaux"). The right **info column** order is title →
+    audio player → price/stock → spec bullets → "What's included" → **bowl-only** guide prompt
+    (`.detail-guide`, `PRODUCTS.GUIDE_PROMPT_PREFIX`/`_LINK`/`_SUFFIX` — "Comment choisir ?
+    Consultez notre guide d'achat complet.", the link → `/info/nos-conseils`) → add-to-cart/qty → trust badges
+    (four linked badges from `shared/trust-badges`; the 4th, Garantie échange illimité, is
+    bowl-only) → labelled **Description** section (`PRODUCTS.DESCRIPTION_TITLE` heading over
+    `.detail-description__body`, separated by a top border) → shipping note → back-links.
+    The bowl-only pieces (craft note, guide prompt, guarantee badge) are gated by
+    `ProductDetailComponent.isBowl` (`typeToCategory[type] === 'bowls'`), passed to the badges
+    as `[isBowl]`. (The description briefly lived under the images / as a full-width float
+    wrap; it was moved back into the right info column per request.) The category label
+    (`.detail-category`, e.g.
+    "ENGRAVED BOWLS") above the title and the chakra label (`.detail-meta`, e.g.
+    "D – Sacral") below the trust badges were both removed per request — the `<h1>` title
+    now sits at the top. Their CSS (`.detail-category` / `.detail-meta`) remains but is
+    unused, and the chakra is still shown as the Note/Chakra spec bullet. The
     SKU/"Référence" line is intentionally not rendered.
-  - **Weight/diameter are NOT auto-displayed** (removed per request): `Product.weight` and
-    `Product.diameter` are still fetched/stored but no longer rendered anywhere on the PDP
-    or listing hero — not in `.detail-meta`/`.product-hero__meta` (chakra-only now) and not
-    as spec-sheet lines. If the admin wants a product's weight/diameter shown to shoppers,
-    they write it into that product's own description or "What's included" list; there is
-    no automatic fallback/default substituted when the admin leaves these fields blank in
-    the admin form (they stay `null` in the DB — see `admin/product-form` + `admin.service.ts`).
+  - **Weight/diameter (Poids/Diamètre) ARE shown again** as spec bullets on bowls, but
+    **parsed from the name** (`parseBowlName`), not from `product.weight`/`product.diameter`
+    directly — those DB values are only the fallback when the name omits the token (see the
+    spec-sheet note below). Parsing the name is what preserves the "172 mm" display (the DB
+    `diameterCm` would show "17.2 cm"). The admin form still labels the diameter field
+    **"Diameter / Width (cm)"** so it doubles as a width for non-round products (e.g.
+    statues); the DB column / DTO / `Product.diameter` names are unchanged (`diameterCm`) —
+    display-label only, **not** a schema change.
   - **No canned "highlights" bullets** (removed per request): there used to be a
     `ProductMeta.highlightsKeys` per product **type** (e.g. malas always showed "Supports
     mantra meditation" / "Natural Bodhi seed beads" / "Hand-strung with intention",
@@ -253,17 +271,35 @@ Singleton services hold state in `BehaviorSubject`s; components subscribe to `*$
     block, and the `.detail-highlights`/`.product-hero__highlights` template blocks +
     CSS) was deleted. The admin's own `product.description` (or `metadata.includes`) is
     now the only source of that kind of detail — nothing generic is auto-appended.
-  - **Spec sheet bullets:** `ProductPresentation.specs: SpecLine[]` (via `buildSpecLines`)
-    renders a bullet list right under the title on both the PDP (`.detail-specs`) and the
-    list page's inline hero (`.product-hero__specs`) — Gamme (range + engraving motif),
-    Note/Chakra, Fréquence **only** (weight/diameter lines were removed — see above). Built
-    from `product.chakra` plus the raw `metadata.gamme` / `metadata.typeGrave` /
-    `metadata.note` / `metadata.frequency` fields seeded for Tibetan bowls
-    (`seed-products.ts`); non-bowl products (jewellery, wellness, instruments) have none of
-    these `metadata` fields, so `specs` is `[]` and the list is hidden. Code → display-label
-    lookups (`NOTE_LABEL`, `GAMME_LABEL`, `TYPE_GRAVE_LABEL`) resolve directly by `lang`
-    (`en`/`fr`, mirroring the seed script's own bilingual maps) rather than going through
-    i18n JSON — only the row labels themselves (`PRODUCTS.SPECS.*`) are real i18n keys.
+  - **Spec sheet bullets (parsed from the bowl NAME):** `ProductPresentation.specs:
+    SpecLine[]` (via `buildSpecLines`) renders a bullet list right under the title on both
+    the PDP (`.detail-specs`) and the list page's inline hero (`.product-hero__specs`):
+    **Gamme / Note+Chakra / Fréquence / Poids / Diamètre** (matching the live-site
+    reference; no engraving-motif suffix and no "Fabrication"/"Fourni avec" lines). These
+    are a **Tibetan-bowl** concept — `buildSpecLines` returns `[]` for any product whose
+    `TYPE_TO_CATEGORY[product.type] !== 'bowls'`, so the list is hidden for jewellery/
+    wellness/instruments. Sources (deliberately name-first so the admin only needs to type
+    a correctly-formatted name):
+    - **Gamme** ← `product.type` (the finish sub-category), via `GAMME_LABEL_BY_TYPE`;
+      links to `/products?type=<slug>`.
+    - **Note** ← parsed from the name's "Note X" token by **`parseBowlName`** (handles both
+      the FR "Note Do …" and EN "Note C …" titles, and space- or dash-separated names).
+    - **Chakra** ← the note's fixed 7-note↔7-chakra correspondence (`NOTE_TO_CHAKRA`),
+      falling back to the stored `product.chakra`; shown as the **name only**
+      (`CHAKRA_NAME_LABEL`, e.g. "Sacral") → value reads "D / Sacral"; links `?chakra=<key>`.
+    - **Fréquence / Poids / Diamètre** ← parsed from the name's `… Hz` / `… g[m]` / `… mm|cm`
+      tokens (fallbacks: `metadata.frequency`, `product.weight` grams, `product.diameter`
+      cm). Diamètre keeps the unit written in the name ("172 mm").
+    - **Fourni avec…** ← a final **label-less** line (`{ value: INCLUDED_ACCESSORY[l2] }`,
+      "Fourni avec un bâton simple et un coussin support") added for every bowl. `SpecLine.labelKey`
+      is **optional**; a line with no `labelKey` renders its value alone (both spec templates
+      guard `<strong *ngIf="spec.labelKey">`). Client: bâton + coussin ship with all bowls.
+    Display lookups (`NOTE_LABEL`, `CHAKRA_NAME_LABEL`, `GAMME_LABEL_BY_TYPE`,
+    `INCLUDED_ACCESSORY`) resolve by `lang` (`en`/`fr`), so specs render in the current
+    language even if the parsed name is in the other; only the row labels (`PRODUCTS.SPECS.*`,
+    incl. `WEIGHT`/`DIAMETER`) are i18n keys. Note the value is plain text (no translate pipe)
+    — that's why the chakra uses the name map, not `CHAKRA_MAP` (whose `CHAKRAS.*` keys would
+    render verbatim).
 
 ## Conventions & gotchas
 - Add new routes here and guard them appropriately. New top-level features get their own

@@ -268,13 +268,20 @@
     "IN_STOCK": "{{count}} en stock",
     "QUANTITY": "Quantité",
     "INCLUDES_TITLE": "Ce qui est inclus",
+    "DESCRIPTION_TITLE": "Description",
     "SPECS": {
       "GAMME": "Gamme",
       "NOTE_CHAKRA": "Note / Chakra",
-      "FREQUENCY": "Fréquence"
+      "FREQUENCY": "Fréquence",
+      "WEIGHT": "Poids",
+      "DIAMETER": "Diamètre"
     },
     "AUDIO_PREVIEW": "Écouter le bol",
     "SHIPPING_NOTE": "Livraison offerte en France métropolitaine dès 200€ d'achat.",
+    "CRAFT_NOTE": "Bols martelés à la main — Alliage certifié 7 métaux",
+    "GUIDE_PROMPT_PREFIX": "Comment choisir ? Consultez notre ",
+    "GUIDE_PROMPT_LINK": "guide d'achat complet",
+    "GUIDE_PROMPT_SUFFIX": ".",
     "SECTION_BROWSE": "Explorer la collection",
     "BROWSE_SUBTITLE": "Touchez un produit pour afficher le détail ou l'ajouter directement au panier.",
     "VIEW_DETAILS": "Voir le détail",
@@ -432,12 +439,14 @@
     "CROWN": "Si – Couronne"
   },
   "TRUST": {
-    "SECURE_PAYMENT_TITLE": "Paiement sécurisé",
+    "SECURE_PAYMENT_TITLE": "Paiement 100% sécurisé",
     "SECURE_PAYMENT_TEXT": "Paiement crypté via Stripe & PayPal",
-    "FAST_SHIPPING_TITLE": "Expédition rapide",
-    "FAST_SHIPPING_TEXT": "Commandes expédiées sous 24 à 48h",
-    "EASY_RETURNS_TITLE": "Politique de retours",
-    "EASY_RETURNS_TEXT": "Retours possibles sous 21 jours"
+    "FREE_SHIPPING_TITLE": "Livraison offerte",
+    "FREE_SHIPPING_TEXT": "Livraison en France offerte dès 200€",
+    "RETURNS_TITLE": "Politique de retour",
+    "RETURNS_TEXT": "Retours possibles sous 14 jours",
+    "GUARANTEE_TITLE": "Garantie échange illimité",
+    "GUARANTEE_TEXT": "Garantie échange pour votre bol tibétain"
   },
   "AUTH": {
     "SIGN_IN": "Connexion",

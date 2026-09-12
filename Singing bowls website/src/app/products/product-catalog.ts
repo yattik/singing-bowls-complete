@@ -16,53 +16,68 @@ export const CHAKRA_MAP = {
 
 export type ChakraKey = keyof typeof CHAKRA_MAP;
 
-// ─── Bowl spec sheet code → label maps ──────────────────────────────────────
-// Raw codes seeded into `product.metadata` (see `seed-products.ts`) for Tibetan bowls:
-// `note` ("DO"/"RE"/...), `gamme` (French free text: "gravé"/"Full Moon"/"naturel"/...),
-// `typeGrave` (engraving motif, e.g. "Ganesha"). `buildSpecLines` resolves these straight
-// to display text for the active language (mirroring the seed script's own bilingual
-// label maps) rather than going through the i18n JSON pipe — the codes are a small, fixed
-// enumeration that isn't admin-editable, so a lightweight lookup here is simpler than
-// adding ~20 new i18n keys just to spell out "Do", "Ganesha", etc. Only the row labels
-// (Gamme, Note/Chakra, Fréquence, ...) use real i18n keys, translated in the template.
+// ─── Bowl spec-sheet label maps ──────────────────────────────────────────────
+// The PDP/list spec bullets (Gamme / Note+Chakra / Fréquence / Poids / Diamètre) are
+// derived from the product's consistently-formatted NAME (see `parseBowlName`) plus its
+// `product.type` (the finish). These small, fixed enumerations map the parsed codes to
+// display text per language directly (mirroring the bowls' bilingual naming) rather than
+// via the i18n JSON pipe — only the row LABELS (`PRODUCTS.SPECS.*`) are real i18n keys.
 
 type Lang2 = 'en' | 'fr';
 
-/** Musical note code (French solfège, as seeded) → display label, per language. */
+/** Musical note code (solfège key) → display label, per language. */
 const NOTE_LABEL: Record<Lang2, Record<string, string>> = {
   fr: { DO: 'Do', RE: 'Ré', MI: 'Mi', FA: 'Fa', SOL: 'Sol', LA: 'La', SI: 'Si' },
   en: { DO: 'C', RE: 'D', MI: 'E', FA: 'F', SOL: 'G', LA: 'A', SI: 'B' }
 };
 
-/** Bowl "gamme" (range/finish) — normalized `metadata.gamme` text → display label. */
-const GAMME_LABEL: Record<Lang2, Record<string, string>> = {
-  fr: { 'full moon': 'Full Moon', 'gravé': 'Gravé', grave: 'Gravé', naturel: 'Naturel' },
-  en: { 'full moon': 'Full Moon', 'gravé': 'Engraved', grave: 'Engraved', naturel: 'Plain' }
+/** English note letter → solfège key, so a name may carry either "Note C" or "Note Do". */
+const EN_NOTE_TO_KEY: Record<string, string> = {
+  C: 'DO', D: 'RE', E: 'MI', F: 'FA', G: 'SOL', A: 'LA', B: 'SI'
 };
 
-/** Known engraving motifs (`metadata.typeGrave`) → display label; unknown motifs keep the raw text. */
-const TYPE_GRAVE_LABEL: Record<Lang2, Record<string, string>> = {
-  fr: {
-    'fleur de vie': 'Fleur de vie',
-    ganesha: 'Ganesha',
-    chakra: 'Chakra',
-    aum: 'Aum',
-    'double dorjee': 'Double Dorjee',
-    buddha: 'Buddha',
-    'déesse': 'Déesse',
-    shiva: 'Shiva',
-    kali: 'Kali'
-  },
+/** Fixed 7-note ↔ 7-chakra correspondence: solfège key → chakra. */
+const NOTE_TO_CHAKRA: Record<string, ChakraKey> = {
+  DO: 'root', RE: 'sacral', MI: 'solar', FA: 'heart', SOL: 'throat', LA: 'third', SI: 'crown'
+};
+
+/** Bowl finish (`product.type` sub-category slug) → "Gamme" display label, per language. */
+const GAMME_LABEL_BY_TYPE: Record<Lang2, Record<string, string>> = {
+  fr: { engraved: 'Gravé', plain: 'Naturel', full_moon: 'Full Moon', lingam: 'Lingam', therapeutic: 'Thérapeutique' },
+  en: { engraved: 'Engraved', plain: 'Plain', full_moon: 'Full Moon', lingam: 'Lingam', therapeutic: 'Therapeutic' }
+};
+
+/** Fixed accessory line shown for every bowl (client: each bowl ships with a striker + cushion). */
+const INCLUDED_ACCESSORY: Record<Lang2, string> = {
+  fr: 'Fourni avec un bâton simple et un coussin support',
+  en: 'Includes a simple striker and a support cushion'
+};
+
+/**
+ * Chakra key → chakra NAME only (no note prefix), per language. The `CHAKRAS.*` i18n
+ * strings deliberately include the note (e.g. "D – Sacral"), but the Note/Chakra spec
+ * line already shows the note before the slash, so here we want just the name to render
+ * "D / Sacral". Resolved by `lang` like the other spec maps — the spec `value` is plain
+ * text (no translate pipe), so a raw i18n key like "CHAKRAS.SACRAL" would show verbatim.
+ */
+const CHAKRA_NAME_LABEL: Record<Lang2, Record<ChakraKey, string>> = {
   en: {
-    'fleur de vie': 'Flower of Life',
-    ganesha: 'Ganesha',
-    chakra: 'Chakra',
-    aum: 'Aum',
-    'double dorjee': 'Double Dorje',
-    buddha: 'Buddha',
-    'déesse': 'Goddess',
-    shiva: 'Shiva',
-    kali: 'Kali'
+    root: 'Root',
+    sacral: 'Sacral',
+    solar: 'Solar plexus',
+    heart: 'Heart',
+    throat: 'Throat',
+    third: 'Third eye',
+    crown: 'Crown'
+  },
+  fr: {
+    root: 'Racine',
+    sacral: 'Sacré',
+    solar: 'Plexus solaire',
+    heart: 'Cœur',
+    throat: 'Gorge',
+    third: 'Troisième œil',
+    crown: 'Couronne'
   }
 };
 
@@ -129,8 +144,11 @@ export interface ProductPresentation {
 
 /** One line of the structured product spec sheet (label + value, both plain display text). */
 export interface SpecLine {
-  /** i18n key for the label, e.g. `PRODUCTS.SPECS.FREQUENCY`. */
-  labelKey: string;
+  /**
+   * i18n key for the label, e.g. `PRODUCTS.SPECS.FREQUENCY`. Optional: a label-less line
+   * (e.g. "Fourni avec un bâton simple et un coussin support") renders its `value` alone.
+   */
+  labelKey?: string;
   /** Already-resolved display value (not an i18n key — built from product data). */
   value: string;
   /**
@@ -715,62 +733,115 @@ export function resolveIncludesFromMetadata(
     .map((item: string) => item.trim());
 }
 
+interface ParsedBowlName {
+  /** Solfège note key (DO/RE/MI/FA/SOL/LA/SI), or null when the name has no "Note X". */
+  noteKey: string | null;
+  frequency: number | null;                          // Hz
+  weightGrams: number | null;                         // g
+  diameter: { value: number; unit: 'mm' | 'cm' } | null;
+}
+
 /**
- * Build the structured spec-sheet lines shown under the product title on the PDP
- * (Gamme / Note+Chakra / Fréquence — see the reference screenshot).
- * Sourced from `product.chakra` and the raw `gamme`/`typeGrave`/`note`/`frequency`
- * fields seeded onto `product.metadata` for Tibetan bowls (see `seed-products.ts`).
- * Returns `[]` when a product has none of this data (jewellery, wellness items,
- * instruments) — the section is hidden in that case. Weight and diameter are
- * intentionally NOT auto-displayed (per request — the admin states these manually
- * in the description/"What's included" when relevant).
+ * Extract the bowl "pointers" from its consistently-formatted name/title, e.g.
+ *   "Bol Chantant Gravé Ganesha Note Do 265 Hz 931 gm 172 mm"
+ *   → { noteKey: 'DO', frequency: 265, weightGrams: 931, diameter: { 172, 'mm' } }
+ * Works on both the French ("… Note Do 265 Hz 931 gm 172 mm") and English
+ * ("… – Note C – 265 Hz – 931 g – 172 mm") titles — the numeric/note tokens are the same
+ * in both, and it tolerates space- or dash-separated names. Any absent token comes back
+ * null (so a partial/non-conforming name simply yields fewer spec lines).
+ */
+export function parseBowlName(name: string): ParsedBowlName {
+  const text = name ?? '';
+  const toNum = (s: string) => parseFloat(s.replace(',', '.'));
+
+  const freqM = text.match(/(\d+(?:[.,]\d+)?)\s*Hz\b/i);
+  // Weight token: "<n> g" / "<n> gm" / "<n> gr"; a trailing letter would mean another word.
+  const weightM = text.match(/(\d+(?:[.,]\d+)?)\s*g(?:m|r|rammes?)?(?![a-zà-ÿ])/i);
+  const diamM = text.match(/(\d+(?:[.,]\d+)?)\s*(mm|cm)(?![a-zà-ÿ])/i);
+  const noteM = text.match(/\bnote\s+([a-zà-ÿ]+)/i);
+
+  let noteKey: string | null = null;
+  if (noteM) {
+    const tok = noteM[1].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    if (tok === 'UT') noteKey = 'DO';
+    else if (NOTE_TO_CHAKRA[tok]) noteKey = tok;         // already a solfège key
+    else if (EN_NOTE_TO_KEY[tok]) noteKey = EN_NOTE_TO_KEY[tok];
+  }
+
+  return {
+    noteKey,
+    frequency: freqM ? toNum(freqM[1]) : null,
+    weightGrams: weightM ? toNum(weightM[1]) : null,
+    diameter: diamM ? { value: toNum(diamM[1]), unit: diamM[2].toLowerCase() as 'mm' | 'cm' } : null
+  };
+}
+
+/**
+ * Build the structured spec-sheet bullets under the product title on the PDP and the
+ * list hero: Gamme / Note+Chakra / Fréquence / Poids / Diamètre (see the reference).
+ * These are a Tibetan-bowl concept, so the section is empty (hidden) for every other
+ * category. The finish (Gamme) comes from `product.type`; the rest are parsed from the
+ * bowl's consistently-formatted NAME (`parseBowlName`), falling back to the stored
+ * `metadata.frequency` / `product.weight` / `product.diameter` only when the name omits
+ * them. Chakra is the parsed note's fixed correspondence (fallback `product.chakra`).
  */
 export function buildSpecLines(product: Product, lang: string = 'en'): SpecLine[] {
+  if (TYPE_TO_CATEGORY[product.type] !== 'bowls') {
+    return [];
+  }
+
   const l2 = toLang2(lang);
-  const metadata = product.metadata;
+  const parsed = parseBowlName(product.title);
   const lines: SpecLine[] = [];
 
-  const rawGamme = typeof metadata?.['gamme'] === 'string' ? metadata['gamme'].trim() : '';
-  const rawTypeGrave = typeof metadata?.['typeGrave'] === 'string' ? metadata['typeGrave'].trim() : '';
-  if (rawGamme) {
-    const gammeLabel = GAMME_LABEL[l2][rawGamme.toLowerCase()] ?? rawGamme;
-    const motifLabel = rawTypeGrave
-      ? (TYPE_GRAVE_LABEL[l2][rawTypeGrave.toLowerCase()] ?? rawTypeGrave)
-      : '';
-    // `product.type` is the bowl's own sub-category slug (e.g. `engraved`, `full_moon`),
-    // already the taxonomy value used everywhere else to filter/link the catalogue — so
-    // the Gamme value links straight to "more bowls of this range" via the same
-    // `/products?type=<slug>` pattern as the sub-category tiles and breadcrumbs.
+  // Gamme — the bowl's finish (its sub-category slug), linking to more of that range via
+  // the same `/products?type=<slug>` pattern as the sub-category tiles and breadcrumbs.
+  const gammeLabel = GAMME_LABEL_BY_TYPE[l2][product.type];
+  if (gammeLabel) {
     lines.push({
       labelKey: 'PRODUCTS.SPECS.GAMME',
-      value: motifLabel ? `${gammeLabel} (${motifLabel})` : gammeLabel,
+      value: gammeLabel,
       link: ['/products'],
       queryParams: { type: product.type }
     });
   }
 
-  const rawNote = typeof metadata?.['note'] === 'string' ? metadata['note'].trim().toUpperCase() : '';
-  const noteLabel = rawNote ? (NOTE_LABEL[l2][rawNote] ?? rawNote) : '';
-  const chakraLabel = product.chakra ? (CHAKRA_MAP[product.chakra] ?? product.chakra) : '';
+  // Note / Chakra — note parsed from the name; chakra is the note's fixed correspondence
+  // (fallback to a stored `product.chakra`). Chakra NAME only ("Sacral"), since the note
+  // already precedes the slash → "D / Sacral". Links to the chakra-filtered catalogue.
+  const noteKey = parsed.noteKey;
+  const chakraKey: ChakraKey | null = noteKey ? (NOTE_TO_CHAKRA[noteKey] ?? null) : product.chakra;
+  const noteLabel = noteKey ? (NOTE_LABEL[l2][noteKey] ?? '') : '';
+  const chakraLabel = chakraKey ? (CHAKRA_NAME_LABEL[l2][chakraKey] ?? '') : '';
   if (noteLabel || chakraLabel) {
-    const value = [noteLabel, chakraLabel].filter(Boolean).join(' / ');
-    // Links to the catalogue pre-filtered by chakra (`?chakra=<key>`), the same filter the
-    // sidebar dropdown drives — only when the product actually has a chakra key to filter on.
     lines.push({
       labelKey: 'PRODUCTS.SPECS.NOTE_CHAKRA',
-      value,
-      ...(product.chakra ? { link: ['/products'], queryParams: { chakra: product.chakra } } : {})
+      value: [noteLabel, chakraLabel].filter(Boolean).join(' / '),
+      ...(chakraKey ? { link: ['/products'], queryParams: { chakra: chakraKey } } : {})
     });
   }
 
-  const frequency = Number(metadata?.['frequency']);
-  if (frequency > 0) {
+  // Fréquence
+  const frequency = parsed.frequency ?? (Number(product.metadata?.['frequency']) || null);
+  if (frequency && frequency > 0) {
     lines.push({ labelKey: 'PRODUCTS.SPECS.FREQUENCY', value: `${Math.round(frequency)} Hz` });
   }
 
-  // Weight and diameter are intentionally NOT auto-displayed (per-request: the admin
-  // states these manually in the description/"What's included" when relevant, instead
-  // of every product automatically showing a weight/diameter line).
+  // Poids (weight, grams)
+  const weightGrams = parsed.weightGrams ?? (product.weight > 0 ? product.weight : null);
+  if (weightGrams && weightGrams > 0) {
+    lines.push({ labelKey: 'PRODUCTS.SPECS.WEIGHT', value: `${Math.round(weightGrams)} g` });
+  }
+
+  // Diamètre — keep the unit as written in the name ("172 mm"); the stored fallback is cm.
+  const diameter = parsed.diameter ?? (product.diameter ? { value: product.diameter, unit: 'cm' as const } : null);
+  if (diameter && diameter.value > 0) {
+    lines.push({ labelKey: 'PRODUCTS.SPECS.DIAMETER', value: `${Math.round(diameter.value)} ${diameter.unit}` });
+  }
+
+  // Included accessory — every bowl ships with a simple striker + support cushion (client).
+  // Label-less line (a full statement, not a label:value pair — see `SpecLine.labelKey`).
+  lines.push({ value: INCLUDED_ACCESSORY[l2] });
 
   return lines;
 }

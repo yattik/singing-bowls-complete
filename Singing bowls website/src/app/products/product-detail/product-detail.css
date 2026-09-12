@@ -257,6 +257,21 @@
 }
 
 .detail-description {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(43, 35, 51, 0.1);
+}
+
+.detail-description__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #2b2333;
+}
+
+.detail-description__body {
+  margin: 0;
   line-height: 1.6;
   white-space: pre-wrap;
 }
@@ -460,6 +475,34 @@
 .detail-shipping {
   font-size: 0.875rem;
   color: rgba(43, 35, 51, 0.75);
+}
+
+/* Bowl-only reassurance line under the images (left column). */
+.detail-craft {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #2b2333;
+}
+
+/* Bowl-only "Vous hésitez ? … guide d'achat" prompt above the add-to-cart CTA. */
+.detail-guide {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: rgba(43, 35, 51, 0.75);
+}
+
+.detail-guide a {
+  color: #9c6f3f;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.detail-guide a:hover,
+.detail-guide a:focus-visible {
+  color: #7a5630;
 }
 
 .detail-links {

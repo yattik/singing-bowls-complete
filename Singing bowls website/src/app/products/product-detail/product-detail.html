@@ -102,10 +102,11 @@
           </ng-container>
         </button>
       </div>
+
+      <p class="detail-craft" *ngIf="isBowl">{{ 'PRODUCTS.CRAFT_NOTE' | translate }}</p>
     </div>
 
     <div class="detail-info">
-      <p class="detail-category">{{ product.typeLabel | translate }}</p>
       <h1>{{ product.title }}</h1>
 
       <div class="detail-audio" *ngIf="product.audio && product.audio.length > 0">
@@ -125,7 +126,7 @@
 
       <ul class="detail-specs" *ngIf="product.specs.length > 0">
         <li *ngFor="let spec of product.specs">
-          <strong>{{ spec.labelKey | translate }} :</strong>
+          <strong *ngIf="spec.labelKey">{{ spec.labelKey | translate }} :&nbsp;</strong>
           <a *ngIf="spec.link" [routerLink]="spec.link" [queryParams]="spec.queryParams">{{ spec.value }}</a>
           <ng-container *ngIf="!spec.link">{{ spec.value }}</ng-container>
         </li>
@@ -137,6 +138,8 @@
           <li *ngFor="let inc of product.includesCustom">{{ inc }}</li>
         </ul>
       </div>
+
+      <p class="detail-guide" *ngIf="isBowl"><span>{{ 'PRODUCTS.GUIDE_PROMPT_PREFIX' | translate }}</span><a [routerLink]="['/info', 'nos-conseils']">{{ 'PRODUCTS.GUIDE_PROMPT_LINK' | translate }}</a><span>{{ 'PRODUCTS.GUIDE_PROMPT_SUFFIX' | translate }}</span></p>
 
       <div class="detail-actions">
         <ng-container *ngIf="product.quantity > 0; else detailPrimaryCta">
@@ -186,13 +189,12 @@
         </ng-template>
       </div>
 
-      <app-trust-badges></app-trust-badges>
+      <app-trust-badges [isBowl]="isBowl"></app-trust-badges>
 
-      <div class="detail-meta" *ngIf="product.chakraLabel">
-        <span>{{ product.chakraLabel | translate }}</span>
+      <div class="detail-description" *ngIf="product.descriptionKey">
+        <h3 class="detail-description__title">{{ 'PRODUCTS.DESCRIPTION_TITLE' | translate }}</h3>
+        <p class="detail-description__body">{{ product.descriptionKey | translate }}</p>
       </div>
-
-      <p class="detail-description">{{ product.descriptionKey | translate }}</p>
 
       <p class="detail-shipping">{{ 'PRODUCTS.SHIPPING_NOTE' | translate }}</p>
 

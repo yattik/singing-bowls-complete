@@ -7,14 +7,35 @@
   margin: 0;
   padding: 1.25rem 0 0;
   display: grid;
-  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.9rem 1.5rem;
   border-top: 1px solid rgba(43, 35, 51, 0.1);
 }
 
 .trust-badge {
   display: flex;
+}
+
+/* The whole badge is a link to its /info page. */
+.trust-badge__link {
+  display: flex;
   align-items: center;
   gap: 0.85rem;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 0.5rem;
+  transition: color 0.2s ease;
+}
+
+.trust-badge__link:hover .trust-badge__title,
+.trust-badge__link:focus-visible .trust-badge__title {
+  text-decoration: underline;
+}
+
+.trust-badge__link:focus-visible {
+  outline: 2px solid #9c6f3f;
+  outline-offset: 2px;
 }
 
 .trust-badge__icon {
@@ -54,7 +75,7 @@
     padding-top: 1rem;
   }
 
-  .trust-badge {
+  .trust-badge__link {
     align-items: flex-start;
     gap: 0.7rem;
   }

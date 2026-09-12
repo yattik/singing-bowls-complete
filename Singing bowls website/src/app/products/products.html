@@ -229,7 +229,7 @@
 
           <ul class="product-hero__specs" *ngIf="product.specs.length > 0">
             <li *ngFor="let spec of product.specs">
-              <strong>{{ spec.labelKey | translate }} :</strong>
+              <strong *ngIf="spec.labelKey">{{ spec.labelKey | translate }} :&nbsp;</strong>
               <a *ngIf="spec.link" [routerLink]="spec.link" [queryParams]="spec.queryParams">{{ spec.value }}</a>
               <ng-container *ngIf="!spec.link">{{ spec.value }}</ng-container>
             </li>

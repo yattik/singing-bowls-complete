@@ -33,9 +33,16 @@ shared utilities.
 - `toast/` (`toast.ts`) — renders the global notification stack by subscribing to
   `ToastService.toasts$`. Mounted once in the root `App` shell, not per-feature.
 - `confirmation-dialog/` — generic confirm/cancel modal (e.g. delete confirmations).
-- `trust-badges/` — static reassurance row (secure payment / fast shipping / easy returns)
-  shown on the product detail page under the add-to-cart CTA. No inputs; copy lives in
-  i18n under `TRUST.*` (Font Awesome solid icons). Edit the JSON to change the claims.
+- `trust-badges/` — reassurance row shown on the PDP under the add-to-cart CTA. Four
+  badges, each a **link** to its `/info/*` page: Paiement 100% sécurisé (`/info/payments`),
+  Livraison offerte (`/info/shipping`), Politique de retour (`/info/returns`), and
+  **Garantie échange illimité** (`/info/guarantee`). Copy lives in i18n under `TRUST.*`
+  (keys `SECURE_PAYMENT_*` / `FREE_SHIPPING_*` / `RETURNS_*` / `GUARANTEE_*`; Font Awesome
+  solid icons) — edit the JSON to change the claims. **`@Input() isBowl`**: the Garantie
+  badge is `bowlOnly` and only renders when `isBowl` is true (per client: guarantee applies
+  to bowls, not malas/statues/etc.); the PDP passes `[isBowl]="isBowl"`. Badges lay out in a
+  **responsive horizontal grid** (`repeat(auto-fit, minmax(240px, 1fr))`) — ~2 columns in
+  the PDP info column, collapsing to a single column on phones.
 - `image-lightbox/` — full-screen media overlay (images **and** videos) triggered from a
   product image/expand button. Inputs: `isOpen`, `media` (`LightboxMedia[]`: `type`,
   `src`, `poster?`), `startIndex`, `alt`. Output: `closed`. Supports prev/next navigation

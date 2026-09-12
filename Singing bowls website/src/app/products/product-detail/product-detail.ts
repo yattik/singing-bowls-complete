@@ -208,6 +208,15 @@ export class ProductDetailComponent implements OnInit {
   }
 
   /**
+   * Whether the current product is a Tibetan bowl. Gates the bowl-only reassurance
+   * copy (craft note, "guide d'achat" prompt) and the guarantee trust badge — the
+   * client confirmed those apply to bowls only, not malas/statues/etc.
+   */
+  get isBowl(): boolean {
+    return !!this.product && this.typeToCategory[this.product.type] === 'bowls';
+  }
+
+  /**
    * Submit a "notify me when back in stock" request. Signed-in shoppers only
    * need to click — their account email is resolved server-side. Guests must
    * type an email first (template keeps the submit button disabled until

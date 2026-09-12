@@ -49,6 +49,18 @@ copy — it does **not** display any raw message string from this endpoint.
   `migrations/create-restock-requests-table.sql` (idempotent `CREATE TABLE IF NOT
   EXISTS`). Must be applied to the production DB manually (schema `synchronize` is off
   in prod) — see steering `tech.md` → "The site is LIVE".
+  **Applied to production on 2026-09-12** (table + unique index + both FKs verified
+  against the entity). Re-running the SQL is a no-op.
+- **Deploy skew is the failure mode to check first.** The storefront frontend shipped
+  this feature (manual S3/CloudFront deploy) while the Render backend was still built
+  from a fork synced *before* commit `747fefb`, so the live API had no `/restock`
+  route at all: `POST /api/v1/restock/request` → 404 `Cannot POST`. The frontend's
+  `catchError` collapses any HTTP failure into `{ success: false }`, so the shopper
+  only ever saw the generic `PRODUCTS.RESTOCK.ERROR` toast. When this feature "gives an
+  error" in prod, probe the route first:
+  `curl -s -o /dev/null -w '%{http_code}' -X POST "$API/restock/request" -H 'Content-Type: application/json' -d '{}'`
+  — expect **400** (route present, validation rejects the empty body); a **404** means
+  the backend build predates the module and the deployment fork needs syncing.
 - Config: `RESTOCK_REQUEST_COOLDOWN_HOURS` (default 24), reuses `ADMIN_EMAIL` (already
   used by `contact`).
 

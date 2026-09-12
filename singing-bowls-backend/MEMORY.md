@@ -106,7 +106,8 @@ access is ownership-checked to prevent IDOR (`assertOrderAccess`,
 
 ## Hosting / uptime
 
-- **Render free tier** spins down the service after ~15 min of inactivity. An external
-  cron job pings the backend every **10 minutes** to keep it awake, ensuring scheduled
-  tasks (e.g. the stale-pending-order sweep) run reliably and customer requests aren't
-  delayed by cold starts.
+- **Render free tier** spins down the service after ~15 min of inactivity. **UptimeRobot**
+  (uptimerobot.com) pings `https://singing-bowls-complete-deploy.onrender.com/api/v1/health`
+  every **5 minutes** to keep it awake, ensuring customer requests aren't delayed by cold
+  starts. (cron-job.org was used previously but consistently returned 429 from Render's
+  edge rate limiter — UptimeRobot's distributed IPs resolve this.)

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -376,6 +377,41 @@ export class AdminService {
 
   async createProduct(dto: CreateProductDto) {
     this.assertTaxonomyPair(dto.categorySlug, dto.typeSlug);
+
+    // `sku` and `slug` are UNIQUE, and deleting a product is a SOFT delete — the row
+    // (and its sku/slug) stays in the table. So a plain insert reusing the sku/slug of a
+    // previously-deleted product hits the unique constraint and surfaces as a raw DB error
+    // in the admin UI. Reconcile against existing rows FIRST, including soft-deleted ones.
+    const [skuMatch, slugMatch] = await Promise.all([
+      this.productsRepository.findOne({ where: { sku: dto.sku }, withDeleted: true }),
+      this.productsRepository.findOne({ where: { slug: dto.slug }, withDeleted: true }),
+    ]);
+
+    // A live product already owns this SKU — a genuine duplicate. Fail clearly (409).
+    if (skuMatch && !skuMatch.deletedAt) {
+      throw new ConflictException(`A product with SKU "${dto.sku}" already exists.`);
+    }
+    // The requested slug is held by a different product (live or soft-deleted). Reusing it
+    // would break the unique constraint, so ask for a different slug instead of crashing.
+    if (slugMatch && (!skuMatch || slugMatch.id !== skuMatch.id)) {
+      throw new ConflictException(`A product with slug "${dto.slug}" already exists.`);
+    }
+
+    // A SOFT-DELETED product owns this SKU (e.g. an admin deleted it, then re-creates it).
+    // Restore that row and overwrite it with the new data instead of colliding. Delegating
+    // to updateProduct replaces its translations/media and re-syncs the featured flag, so
+    // the result is identical to a fresh create. `media`/`featured`/`isActive` are forced
+    // to concrete values so the revived product never inherits the old row's stale media
+    // or featured state.
+    if (skuMatch && skuMatch.deletedAt) {
+      await this.productsRepository.restore(skuMatch.id);
+      return this.updateProduct(skuMatch.id, {
+        ...dto,
+        media: dto.media ?? [],
+        featured: dto.featured ?? false,
+        isActive: dto.isActive ?? true,
+      });
+    }
 
     const product = this.productsRepository.create({
       sku: dto.sku,

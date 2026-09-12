@@ -59,6 +59,14 @@ configured admin emails on startup.
   referenced by any row are deleted from storage; seeded/curated assets and external URLs
   are never deleted. Soft-delete keeps files (recoverable).
 - Delete is a **soft delete** (`deletedAt`) and also removes the featured entry.
+- **Re-creating a deleted product's SKU/slug (soft-delete reconciliation):** because delete
+  is soft, the row keeps its UNIQUE `sku`/`slug`. `createProduct` therefore checks for an
+  existing row **`withDeleted: true`** before inserting: an **active** SKU match throws
+  `ConflictException` (clean 409, was previously a raw unique-constraint 500); a **soft-deleted**
+  SKU match is **restored and overwritten** (via `restore()` then `updateProduct`, forcing
+  `media`/`featured`/`isActive` so the revived row keeps none of its old media/featured
+  state); a `slug` held by any *other* row also throws `ConflictException`. Net effect: an
+  admin can delete a product and re-add it with the same SKU, and it revives in place.
 - `toggleActive` flips `isActive`; inactive products are hidden from the public catalogue
   but visible in admin lists.
 - Dashboard "low stock" currently counts products with `stockQuantity == 5` exactly
